@@ -1,0 +1,19 @@
+<?php
+if (!empty($_ai_br_can_mark) && !empty($_post['pid']) && empty($_post['isfirst']) && empty($_post['is_deleted'])
+    && (!isset($_post['audit_status']) || intval($_post['audit_status']) === 1)
+    && intval($_post['uid'] ?? 0) > 0 && intval($_post['uid']) !== intval($uid ?? 0)) {
+    $_ai_br_pid = intval($_post['pid']);
+    $_ai_br_tid2 = intval($_post['tid']);
+    $_ai_br_is_best = (intval($_ai_br_best_pid ?? 0) === $_ai_br_pid);
+    $_ai_br_action = $_ai_br_is_best ? 'unmark' : 'mark';
+    $_ai_br_url = url('aibr-' . $_ai_br_action . '-' . $_ai_br_tid2 . '-' . $_ai_br_pid);
+    $_ai_br_icon = $_ai_br_is_best ? 'ti-x' : 'ti-medal';
+    $_ai_br_text = $_ai_br_is_best ? lang('ai_br_unmark_short') : lang('ai_br_mark');
+?>
+<form class="d-inline-flex align-items-center ai-br-mark-form" method="post" action="<?php echo esc_attr($_ai_br_url);?>" data-ai-br-tid="<?php echo $_ai_br_tid2;?>" data-ai-br-pid="<?php echo $_ai_br_pid;?>">
+  <?php echo CsrfService::input();?>
+  <button type="submit" class="text-body-secondary ai-br-action-btn" title="<?php echo esc_attr($_ai_br_text);?>">
+    <i class="ti <?php echo esc_attr($_ai_br_icon);?>"></i> <?php echo esc_html($_ai_br_text);?>
+  </button>
+</form>
+<?php } ?>

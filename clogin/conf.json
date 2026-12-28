@@ -1,0 +1,19 @@
+{
+    "name": "彩虹聚合登录",
+    "brief": "QQ、微信、微博、支付宝快捷登录（彩虹聚合登录接口），支持自动注册、绑定与解绑账号。",
+    "version": "1.1.2",
+    "bbs_version": "1.1",
+    "type": "plugin",
+    "author": "clogin",
+    "hooks_rank": {
+        "model_inc_file.php": 10,
+        "index_route_case_end.php": 10,
+        "user_login_card_after.htm": 10,
+        "my_profile_end.htm": 10,
+        "lang_zh_cn_bbs.php": 10,
+        "lang_zh_tw_bbs.php": 10,
+        "lang_en_us_bbs.php": 10
+    },
+    "overwrites_rank": {},
+    "dependencies": {}
+}

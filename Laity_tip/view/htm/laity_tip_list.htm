@@ -1,0 +1,107 @@
+<?php include _include(APP_PATH . 'view/htm/header.inc.htm'); ?>
+<?php include _include(APP_PATH . 'view/htm/my.layout.inc.htm'); ?>
+
+<div class="laity-tip-page" data-laity-tip-partial="1">
+    <div class="laity-tip-page-header">
+        <h2 class="laity-tip-page-title">
+            <i class="ti ti-coin text-warning me-2"></i><?php echo lang('laity_tip_nav_tip');?>
+        </h2>
+        <ul class="nav laity-tip-page-tabs">
+            <li class="nav-item">
+                <a class="nav-link<?php echo $type === 'sent' ? ' active' : '';?>" href="<?php echo url('laity-tip-sent');?>">
+                    <i class="ti ti-arrow-up-right me-1"></i><?php echo lang('laity_tip_route_sent');?>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link<?php echo $type === 'received' ? ' active' : '';?>" href="<?php echo url('laity-tip-received');?>">
+                    <i class="ti ti-gift me-1"></i><?php echo lang('laity_tip_route_received');?>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="x-card card laity-tip-page-body">
+        <div class="card-body">
+            <?php
+            $laity_tip_credit_lbl = LaityTipService::getCreditLabel();
+            ?>
+            <?php if(empty($list)): ?>
+            <div class="text-center text-body-secondary py-5">
+                <i class="ti ti-inbox fs-1 d-block mb-2"></i>
+                <p class="mb-0"><?php echo lang('laity_tip_no_records');?></p>
+            </div>
+            <?php else: ?>
+            <div class="laity-tip-leaderboard-table laity-tip-list-table">
+                <div class="laity-tip-leaderboard-thead">
+                    <div class="laity-tip-col-user"><?php echo $type === 'sent' ? lang('laity_tip_col_to') : lang('laity_tip_col_from');?></div>
+                    <div class="laity-tip-col-msg"><?php echo lang('laity_tip_col_message');?></div>
+                    <div class="laity-tip-col-thread"><?php echo lang('laity_tip_col_thread');?></div>
+                    <div class="laity-tip-col-amount text-end"><?php echo lang('laity_tip_col_amount');?></div>
+                </div>
+                <?php foreach((array)$list as $idx => $r):
+                    $_tid = intval($r['tid']);
+                    $t = isset($threads[$_tid]) ? $threads[$_tid] : null;
+                    if ($type === 'sent') {
+                        $target_uid = intval($r['to_uid']);
+                        $target_user = isset($toUsers[$target_uid]) ? $toUsers[$target_uid] : null;
+                        $amount_prefix = '-';
+                        $amount_class = 'bg-warning-subtle text-warning';
+                    } else {
+                        $target_uid = intval($r['from_uid']);
+                        $target_user = isset($fromUsers[$target_uid]) ? $fromUsers[$target_uid] : null;
+                        $amount_prefix = '+';
+                        $amount_class = 'bg-success-subtle text-success';
+                    }
+                    if ($target_user) {
+                        $tuName = !empty($target_user['display_name']) ? $target_user['display_name'] : (!empty($target_user['username']) ? $target_user['username'] : ('UID ' . $target_uid));
+                        $tuAvatarHtml = LaityTipService::formatAvatarFromData($target_user, 'sm', array('fallback_uid' => 0));
+                    } else {
+                        $tuName = 'UID ' . $target_uid;
+                        $tuAvatarHtml = LaityTipService::formatAvatar($target_uid, 'sm', 0, array('fallback_uid' => 0));
+                    }
+                ?>
+                <div class="laity-tip-leaderboard-row">
+                    <div class="laity-tip-col-user">
+                        <?php if($target_user): ?>
+                        <a href="<?php echo user_url($target_user['uid']);?>" class="d-inline-flex align-items-center gap-2 text-decoration-none text-body laity-tip-col-user-link">
+                            <span class="flex-shrink-0"><?php echo $tuAvatarHtml;?></span>
+                            <span class="text-truncate laity-tip-username"><?php echo esc_html($tuName);?></span>
+                        </a>
+                        <?php else: ?>
+                        <span class="d-inline-flex align-items-center gap-2">
+                            <span class="flex-shrink-0"><?php echo $tuAvatarHtml;?></span>
+                            <span class="text-truncate laity-tip-username"><?php echo esc_html($tuName);?></span>
+                        </span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="laity-tip-col-msg" title="<?php echo esc_attr(!empty($r['message']) ? $r['message'] : '');?>">
+                        <?php if(!empty($r['message'])): ?>
+                            <span class="text-body-secondary"><?php echo esc_html($r['message']);?></span>
+                        <?php else: ?>
+                            <span class="text-body-secondary opacity-50">—</span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="laity-tip-col-thread">
+                        <?php if($t): ?>
+                        <a href="<?php echo thread_url($_tid);?>" class="laity-tip-thread-link" title="<?php echo esc_attr($t['subject']);?>"><?php echo esc_html($t['subject']);?></a>
+                        <?php else: ?>
+                        <span class="text-body-secondary">[#<?php echo $_tid;?>]</span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="laity-tip-col-amount text-end">
+                        <span class="badge <?php echo $amount_class;?> laity-tip-credits-badge"><?php echo $amount_prefix;?><?php echo intval($r['credits']);?> <?php echo esc_html($laity_tip_credit_lbl);?></span>
+                        <div class="small text-body-secondary mt-1"><?php echo humandate($r['create_date']);?></div>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
+            <?php if(!empty($pagination)): ?>
+            <nav><ul class="pagination pagination-boxed justify-content-end flex-wrap mt-3"><?php echo $pagination;?></ul></nav>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+</div><!-- /col-xl-8 -->
+</div><!-- /row -->
+<?php include _include(APP_PATH . 'view/htm/footer.inc.htm'); ?>

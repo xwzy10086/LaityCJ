@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200">
+<defs><linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8787"/><stop offset=".35" stop-color="#fa5252"/><stop offset=".75" stop-color="#e03131"/><stop offset="1" stop-color="#a61e1e"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d0ebff"/><stop offset="1" stop-color="#4dabf7"/></linearGradient></defs>
+<ellipse cx="182" cy="172" rx="158" ry="14" fill="#000" opacity=".22"/>
+<path d="M28 58 L74 50 L86 66 L52 72 Z" fill="#862e2e"/><rect x="42" y="62" width="10" height="34" rx="4" fill="#5f1d1d" transform="rotate(12 47 79)"/>
+<path d="M18 132 Q14 108 44 100 L96 92 Q122 52 176 46 Q238 42 272 84 L322 96 Q348 102 346 126 Q344 146 318 148 L300 148 A34 34 0 0 0 232 148 L128 148 A34 34 0 0 0 60 148 L38 148 Q18 146 18 132Z" fill="url(#body)" stroke="#7a1616" stroke-width="3"/>
+<path d="M112 90 Q134 58 176 54 L176 90 Z M188 54 Q232 56 256 90 L188 90Z" fill="url(#glass)" stroke="#862e2e" stroke-width="3"/>
+<path d="M30 116 Q150 96 338 112" fill="none" stroke="#ffc9c9" stroke-width="5" opacity=".8"/>
+<path d="M96 148 A34 34 0 0 1 128 148 M232 148 A34 34 0 0 1 300 148" fill="none" stroke="#5f1d1d" stroke-width="5"/>
+<rect x="150" y="104" width="34" height="8" rx="4" fill="#7a1616"/><path d="M182 96 L182 146" stroke="#a61e1e" stroke-width="3"/>
+<path d="M318 104 Q342 108 344 120 L316 122 Q308 112 318 104Z" fill="#ffe066" stroke="#e8a13a" stroke-width="2"/>
+<path d="M22 112 L46 108 L44 124 L20 126Z" fill="#ff6b6b" stroke="#7a1616" stroke-width="2"/>
+<path d="M120 62 Q170 48 226 58" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+<circle cx="94" cy="148" r="30" fill="#212529"/><circle cx="94" cy="148" r="21" fill="#343a40"/>
+    <g><line x1="94" y1="148" x2="111.0" y2="148.0" stroke="#e9ecef" stroke-width="6" stroke-linecap="round"/><line x1="94" y1="148" x2="99.3" y2="164.2" stroke="#e9ecef" stroke-width="6" stroke-linecap="round"/><line x1="94" y1="148" x2="80.2" y2="158.0" stroke="#e9ecef" stroke-width="6" stroke-linecap="round"/><line x1="94" y1="148" x2="80.2" y2="138.0" stroke="#e9ecef" stroke-width="6" stroke-linecap="round"/><line x1="94" y1="148" x2="99.3" y2="131.8" stroke="#e9ecef" stroke-width="6" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" from="0 94 148" to="360 94 148" dur=".55s" repeatCount="indefinite"/></g>
+    <circle cx="94" cy="148" r="7" fill="#ffd166" stroke="#868e96" stroke-width="2"/><circle cx="266" cy="148" r="30" fill="#212529"/><circle cx="266" cy="148" r="21" fill="#343a40"/>
+    <g><line x1="266" y1="148" x2="283.0" y2="148.0" stroke="#e9ecef" stroke-width="6" stroke-linecap="round"/><line x1="266" y1="148" x2="271.3" y2="164.2" stroke="#e9ecef" stroke-width="6" stroke-linecap="round"/><line x1="266" y1="148" x2="252.2" y2="158.0" stroke="#e9ecef" stroke-width="6" stroke-linecap="round"/><line x1="266" y1="148" x2="252.2" y2="138.0" stroke="#e9ecef" stroke-width="6" stroke-linecap="round"/><line x1="266" y1="148" x2="271.3" y2="131.8" stroke="#e9ecef" stroke-width="6" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" from="0 266 148" to="360 266 148" dur=".55s" repeatCount="indefinite"/></g>
+    <circle cx="266" cy="148" r="7" fill="#ffd166" stroke="#868e96" stroke-width="2"/>
+<g stroke="#ffd166" stroke-width="5" stroke-linecap="round" opacity=".9"><line x1="6" y1="86" x2="40" y2="86"/><line x1="0" y1="104" x2="30" y2="104"/></g></svg>

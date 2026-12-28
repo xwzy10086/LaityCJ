@@ -1,0 +1,124 @@
+<?php
+if (!empty($_ai_br_enabled) && (!empty($_ai_br_best_pid) || !empty($_ai_br_can_mark))) {
+    $_ai_br_best_pid_js = intval($_ai_br_best_pid ?? 0);
+    $_ai_br_i18n = json_encode(array(
+        'best' => lang('ai_br_best'),
+        'mark' => lang('ai_br_mark'),
+        'unmark' => lang('ai_br_unmark_short'),
+        'author' => lang('post_author_label'),
+        'network' => lang('ai_br_network_error'),
+    ), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+?>
+<script>
+(function () {
+    if (window.__aiBrInit) { if (window.__aiBrPlace) window.__aiBrPlace(<?php echo $_ai_br_best_pid_js;?>); return; }
+    window.__aiBrInit = true;
+    var bestPid = <?php echo $_ai_br_best_pid_js;?>;
+    var T = <?php echo $_ai_br_i18n;?>;
+
+    function toast(msg, type) {
+        if (typeof window.showToast === 'function') { window.showToast(msg, type); return; }
+        if (window.XN && typeof window.XN.toast === 'function') { window.XN.toast(msg, type); return; }
+        var el = document.createElement('div');
+        el.className = 'alert alert-' + (type === 'success' ? 'success' : 'danger') + ' position-fixed top-0 start-50 translate-middle-x mt-3 shadow';
+        el.style.zIndex = '2000';
+        el.textContent = msg;
+        document.body.appendChild(el);
+        setTimeout(function () { el.remove(); }, 2600);
+    }
+    function makeBadge() {
+        var span = document.createElement('span');
+        span.className = 'badge bg-success bg-opacity-10 text-success ms-1 ai-br-best-medal';
+        span.title = T.best;
+        var icon = document.createElement('i');
+        icon.className = 'ti ti-medal';
+        span.appendChild(icon);
+        span.appendChild(document.createTextNode(' ' + T.best));
+        return span;
+    }
+    function findNode(pid) {
+        var nodes = document.querySelectorAll('[data-pid="' + pid + '"]');
+        for (var i = 0; i < nodes.length; i++) {
+            if (nodes[i].querySelector('.username')) return nodes[i];
+        }
+        return null;
+    }
+    function removeBadges() {
+        var old = document.querySelectorAll('.ai-br-best-medal');
+        for (var i = 0; i < old.length; i++) old[i].remove();
+    }
+    function place(pid) {
+        bestPid = pid || 0;
+        removeBadges();
+        if (!bestPid) return;
+        var root = findNode(bestPid);
+        if (!root) return;
+        var header = root.querySelector('.small.text-body-secondary');
+        if (!header) return;
+        var badges = header.querySelectorAll(':scope > .badge');
+        var anchor = null;
+        for (var i = 0; i < badges.length; i++) {
+            if ((badges[i].textContent || '').trim() === T.author) { anchor = badges[i]; break; }
+        }
+        if (!anchor && badges.length) anchor = badges[badges.length - 1];
+        var badge = makeBadge();
+        if (anchor) { anchor.insertAdjacentElement('afterend', badge); return; }
+        var username = header.querySelector('.username');
+        if (username) username.insertAdjacentElement('afterend', badge);
+    }
+    window.__aiBrPlace = place;
+
+    function syncButtons() {
+        var forms = document.querySelectorAll('.ai-br-mark-form');
+        for (var i = 0; i < forms.length; i++) {
+            var pid = parseInt(forms[i].getAttribute('data-ai-br-pid'), 10);
+            var tid = forms[i].getAttribute('data-ai-br-tid');
+            var isBest = bestPid > 0 && pid === bestPid;
+            var action = isBest ? 'unmark' : 'mark';
+            forms[i].setAttribute('action', forms[i].getAttribute('action').replace(/aibr-(mark|unmark)-/, 'aibr-' + action + '-'));
+            var btn = forms[i].querySelector('button');
+            if (!btn) continue;
+            btn.disabled = false;
+            btn.title = isBest ? T.unmark : T.mark;
+            btn.textContent = '';
+            var icon = document.createElement('i');
+            icon.className = 'ti ' + (isBest ? 'ti-x' : 'ti-medal');
+            btn.appendChild(icon);
+            btn.appendChild(document.createTextNode(' ' + (isBest ? T.unmark : T.mark)));
+        }
+    }
+
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form || !form.classList || !form.classList.contains('ai-br-mark-form')) return;
+        e.preventDefault();
+        var btn = form.querySelector('button');
+        if (btn && btn.disabled) return;
+        if (btn) btn.disabled = true;
+        fetch(form.getAttribute('action'), {
+            method: 'POST',
+            body: new FormData(form),
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            if (res && parseInt(res.code, 10) === 0) {
+                place(parseInt(res.best_pid, 10) || 0);
+                syncButtons();
+                toast(res.message || '', 'success');
+            } else {
+                if (btn) btn.disabled = false;
+                toast((res && res.message) || T.network, 'danger');
+            }
+        }).catch(function () {
+            if (btn) btn.disabled = false;
+            toast(T.network, 'danger');
+        });
+    });
+
+    function run() { place(bestPid); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+    document.body.addEventListener('htmx:after:settle', run);
+    document.body.addEventListener('htmx:after:swap', run);
+})();
+</script>
+<?php } ?>

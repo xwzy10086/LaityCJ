@@ -1,0 +1,67 @@
+<?php include _include(APP_PATH.'admin/view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo esc_attr($ld_base);?>/plugin/LocationDisplay/static/css/locationdisplay.css?v=1.2.1">
+<div class="ld-admin" data-ld-admin data-url="<?php echo esc_attr($ld_url);?>" data-csrf="<?php echo esc_attr($ld_csrf);?>" data-confirm="<?php echo esc_attr(lang('locationdisplay_confirm_clear'));?>" data-network="<?php echo esc_attr(lang('locationdisplay_network_err'));?>">
+	<div class="ld-head">
+		<span class="ld-title-icon"><i class="ti ti-map-pin"></i></span>
+		<div>
+			<div class="ld-head-title"><?php echo esc_html(lang('locationdisplay_title'));?></div>
+			<div class="ld-head-hint"><?php echo esc_html(lang('locationdisplay_hint'));?></div>
+		</div>
+	</div>
+	<div class="alert d-none py-2" role="alert" data-ld-msg></div>
+	<div class="card mb-3">
+		<div class="card-body">
+			<form method="post" data-ld-save-form>
+				<?php echo CsrfService::input();?>
+				<input type="hidden" name="ld_action" value="save">
+				<div class="ld-switch-row">
+					<label class="form-check-label fw-bold" for="ld-enable"><?php echo esc_html(lang('locationdisplay_enable'));?></label>
+					<div class="form-check form-switch m-0">
+						<input class="form-check-input" type="checkbox" id="ld-enable" name="enable" value="1"<?php echo !empty($ld_settings['enable']) ? ' checked' : '';?>>
+					</div>
+				</div>
+				<div class="mb-3">
+					<label class="form-label fw-bold" for="ld-source"><?php echo esc_html(lang('locationdisplay_source'));?></label>
+					<select class="form-select" id="ld-source" name="source">
+						<option value="network"<?php echo $ld_settings['source'] === 'network' ? ' selected' : '';?>><?php echo esc_html(lang('locationdisplay_source_network'));?></option>
+						<option value="localdb"<?php echo $ld_settings['source'] === 'localdb' ? ' selected' : '';?>><?php echo esc_html(lang('locationdisplay_source_localdb'));?></option>
+					</select>
+					<div class="form-text <?php echo $ld_dat_ok ? 'text-success' : 'text-warning';?>"><?php echo esc_html(lang($ld_dat_ok ? 'locationdisplay_dat_ok' : 'locationdisplay_dat_missing'));?></div>
+				</div>
+				<?php foreach(array('show_thread','show_post','show_profile','show_my') as $ld_key) { ?>
+				<div class="ld-switch-row">
+					<label class="form-check-label" for="ld-<?php echo $ld_key;?>"><?php echo esc_html(lang('locationdisplay_'.$ld_key));?></label>
+					<div class="form-check form-switch m-0">
+						<input class="form-check-input" type="checkbox" id="ld-<?php echo $ld_key;?>" name="<?php echo $ld_key;?>" value="1"<?php echo !empty($ld_settings[$ld_key]) ? ' checked' : '';?>>
+					</div>
+				</div>
+				<?php } ?>
+				<button type="submit" class="btn ld-btn-primary w-100 mt-2"><?php echo esc_html(lang('locationdisplay_save'));?></button>
+			</form>
+		</div>
+	</div>
+	<div class="card mb-3">
+		<div class="card-body">
+			<div class="fw-bold mb-2"><?php echo esc_html(lang('locationdisplay_test'));?></div>
+			<form method="post" data-ld-test-form>
+				<?php echo CsrfService::input();?>
+				<input type="hidden" name="ld_action" value="test">
+				<div class="ld-test-group">
+					<input type="text" class="form-control" name="ip" inputmode="decimal" placeholder="<?php echo esc_attr(lang('locationdisplay_test_placeholder'));?>">
+					<button type="submit" class="btn ld-btn-primary"><?php echo esc_html(lang('locationdisplay_test_btn'));?></button>
+				</div>
+			</form>
+			<hr>
+			<div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+				<span class="text-body-secondary small"><?php echo esc_html(lang('locationdisplay_cache_count', array('n' => $ld_cache_count)));?></span>
+				<form method="post" data-ld-clear-form class="m-0">
+					<?php echo CsrfService::input();?>
+					<input type="hidden" name="ld_action" value="clear_cache">
+					<button type="submit" class="btn btn-outline-danger btn-sm"><?php echo esc_html(lang('locationdisplay_clear_cache'));?></button>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+<script src="<?php echo esc_attr($ld_base);?>/plugin/LocationDisplay/static/js/locationdisplay-admin.js?v=1.2.1"></script>
+<?php include _include(APP_PATH.'admin/view/htm/footer.inc.htm');?>

@@ -1,0 +1,1 @@
+<?php if(!empty($uid) && !empty($_post['userip']) && class_exists('LocationDisplayService', false)) { echo LocationDisplayService::html($_post['userip'], 'post'); } ?>

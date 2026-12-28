@@ -1,0 +1,21 @@
+{
+    "name": "私信消息版",
+    "brief": "用户私信聊天（文字/表情/图片），消息存入核心通知私信类型，无需旧消息插件；可设每日免费次数与超额扣积分、气泡颜色、表情、图片开关与大小上限",
+    "version": "1.2.4",
+    "bbs_version": "1.1",
+    "type": "plugin",
+    "author": "ax_notice_sx",
+    "hooks_rank": {
+        "model_inc_file.php": 10,
+        "lang_zh_cn_bbs.php": 10,
+        "lang_zh_tw_bbs.php": 10,
+        "lang_en_us_bbs.php": 10,
+        "user_end.php": 10,
+        "thread_update_before.htm": 10,
+        "user_nav_end.htm": 10,
+        "model_cron_daily_end.php": 10,
+        "my_notify_js.htm": 10
+    },
+    "overwrites_rank": {},
+    "dependencies": {}
+}

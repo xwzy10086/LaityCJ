@@ -1,0 +1,78 @@
+/* wiki_music：白色干净风，手机端播放器不挤压（自有播放器） */
+.wiki-music-player{margin:12px 0;max-width:100%;background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(15,23,42,.05);font-family:inherit;color:#111827}
+.wm-body{display:flex;align-items:stretch}
+.wm-pic{width:72px;min-height:72px;flex:none;border:0;padding:0;background:#f3f4f6;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.wm-pic-img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
+.wm-pic-btn{position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:rgba(17,24,39,.55);color:#fff;display:flex;align-items:center;justify-content:center}
+.wm-pic-btn .wm-icon{width:15px;height:15px}
+.wm-info{flex:1;min-width:0;padding:10px 12px 8px;box-sizing:border-box}
+.wm-music{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.wm-title{font-weight:600}
+.wm-artist{color:#6b7280;font-size:12px}
+.wm-lrc{height:48px;margin:4px 0 6px;overflow:hidden;text-align:center;-webkit-mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent);mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent)}
+.wm-lrc-contents{position:relative;transition:transform .2s ease-out}
+.wm-lrc p{margin:0!important;padding:0!important;font-size:13px;line-height:16px!important;height:16px!important;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s ease-out,color .2s ease-out}
+.wm-lrc p.wm-lrc-current{font-weight:600;color:#111827}
+.wm-bar-wrap{padding:6px 0;cursor:pointer;touch-action:none}
+.wm-bar{position:relative;height:4px;border-radius:2px;background:#e5e7eb}
+.wm-loaded{position:absolute;left:0;top:0;height:100%;width:0;border-radius:2px;background:#d1d5db}
+.wm-played{position:absolute;left:0;top:0;height:100%;width:0;border-radius:2px}
+.wm-thumb{position:absolute;right:-5px;top:50%;width:10px;height:10px;border-radius:50%;transform:translateY(-50%);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.wm-time-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wm-time{font-size:12px;color:#6b7280;white-space:nowrap}
+.wm-btns{display:flex;align-items:center;gap:2px}
+.wm-ctl-btn{border:0;background:transparent;color:#4b5563;width:28px;height:28px;padding:5px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+.wm-ctl-btn:hover{background:#f3f4f6;color:#111827}
+.wm-ctl-btn .wm-icon{width:17px;height:17px}
+.wm-btn-off{opacity:.35}
+.wm-btn-one::after{content:"1";position:absolute;right:1px;top:0;font-size:9px;font-weight:700}
+.wm-vol-bar{width:44px;height:4px;border-radius:2px;background:#e5e7eb;cursor:pointer;position:relative;touch-action:none;margin:0 4px}
+.wm-vol-fill{position:absolute;left:0;top:0;height:100%;border-radius:2px}
+.wm-list{border-top:1px solid #f1f3f5;overflow-y:auto}
+.wm-list-hide{display:none}
+.wm-list ol{list-style:none;margin:0;padding:0}
+.wm-list li{display:flex;align-items:center;gap:8px;padding:0 12px;height:34px;font-size:13px;cursor:pointer;border-bottom:1px solid #f9fafb}
+.wm-list li:hover{background:#f9fafb}
+.wm-list li.wm-list-current{background:#fdf6f7}
+.wm-list-cur{width:3px;height:16px;border-radius:2px;flex:none;visibility:hidden}
+.wm-list li.wm-list-current .wm-list-cur{visibility:visible}
+.wm-list-index{color:#9ca3af;min-width:20px;text-align:right}
+.wm-list-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wm-list-author{color:#9ca3af;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:35%}
+.wm-player-error .wm-title{color:#dc2626}
+@media (max-width:480px){
+	.wm-pic{width:60px;min-height:60px}
+	.wm-info{padding:8px 10px 6px}
+	.wm-vol-bar{display:none}
+	.wm-ctl-btn{width:26px;height:26px;padding:4px}
+}
+[data-bs-theme="dark"] .wiki-music-player{background:#1f2430;border-color:#343a48;color:#e5e7eb}
+[data-bs-theme="dark"] .wm-lrc p.wm-lrc-current{color:#f3f4f6}
+[data-bs-theme="dark"] .wm-list li:hover,[data-bs-theme="dark"] .wm-ctl-btn:hover{background:#262d3d}
+[data-bs-theme="dark"] .wm-list{border-color:#343a48}
+.wiki-music-state{padding:16px;color:#6b7280;font-size:14px;text-align:center}
+.wiki-music-state-fail{color:#dc2626}
+.wiki-music-btn{background:#fff;border:1px solid #e1e5eb;border-radius:999px;color:#374151;padding:4px 14px}
+.wiki-music-btn:hover{border-color:#cbd5e1;color:#111827;background:#f8fafc}
+.wiki-music-modal{border:0;border-radius:16px}
+.wiki-music-type-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.wiki-music-type-item{display:flex;align-items:center;gap:8px;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff;margin:0}
+.wiki-music-type-item:has(input:checked){border-color:#ad7a86;background:#fdf6f7;font-weight:600}
+@media (max-width:480px){
+	.wiki-music-type-grid{grid-template-columns:repeat(2,1fr)}
+}
+[data-bs-theme="dark"] .wiki-music-player,[data-bs-theme="dark"] .wiki-music-type-item{background:#1f2430;border-color:#343a48}
+[data-bs-theme="dark"] .wiki-music-btn{background:#1f2430;border-color:#343a48;color:#e5e7eb}
+/* 后台 */
+.wiki-music-admin .wm-head{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.wiki-music-admin .wm-head-icon{width:44px;height:44px;flex:none;border-radius:12px;background:#fdf6f7;color:#ad7a86;display:flex;align-items:center;justify-content:center;font-size:22px}
+.wiki-music-admin .wm-head-title{font-size:18px;font-weight:700}
+.wiki-music-admin .wm-head-hint{color:#6b7280;font-size:13px}
+.wiki-music-admin .wm-switch-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1f3f5}
+.wiki-music-admin .wm-switch-row:last-child{border-bottom:0}
+.wiki-music-admin .wm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.wiki-music-admin .wm-check-item{display:flex;align-items:center;gap:8px;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;background:#fff;margin:0;cursor:pointer}
+.wiki-music-admin .wm-check-item:has(input:checked){border-color:#ad7a86;background:#fdf6f7;font-weight:600}
+.wiki-music-admin .wm-btn-primary{background:#ad7a86;border-color:#ad7a86;color:#fff}
+.wiki-music-admin .wm-btn-primary:hover{background:#9c6a76;border-color:#9c6a76;color:#fff}
+@media (max-width:480px){.wiki-music-admin .wm-grid{grid-template-columns:repeat(2,1fr)}}

@@ -1,0 +1,36 @@
+<div data-updated-list data-page="<?php echo intval($page);?>">
+	<div><span class="updated-total"><?php echo esc_html(lang('updated_total', array('n' => intval($n))));?></span></div>
+	<?php if(empty($list)) { ?>
+	<div class="updated-empty"><?php echo esc_html(lang('updated_empty'));?></div>
+	<?php } else { ?>
+	<div class="updated-rows">
+		<?php foreach($list as $v) { ?>
+		<div class="updated-row" data-updated-row="<?php echo intval($v['id']);?>">
+			<div class="updated-row-main">
+				<div class="updated-row-text"><?php echo esc_html($v['text']);?></div>
+				<div class="updated-row-meta"><span class="updated-meta-chip">#<?php echo intval($v['id']);?></span><span class="updated-meta-chip"><?php echo esc_html((new DateTime('@'.intval($v['create_date'])))->setTimezone(new DateTimeZone('Asia/Shanghai'))->format('Y-m-d H:i').' '.lang('updated_beijing'));?></span></div>
+			</div>
+			<div class="updated-row-ops">
+				<button type="button" class="btn btn-sm btn-outline-primary" data-updated-edit><?php echo esc_html(lang('updated_edit'));?></button>
+				<button type="button" class="btn btn-sm btn-outline-danger" data-updated-delete><?php echo esc_html(lang('updated_delete'));?></button>
+			</div>
+			<form method="post" class="updated-edit-form d-none" data-updated-edit-form>
+				<?php echo CsrfService::input();?>
+				<input type="hidden" name="action" value="edit">
+				<input type="hidden" name="eid" value="<?php echo intval($v['id']);?>">
+				<input type="text" class="form-control" name="text" maxlength="255" value="<?php echo esc_attr($v['text']);?>" placeholder="<?php echo esc_attr(lang('updated_placeholder'));?>">
+				<div class="updated-form-ops">
+					<button type="button" class="btn btn-sm btn-outline-secondary" data-updated-cancel><?php echo esc_html(lang('updated_cancel'));?></button>
+					<button type="submit" class="btn btn-sm btn-updated-primary"><?php echo esc_html(lang('updated_save'));?></button>
+				</div>
+			</form>
+		</div>
+		<?php } ?>
+	</div>
+	<?php } ?>
+	<?php if(!empty($pagination)) { ?>
+	<nav class="my-3" aria-label="<?php echo esc_attr(lang('updated_list'));?>">
+		<ul class="pagination pagination-boxed justify-content-center flex-wrap"><?php echo $pagination;?></ul>
+	</nav>
+	<?php } ?>
+</div>

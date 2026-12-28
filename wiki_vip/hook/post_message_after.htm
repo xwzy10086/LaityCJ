@@ -1,0 +1,23 @@
+<?php
+// 会员帖勾选框（v1.3.0 整合自 wiki_viponly）；viponly 插件仍启用时本插件让行，不重复渲染
+if (!empty($isfirst) && class_exists('WikiVipService', false) && WikiVipService::canPublishViponly(isset($gid) ? $gid : 0)) {
+	$wv_only_flags = (!empty($thread['tid'])) ? WikiVipService::viponlyFlags($thread['tid']) : array('viponly'=>0,'viponlya'=>0);
+?>
+<div class="wv-only-post-box">
+	<input type="hidden" name="viponly_form" value="1">
+	<div class="wv-only-post-row">
+		<span class="wv-only-post-label"><i class="ti ti-crown"></i><?php echo esc_html(lang('wiki_vip_only_thread_label'));?></span>
+		<div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" name="VIPonly" value="1"<?php echo !empty($wv_only_flags['viponly']) ? ' checked' : '';?>></div>
+	</div>
+	<div class="wv-only-post-row">
+		<span class="wv-only-post-label"><i class="ti ti-paperclip"></i><?php echo esc_html(lang('wiki_vip_only_attach_label'));?></span>
+		<div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" name="VIPonlyA" value="1"<?php echo !empty($wv_only_flags['viponlya']) ? ' checked' : '';?>></div>
+	</div>
+</div>
+<style>
+.wv-only-post-box{background:var(--bs-body-bg,#fff);border:1px solid var(--bs-border-color,#e5e7eb);border-radius:14px;padding:10px 14px;margin:12px 0}
+.wv-only-post-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.wv-only-post-label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--bs-body-color,#222)}
+.wv-only-post-label .ti{color:#d97706}
+</style>
+<?php } ?>

@@ -1,0 +1,23 @@
+<?php
+$lang['laity_task_discover'] = 'Task Center';
+$lang['laity_task_title'] = 'Task Center';
+$lang['laity_task_my'] = 'My Tasks';
+$lang['laity_task_daily'] = 'Daily';
+$lang['laity_task_weekly'] = 'Weekly';
+$lang['laity_task_achieve'] = 'Achievements';
+$lang['laity_task_signin'] = 'Check in';
+$lang['laity_task_signed'] = 'Checked in today';
+$lang['laity_task_claim'] = 'Claim';
+$lang['laity_task_claimed'] = 'Claimed';
+$lang['laity_task_claim_all'] = 'Claim all';
+$lang['laity_task_activity'] = 'Activity today';
+$lang['laity_task_chest'] = 'Activity chest';
+$lang['laity_task_open_chest'] = 'Open';
+$lang['laity_task_reward'] = 'Reward';
+$lang['laity_task_progress'] = 'Progress';
+$lang['laity_task_login_first'] = 'Log in to do tasks';
+$lang['laity_task_activity_short'] = 'activity';
+$lang['laity_task_activity_hint'] = 'Finish daily tasks to earn activity and open chests';
+$lang['laity_task_activity_next'] = '{n} more activity to the next chest';
+$lang['laity_task_activity_full'] = 'Activity goal reached, chests ready';
+$lang['laity_task_admin'] = 'Task Admin';

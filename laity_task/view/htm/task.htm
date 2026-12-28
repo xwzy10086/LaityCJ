@@ -1,0 +1,76 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<div class="x-card card laity-task-page" data-task-container>
+<div class="card-body">
+	<div class="lt-head">
+		<div class="lt-title"><span class="lt-title-icon"><i class="ti ti-list-check"></i></span>
+			<div><h5 class="fw-bold mb-0"><?php echo lang('laity_task_title');?></h5>
+			<div class="small text-body-secondary">每日 · 每周 · 成就 · 活跃宝箱</div></div>
+		</div>
+		<?php if(empty($laity_closed) && !empty($uid)) { ?>
+		<div class="lt-head-actions">
+			<span class="lt-pill lt-pill-act"><i class="ti ti-flame"></i><?php echo lang('laity_task_activity');?> <strong data-task-activity><?php echo intval($laity_chest['activity']);?></strong></span>
+			<span class="lt-pill"><i class="ti ti-coins"></i>我的<?php echo esc_html($laity_label);?> <strong class="text-primary" data-task-balance><?php echo intval($laity_balance);?></strong></span>
+			<button type="button" class="btn btn-sm <?php echo $laity_signed ? 'btn-outline-secondary' : 'btn-primary';?>" data-task-op="signin" <?php echo $laity_signed ? 'disabled' : '';?>>
+				<i class="ti ti-calendar-check me-1"></i><span data-task-signin-label><?php echo $laity_signed ? lang('laity_task_signed') : lang('laity_task_signin');?></span>
+			</button>
+			<button type="button" class="btn btn-sm btn-success" data-task-op="claim_all"><i class="ti ti-gift me-1"></i><?php echo lang('laity_task_claim_all');?></button>
+		</div>
+		<?php } elseif(empty($laity_closed)) { ?>
+		<a class="btn btn-sm btn-outline-primary" href="<?php echo user_login_url();?>"><?php echo lang('laity_task_login_first');?></a>
+		<?php } ?>
+	</div>
+
+	<?php if(!empty($laity_closed)) { ?>
+	<div class="text-center py-5">
+		<i class="ti ti-moon" style="font-size:2.4rem;color:var(--bs-secondary-color,#6c757d)"></i>
+		<div class="fw-bold mt-2">任务中心已关闭</div>
+		<div class="small text-body-secondary mt-1">站长暂时关闭了任务中心，开启后可继续做任务领奖励。</div>
+		<?php if(isset($gid) && $gid == 1) { ?><a class="btn btn-sm btn-outline-primary mt-3" href="<?php echo url('laity_task_admin', array('tab'=>'settings'));?>">去后台开启</a><?php } ?>
+	</div>
+	<?php } else { ?>
+	<div class="lt-activity-card">
+		<div class="lt-activity-head">
+			<span class="lt-activity-num"><i class="ti ti-flame"></i><?php echo lang('laity_task_activity');?> <strong data-task-activity><?php echo intval($laity_chest['activity']);?></strong></span>
+			<span class="small text-body-secondary" data-task-next><?php
+				if(empty($laity_settings['chest_enabled'])) echo lang('laity_task_activity_hint');
+				elseif(!empty($laity_chest['next_diff'])) echo str_replace('{n}', intval($laity_chest['next_diff']), lang('laity_task_activity_next'));
+				elseif(!empty($laity_chest['max_threshold'])) echo lang('laity_task_activity_full');
+				else echo lang('laity_task_activity_hint');
+			?></span>
+		</div>
+		<div class="lt-activity-track">
+			<div class="lt-activity-bar" data-task-activity-bar style="width:<?php echo intval($laity_chest['activity_pct']);?>%"></div>
+			<?php if(!empty($laity_chest['max_threshold'])) { foreach($laity_chest['chests'] as $c) { $left = min(100, round(intval($c['threshold'])*100/intval($laity_chest['max_threshold']))); ?>
+			<span class="lt-activity-tick<?php echo $c['reachable'] ? ' is-on' : '';?>" data-task-tick="<?php echo intval($c['threshold']);?>" style="left:<?php echo $left;?>%" title="<?php echo intval($c['threshold']);?>"></span>
+			<?php } } ?>
+		</div>
+		<?php if(!empty($laity_settings['chest_enabled']) && !empty($laity_chest['chests'])) { ?>
+		<div class="lt-chests">
+			<?php foreach($laity_chest['chests'] as $c) { ?>
+			<div class="lt-chest<?php echo $c['claimed'] ? ' is-claimed' : ($c['reachable'] ? ' is-ready' : '');?>" data-task-chest="<?php echo intval($c['id']);?>" data-threshold="<?php echo intval($c['threshold']);?>">
+				<i class="ti ti-gift lt-chest-icon"></i>
+				<div class="lt-chest-th"><?php echo intval($c['threshold']);?> <?php echo lang('laity_task_activity_short');?></div>
+				<div class="lt-chest-reward">+<?php echo intval($c['reward']);?> <?php echo esc_html($laity_label);?></div>
+				<?php if($c['claimed']) { ?><span class="badge text-bg-secondary"><?php echo lang('laity_task_claimed');?></span>
+				<?php } elseif(!empty($uid) && $c['reachable']) { ?><button type="button" class="btn btn-sm btn-warning" data-task-op="claim_chest" data-id="<?php echo intval($c['id']);?>"><?php echo lang('laity_task_open_chest');?></button>
+				<?php } else { ?><span class="badge text-bg-light border" data-task-chest-diff>还差 <?php echo max(0, intval($c['threshold']) - intval($laity_chest['activity']));?></span><?php } ?>
+			</div>
+			<?php } ?>
+		</div>
+		<?php } ?>
+	</div>
+
+	<ul class="nav nav-pills flex-wrap gap-1 mb-3 lt-tabs">
+		<?php foreach(array('daily'=>lang('laity_task_daily'),'weekly'=>lang('laity_task_weekly'),'achieve'=>lang('laity_task_achieve')) as $k=>$label) { ?>
+		<li class="nav-item"><a class="nav-link<?php echo $laity_tab===$k?' active':'';?>" data-task-tab="<?php echo $k;?>" href="<?php echo url('laity_task', array('tab'=>$k));?>"><?php echo $label;?></a></li>
+		<?php } ?>
+	</ul>
+
+	<div data-task-list-wrap data-task-current-tab="<?php echo esc_attr($laity_tab);?>">
+	<?php include _include(APP_PATH.'plugin/laity_task/view/htm/task_list.inc.htm');?>
+	</div>
+	<div class="small text-body-secondary mt-2">每日任务 0 点重置，每周任务周一重置；成就按累计数据计算（含历史）。</div>
+	<?php } ?>
+</div>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

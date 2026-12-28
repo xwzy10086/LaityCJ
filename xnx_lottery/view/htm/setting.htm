@@ -1,0 +1,413 @@
+<?php
+// xnx_lottery 后台：基本设置 / 帖子抽奖管理（可编辑抽奖内容）
+$_allow_groups = isset($settings['allow_groups']) && is_array($settings['allow_groups']) ? $settings['allow_groups'] : array();
+$_allow_forums = isset($settings['allow_forums']) && is_array($settings['allow_forums']) ? $settings['allow_forums'] : array();
+$_prize_credits_types = isset($settings['prize_credits_types']) && is_array($settings['prize_credits_types']) ? $settings['prize_credits_types'] : array('credits', 'golds', 'rmbs');
+$_prize_credits_min = intval(isset($settings['prize_credits_min']) ? $settings['prize_credits_min'] : 1);
+$_prize_credits_max = intval(isset($settings['prize_credits_max']) ? $settings['prize_credits_max'] : 1000);
+$_winner_count_min = intval(isset($settings['winner_count_min']) ? $settings['winner_count_min'] : 1);
+$_winner_count_max = intval(isset($settings['winner_count_max']) ? $settings['winner_count_max'] : 100);
+$_status_labels = array(0 => lang('xnx_lottery_admin_activity_status_0'), 1 => lang('xnx_lottery_admin_activity_status_1'), 2 => lang('xnx_lottery_admin_activity_status_2'));
+$_status_classes = array(0 => 'xnx-status xnx-status-open', 1 => 'xnx-status xnx-status-stuck', 2 => 'xnx-status xnx-status-ended');
+$_prize_type_labels = array('credits' => lang('xnx_lottery_prize_type_credits'), 'medal' => lang('xnx_lottery_prize_type_medal'), 'custom' => lang('xnx_lottery_prize_type_custom'));
+$_setting_url = url('plugin-setting-xnx_lottery') . '&tab=' . $tab;
+$_tab_urls = array('basic' => admin_plugin_setting_url('xnx_lottery') . '&tab=basic', 'thread' => admin_plugin_setting_url('xnx_lottery') . '&tab=thread');
+$_upload_url = url('../lottery-uploadimage');
+?>
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<style>
+#xnx-lottery-admin .xnx-tabs{gap:.4rem;border:0}
+#xnx-lottery-admin .xnx-tabs .nav-link{border:1px solid var(--bs-border-color);border-radius:.6rem;color:var(--bs-body-color);padding:.45rem .9rem;background:var(--bs-body-bg)}
+#xnx-lottery-admin .xnx-tabs .nav-link.active{background:rgba(13,110,253,.14)!important;color:var(--bs-body-color)!important;border-color:rgba(13,110,253,.35);font-weight:600}
+#xnx-lottery-admin .xnx-subtab-nav .btn{border-radius:.6rem}
+#xnx-lottery-admin .xnx-subtab-nav .btn.active{background:rgba(13,110,253,.14)!important;color:var(--bs-body-color)!important;border-color:rgba(13,110,253,.35);font-weight:600}
+#xnx-lottery-admin .card{border-radius:.8rem}
+#xnx-lottery-admin .xnx-group-title{font-weight:600;margin-bottom:.75rem}
+#xnx-lottery-admin .xnx-toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:end}
+#xnx-lottery-admin .xnx-toolbar .form-label{margin-bottom:.2rem}
+#xnx-lottery-admin .xnx-prize-img{display:block;width:auto;height:auto;max-width:88px;max-height:64px;object-fit:contain;border-radius:.5rem}
+#xnx-lottery-admin .xnx-edit-row>td{background:rgba(13,110,253,.04)}
+#xnx-lottery-admin .xnx-edit-form .form-label{font-size:.82rem;margin-bottom:.2rem}
+#xnx-lottery-admin .xnx-edit-img{width:auto;height:auto;max-width:160px;max-height:120px;object-fit:contain;border-radius:.5rem;display:block}
+#xnx-lottery-admin .xnx-checks{display:flex;flex-wrap:wrap;gap:.35rem .9rem;padding:.55rem .7rem;background:var(--bs-tertiary-bg);border-radius:.6rem;max-height:180px;overflow-y:auto}
+#xnx-lottery-admin .xnx-actions{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+#xnx-lottery-admin .xnx-actions .btn{white-space:nowrap;padding:.28rem .6rem}
+#xnx-lottery-admin .xnx-wrap-text{max-width:240px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.5}
+#xnx-lottery-admin .table th{white-space:nowrap;background:var(--bs-tertiary-bg)}
+#xnx-lottery-admin .table td{vertical-align:middle}
+#xnx-lottery-admin .xnx-toolbar{background:var(--bs-body-bg);border:1px solid var(--bs-border-color);border-radius:.8rem;padding:.7rem .8rem}
+#xnx-lottery-admin .card{box-shadow:0 1px 3px rgba(0,0,0,.04)}
+#xnx-lottery-admin .tab-pane{display:none}
+#xnx-lottery-admin .tab-pane.active{display:block}
+#xnx-lottery-admin .xnx-empty{padding:1.1rem .5rem;text-align:center;color:var(--bs-secondary-color)}
+#xnx-lottery-admin .xnx-empty .ti{font-size:1.6rem;display:block;margin-bottom:.35rem;opacity:.55}
+#xnx-lottery-admin .xnx-subtab-nav{display:inline-flex;gap:.25rem;background:var(--bs-tertiary-bg);border:1px solid var(--bs-border-color);border-radius:.75rem;padding:.25rem}
+#xnx-lottery-admin .xnx-subtab-nav .btn{border:0;color:var(--bs-body-color);padding:.4rem .85rem;display:inline-flex;align-items:center;gap:.4rem}
+#xnx-lottery-admin .xnx-subtab-count{font-size:.72rem;font-weight:600;background:var(--bs-body-bg);border:1px solid var(--bs-border-color);border-radius:999px;padding:.05rem .45rem;color:var(--bs-secondary-color)}
+#xnx-lottery-admin .xnx-toolbar{align-items:center;padding:.55rem .65rem}
+#xnx-lottery-admin .xnx-toolbar .xnx-search{flex:1 1 200px;min-width:150px}
+#xnx-lottery-admin .xnx-toolbar select{width:auto}
+#xnx-lottery-admin .xnx-table-card .card-body{padding:.3rem .55rem}
+#xnx-lottery-admin .xnx-table-card .table{margin:0}
+#xnx-lottery-admin .xnx-table-card .table th{padding:.5rem;font-size:.8rem;color:var(--bs-secondary-color)}
+#xnx-lottery-admin .xnx-table-card .table td{padding:.45rem .5rem}
+#xnx-lottery-admin .xnx-table-card .table tbody tr:last-child td{border-bottom:0}
+#xnx-lottery-admin .xnx-cell-main{min-width:190px}
+#xnx-lottery-admin .xnx-cell-prize{min-width:190px}
+#xnx-lottery-admin .xnx-cell-user{min-width:120px;overflow-wrap:anywhere}
+#xnx-lottery-admin .xnx-cell-actions{min-width:150px}
+#xnx-lottery-admin .xnx-subject{white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.45;font-weight:500}
+#xnx-lottery-admin .xnx-prize-cell{display:flex;align-items:center;gap:.55rem}
+#xnx-lottery-admin .xnx-prize-cell .xnx-prize-img{width:46px;height:38px;max-width:46px;max-height:38px;flex:none;background:var(--bs-tertiary-bg)}
+#xnx-lottery-admin .xnx-prize-meta{min-width:0}
+#xnx-lottery-admin .xnx-prize-meta .xnx-wrap-text{max-width:260px}
+#xnx-lottery-admin .xnx-type-badge{font-size:.68rem;font-weight:500;background:var(--bs-tertiary-bg);color:var(--bs-secondary-color);border:1px solid var(--bs-border-color)}
+#xnx-lottery-admin .xnx-status{font-weight:600;border:1px solid transparent}
+#xnx-lottery-admin .xnx-status-open{background:rgba(25,135,84,.13);color:#146c43;border-color:rgba(25,135,84,.3)}
+#xnx-lottery-admin .xnx-status-stuck{background:rgba(220,53,69,.12);color:#b02a37;border-color:rgba(220,53,69,.3)}
+#xnx-lottery-admin .xnx-status-ended{background:var(--bs-tertiary-bg);color:var(--bs-secondary-color);border-color:var(--bs-border-color)}
+#xnx-lottery-admin .xnx-grant-ok{background:rgba(25,135,84,.13);color:#146c43;border:1px solid rgba(25,135,84,.3);font-weight:600}
+#xnx-lottery-admin .xnx-grant-wait{background:rgba(255,193,7,.16);color:#997404;border:1px solid rgba(255,193,7,.45);font-weight:600}
+#xnx-lottery-admin .xnx-grant-text{width:11rem;max-width:100%}
+#xnx-lottery-admin .xnx-list-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
+#xnx-lottery-admin .xnx-list-footer .pagination{margin:0}
+#xnx-lottery-admin .xnx-num{text-align:center;white-space:nowrap}
+@media (max-width:767.98px){
+ #xnx-lottery-admin .xnx-save-btn{width:100%}
+ #xnx-lottery-admin .xnx-subtab-nav{display:flex;width:100%}
+ #xnx-lottery-admin .xnx-subtab-nav .btn{flex:1;justify-content:center;padding:.5rem .4rem}
+ #xnx-lottery-admin .xnx-toolbar .xnx-search{flex:1 1 100%}
+ #xnx-lottery-admin .xnx-toolbar select{flex:1 1 40%}
+ #xnx-lottery-admin .xnx-toolbar .btn{flex:1 1 26%;padding:.45rem .5rem}
+ #xnx-lottery-admin .xnx-table-card .table{min-width:660px;font-size:.85rem}
+ #xnx-lottery-admin .xnx-actions .btn{padding:.42rem .65rem}
+ #xnx-lottery-admin .xnx-list-footer{justify-content:center}
+}
+</style>
+<div id="xnx-lottery-admin" data-upload-url="<?php echo esc_attr($_upload_url);?>" data-csrf-token="<?php echo esc_attr(CsrfService::getToken());?>"
+     data-msg-uploading="<?php echo esc_attr(lang('xnx_lottery_upload_uploading'));?>"
+     data-msg-upload-ok="<?php echo esc_attr(lang('xnx_lottery_upload_success'));?>"
+     data-msg-upload-fail="<?php echo esc_attr(lang('xnx_lottery_upload_fail'));?>"
+     data-msg-too-large="<?php echo esc_attr(lang('xnx_lottery_upload_too_large'));?>"
+     data-msg-not-image="<?php echo esc_attr(lang('xnx_lottery_upload_not_image'));?>"
+     data-msg-network="<?php echo esc_attr(lang('xnx_lottery_admin_network_error'));?>">
+
+<div class="x-card card mb-3"><div class="card-body d-flex align-items-center flex-wrap">
+    <i class="ti ti-gift me-2 fs-3 text-primary"></i>
+    <h5 class="mb-0"><?php echo lang('xnx_lottery_name');?></h5>
+    <span class="text-muted small ms-2"><?php echo lang('xnx_lottery_brief');?></span>
+</div></div>
+
+<?php if (!empty($admin_error)) { ?><div class="alert alert-danger py-2"><?php echo esc_html($admin_error);?></div><?php } ?>
+<ul class="nav xnx-tabs mb-3" role="tablist">
+    <li class="nav-item"><a class="nav-link <?php echo $tab === 'basic' ? 'active' : '';?>" href="<?php echo esc_attr($_tab_urls['basic']);?>"><i class="ti ti-settings me-1"></i><?php echo lang('xnx_lottery_admin_tab_basic');?></a></li>
+    <li class="nav-item"><a class="nav-link <?php echo $tab === 'thread' ? 'active' : '';?>" href="<?php echo esc_attr($_tab_urls['thread']);?>"><i class="ti ti-message-2 me-1"></i><?php echo lang('xnx_lottery_admin_tab_thread');?></a></li>
+</ul>
+
+<?php if ($tab === 'basic') { ?>
+<form method="post" action="<?php echo esc_attr($_setting_url);?>">
+    <?php echo CsrfService::input();?>
+    <input type="hidden" name="lottery_action" value="save_settings">
+    <div class="x-card card mb-3"><div class="card-body">
+        <div class="xnx-group-title"><i class="ti ti-settings me-1"></i><?php echo lang('xnx_lottery_admin_group_switch');?></div>
+        <div class="row g-3">
+            <div class="col-md-4"><div class="form-check form-switch">
+                <input type="hidden" name="enabled_thread" value="0">
+                <input class="form-check-input" type="checkbox" name="enabled_thread" id="enabled_thread" value="1" <?php echo !empty($settings['enabled_thread']) ? 'checked' : '';?>>
+                <label class="form-check-label" for="enabled_thread"><?php echo lang('xnx_lottery_admin_enabled_thread');?></label>
+            </div></div>
+            <div class="col-md-4"><div class="form-check form-switch">
+                <input type="hidden" name="notify_on_win" value="0">
+                <input class="form-check-input" type="checkbox" name="notify_on_win" id="notify_on_win" value="1" <?php echo !empty($settings['notify_on_win']) ? 'checked' : '';?>>
+                <label class="form-check-label" for="notify_on_win"><?php echo lang('xnx_lottery_admin_notify');?></label>
+                <div class="form-text small"><?php echo lang('xnx_lottery_admin_notify_help');?></div>
+            </div></div>
+        </div>
+    </div></div>
+
+    <div id="lottery-thread-config-block">
+    <div class="x-card card mb-3"><div class="card-body">
+        <div class="xnx-group-title"><i class="ti ti-coin me-1"></i><?php echo lang('xnx_lottery_admin_group_limits');?></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label"><?php echo lang('xnx_lottery_admin_prize_credits_types');?></label>
+                <div class="xnx-checks">
+                    <?php foreach ($credits_types as $ct_key => $ct_label) { ?>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="prize_credits_types[]" id="pct_<?php echo esc_attr($ct_key);?>" value="<?php echo esc_attr($ct_key);?>" <?php echo in_array($ct_key, $_prize_credits_types, true) ? 'checked' : '';?>>
+                        <label class="form-check-label small" for="pct_<?php echo esc_attr($ct_key);?>"><?php echo esc_html($ct_label);?></label>
+                    </div>
+                    <?php } ?>
+                </div>
+                <div class="form-text small"><?php echo lang('xnx_lottery_admin_prize_credits_types_help');?></div>
+            </div>
+            <div class="col-6 col-md-3"><label class="form-label"><?php echo lang('xnx_lottery_admin_prize_credits_min');?></label>
+                <input type="number" class="form-control" name="prize_credits_min" value="<?php echo $_prize_credits_min;?>" min="0"></div>
+            <div class="col-6 col-md-3"><label class="form-label"><?php echo lang('xnx_lottery_admin_prize_credits_max');?></label>
+                <input type="number" class="form-control" name="prize_credits_max" value="<?php echo $_prize_credits_max;?>" min="0"></div>
+            <div class="col-6 col-md-3"><label class="form-label"><?php echo lang('xnx_lottery_admin_winner_count_min');?></label>
+                <input type="number" class="form-control" name="winner_count_min" value="<?php echo $_winner_count_min;?>" min="1"></div>
+            <div class="col-6 col-md-3"><label class="form-label"><?php echo lang('xnx_lottery_admin_winner_count_max');?></label>
+                <input type="number" class="form-control" name="winner_count_max" value="<?php echo $_winner_count_max;?>" min="1"></div>
+        </div>
+    </div></div>
+
+    <div class="x-card card mb-3"><div class="card-body">
+        <div class="xnx-group-title"><i class="ti ti-users me-1"></i><?php echo lang('xnx_lottery_admin_group_permission');?></div>
+        <div class="row g-3">
+            <div class="col-md-12">
+                <label class="form-label"><?php echo lang('xnx_lottery_admin_allow_groups');?></label>
+                <div class="xnx-checks">
+                    <?php if (!empty($groups)) { foreach ($groups as $g) { ?>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="allow_groups[]" id="grp_<?php echo intval($g['gid']);?>" value="<?php echo intval($g['gid']);?>" <?php echo in_array(intval($g['gid']), $_allow_groups, true) ? 'checked' : '';?>>
+                        <label class="form-check-label small" for="grp_<?php echo intval($g['gid']);?>"><?php echo esc_html($g['name']);?></label>
+                    </div>
+                    <?php } } ?>
+                </div>
+                <div class="form-text"><?php echo lang('xnx_lottery_allow_groups_help');?></div>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label"><?php echo lang('xnx_lottery_admin_allow_forums');?></label>
+                <div class="xnx-checks">
+                    <?php if (!empty($forumlist)) { foreach ($forumlist as $forum) { ?>
+                    <?php if (isset($forum['type']) && intval($forum['type']) !== 0) continue; ?>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="allow_forums[]" id="forum_<?php echo intval($forum['fid']);?>" value="<?php echo intval($forum['fid']);?>" <?php echo in_array(intval($forum['fid']), $_allow_forums, true) ? 'checked' : '';?>>
+                        <label class="form-check-label small" for="forum_<?php echo intval($forum['fid']);?>"><?php echo esc_html($forum['name']);?></label>
+                    </div>
+                    <?php } } ?>
+                </div>
+                <div class="form-text"><?php echo lang('xnx_lottery_allow_forums_help');?></div>
+            </div>
+        </div>
+    </div></div>
+    </div>
+
+    <button type="submit" class="btn btn-primary xnx-save-btn"><i class="ti ti-device-floppy me-1"></i><?php echo lang('save');?></button>
+</form>
+<?php } ?>
+
+<?php if ($tab === 'thread') { ?>
+<div class="mb-3 xnx-subtab-nav" data-subtab-group="thread" role="tablist">
+    <button class="btn btn-sm active" type="button" aria-pressed="true" data-subtab-target="#thread-activity"><i class="ti ti-message-2"></i><?php echo lang('xnx_lottery_admin_activity_list');?><span class="xnx-subtab-count"><?php echo intval($thread_activities_total);?></span></button>
+    <button class="btn btn-sm" type="button" aria-pressed="false" data-subtab-target="#thread-winners"><i class="ti ti-trophy"></i><?php echo lang('xnx_lottery_admin_tab_winners');?><span class="xnx-subtab-count"><?php echo intval($winners_total);?></span></button>
+</div>
+
+<div class="tab-content">
+<div class="tab-pane fade show active" id="thread-activity" role="tabpanel">
+    <form class="xnx-toolbar mb-2" id="thread-activity-filter-form">
+        <input type="hidden" name="thread_page" value="1">
+        <input type="search" class="form-control form-control-sm xnx-search" name="thread_keyword" value="<?php echo esc_attr($thread_keyword);?>" placeholder="<?php echo esc_attr(lang('xnx_lottery_admin_search_keyword'));?>" aria-label="<?php echo esc_attr(lang('xnx_lottery_admin_search_keyword'));?>">
+        <select class="form-select form-select-sm" name="thread_status" aria-label="<?php echo esc_attr(lang('xnx_lottery_admin_activity_status'));?>">
+                <option value="-1" <?php echo $thread_status === -1 ? 'selected' : '';?>><?php echo lang('all');?></option>
+                <option value="0" <?php echo $thread_status === 0 ? 'selected' : '';?>><?php echo lang('xnx_lottery_admin_activity_status_0');?></option>
+                <option value="1" <?php echo $thread_status === 1 ? 'selected' : '';?>><?php echo lang('xnx_lottery_admin_activity_status_1');?></option>
+                <option value="2" <?php echo $thread_status === 2 ? 'selected' : '';?>><?php echo lang('xnx_lottery_admin_activity_status_2');?></option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-primary"><i class="ti ti-search me-1"></i><?php echo lang('search');?></button>
+        <a href="<?php echo esc_attr($_tab_urls['thread']);?>" class="btn btn-sm btn-outline-secondary"><?php echo lang('xnx_lottery_reset');?></a>
+    </form>
+
+    <div class="x-card card xnx-table-card"><div class="card-body">
+        <?php if (empty($thread_activities)) { ?>
+        <div class="xnx-empty"><i class="ti ti-trophy"></i><?php echo lang('xnx_lottery_admin_no_records');?></div>
+        <?php } else { ?>
+        <div class="table-responsive"><table class="table table-hover table-sm align-middle mb-0">
+            <thead><tr>
+                <th><?php echo lang('xnx_lottery_admin_activity_tid');?></th>
+                <th><?php echo lang('xnx_lottery_admin_winner_prize');?></th>
+                <th><?php echo lang('xnx_lottery_admin_activity_uid');?></th>
+                <th class="xnx-num"><?php echo lang('xnx_lottery_admin_participants_winners');?></th>
+                <th><?php echo lang('xnx_lottery_admin_edit_draw_time');?></th>
+                <th><?php echo lang('xnx_lottery_admin_activity_status');?></th>
+                <th><?php echo lang('operation');?></th>
+            </tr></thead>
+            <tbody>
+            <?php foreach ($thread_activities as $a) { $s = intval($a['status']); $prize = $a['prize']; $ptype = isset($prize['type']) ? $prize['type'] : 'custom'; $locked_money = intval($a['participants_count']) > 0; ?>
+            <tr>
+                <td class="xnx-cell-main"><?php if (!empty($a['tid'])) { ?>
+                    <a class="xnx-subject text-decoration-none" href="<?php echo esc_attr(frontend_thread_url(intval($a['tid'])));?>" target="_blank" rel="noopener"><?php echo esc_html($a['thread_subject'] !== '' ? $a['thread_subject'] : ('#' . intval($a['tid'])));?></a>
+                    <div class="text-muted small">#<?php echo intval($a['tid']);?> · ID <?php echo intval($a['id']);?></div>
+                    <?php } else { ?><span class="text-muted">-</span><div class="text-muted small">ID <?php echo intval($a['id']);?></div><?php } ?></td>
+                <td class="xnx-cell-prize"><div class="xnx-prize-cell">
+                    <?php if (!empty($a['prize_image'])) { ?><img class="xnx-prize-img" src="<?php echo esc_attr($a['prize_image']);?>" alt="" onerror="this.style.display='none'"><?php } ?>
+                    <div class="xnx-prize-meta">
+                        <div class="xnx-wrap-text" title="<?php echo esc_attr($a['prize_name']);?>"><?php echo esc_html($a['prize_name']);?></div>
+                        <span class="badge xnx-type-badge"><?php echo esc_html(isset($_prize_type_labels[$ptype]) ? $_prize_type_labels[$ptype] : $ptype);?></span>
+                    </div>
+                </div></td>
+                <td class="xnx-cell-user"><?php if (!empty($a['uid'])) { ?><a class="text-decoration-none" href="<?php echo esc_attr(frontend_user_url(intval($a['uid'])));?>" target="_blank" rel="noopener"><?php echo esc_html($a['username']);?></a><div class="text-muted small">UID <?php echo intval($a['uid']);?></div><?php } else { ?><span class="text-muted">-</span><?php } ?></td>
+                <td class="xnx-num"><strong><?php echo intval($a['participants_count']);?></strong><span class="text-muted"> / <?php echo intval($a['winner_count']);?></span></td>
+                <td class="small"><?php echo intval($a['draw_mode']) === 1 && intval($a['draw_time']) > 0 ? date('Y-m-d H:i', intval($a['draw_time'])) : lang('xnx_lottery_draw_mode_manual');?></td>
+                <td><span class="badge <?php echo esc_attr(isset($_status_classes[$s]) ? $_status_classes[$s] : 'text-bg-secondary');?>"><?php echo esc_html(isset($_status_labels[$s]) ? $_status_labels[$s] : $s);?></span></td>
+                <td class="xnx-cell-actions"><div class="xnx-actions">
+                    <?php if ($s === 0) { ?>
+                    <button type="button" class="btn btn-outline-primary btn-sm xnx-edit-toggle" aria-expanded="false" data-edit-target="#xnx-edit-<?php echo intval($a['id']);?>"><?php echo lang('xnx_lottery_admin_edit');?></button>
+                    <form method="post" action="<?php echo esc_attr($_setting_url);?>" class="d-inline" data-confirm-action="draw_activity" data-confirm-text="<?php echo esc_attr(lang('xnx_lottery_admin_confirm_draw'));?>">
+                        <?php echo CsrfService::input();?><input type="hidden" name="lottery_action" value="draw_activity"><input type="hidden" name="activity_id" value="<?php echo intval($a['id']);?>">
+                        <button type="submit" class="btn btn-outline-success btn-sm"><?php echo lang('xnx_lottery_admin_activity_draw');?></button>
+                    </form>
+                    <form method="post" action="<?php echo esc_attr($_setting_url);?>" class="d-inline" data-confirm-action="force_end_activity" data-confirm-text="<?php echo esc_attr(lang('xnx_lottery_admin_confirm_force_end'));?>">
+                        <?php echo CsrfService::input();?><input type="hidden" name="lottery_action" value="force_end_activity"><input type="hidden" name="activity_id" value="<?php echo intval($a['id']);?>">
+                        <button type="submit" class="btn btn-outline-warning btn-sm"><?php echo lang('xnx_lottery_admin_activity_force_end');?></button>
+                    </form>
+                    <?php } elseif ($s === 1) { ?>
+                    <span class="badge text-bg-danger" title="<?php echo esc_attr(lang('xnx_lottery_admin_stuck_note'));?>"><?php echo lang('xnx_lottery_admin_stuck_note');?></span>
+                    <form method="post" action="<?php echo esc_attr($_setting_url);?>" class="d-inline" data-confirm-action="recover_activity" data-confirm-text="<?php echo esc_attr(lang('xnx_lottery_admin_confirm_recover'));?>">
+                        <?php echo CsrfService::input();?><input type="hidden" name="lottery_action" value="recover_activity"><input type="hidden" name="activity_id" value="<?php echo intval($a['id']);?>">
+                        <button type="submit" class="btn btn-outline-primary btn-sm"><?php echo lang('xnx_lottery_admin_recover');?></button>
+                    </form>
+                    <form method="post" action="<?php echo esc_attr($_setting_url);?>" class="d-inline" data-confirm-action="force_end_activity" data-confirm-text="<?php echo esc_attr(lang('xnx_lottery_admin_confirm_force_end'));?>">
+                        <?php echo CsrfService::input();?><input type="hidden" name="lottery_action" value="force_end_activity"><input type="hidden" name="activity_id" value="<?php echo intval($a['id']);?>">
+                        <button type="submit" class="btn btn-outline-warning btn-sm"><?php echo lang('xnx_lottery_admin_activity_force_end');?></button>
+                    </form>
+                    <?php } else { ?>
+                    <span class="badge text-bg-secondary" title="<?php echo esc_attr(lang('xnx_lottery_admin_edit_locked_ended'));?>"><?php echo lang('xnx_lottery_admin_locked');?></span>
+                    <?php } ?>
+                </div></td>
+            </tr>
+            <?php if ($s === 0) { ?>
+            <tr class="xnx-edit-row" id="xnx-edit-<?php echo intval($a['id']);?>" style="display:none"><td colspan="7">
+                <form method="post" action="<?php echo esc_attr($_setting_url);?>" class="xnx-edit-form">
+                    <?php echo CsrfService::input();?>
+                    <input type="hidden" name="lottery_action" value="edit_activity">
+                    <input type="hidden" name="activity_id" value="<?php echo intval($a['id']);?>">
+                    <div class="alert alert-info py-2 small mb-3"><?php echo lang($locked_money ? 'xnx_lottery_admin_edit_lock_note' : 'xnx_lottery_admin_edit_escrow_note');?></div>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3"><label class="form-label"><?php echo lang('xnx_lottery_prize_type');?></label>
+                            <select class="form-select form-select-sm xnx-edit-prize-type" name="edit_prize_type" <?php echo $locked_money ? 'disabled' : '';?>>
+                                <option value="credits" <?php echo $ptype === 'credits' ? 'selected' : '';?>><?php echo lang('xnx_lottery_prize_type_credits');?></option>
+                                <option value="custom" <?php echo $ptype === 'custom' ? 'selected' : '';?>><?php echo lang('xnx_lottery_prize_type_custom');?></option>
+                                <?php if ($ptype === 'medal') { ?><option value="medal" selected><?php echo lang('xnx_lottery_prize_type_medal');?></option><?php } ?>
+                            </select></div>
+                        <div class="col-6 col-md-3 xnx-edit-credits-fields"><label class="form-label"><?php echo lang('xnx_lottery_prize_credits_type');?></label>
+                            <select class="form-select form-select-sm" name="edit_credits_type" <?php echo $locked_money ? 'disabled' : '';?>>
+                                <?php foreach ($credits_types as $ct_key => $ct_label) { if (!in_array($ct_key, $_prize_credits_types, true) && (isset($prize['credits_type']) ? $prize['credits_type'] : 'credits') !== $ct_key) continue; ?>
+                                <option value="<?php echo esc_attr($ct_key);?>" <?php echo (isset($prize['credits_type']) ? $prize['credits_type'] : 'credits') === $ct_key ? 'selected' : '';?>><?php echo esc_html($ct_label);?></option>
+                                <?php } ?>
+                            </select></div>
+                        <div class="col-6 col-md-3 xnx-edit-credits-fields"><label class="form-label"><?php echo lang('xnx_lottery_prize_amount');?> (<?php echo $_prize_credits_min;?>-<?php echo $_prize_credits_max;?>)</label>
+                            <input type="number" class="form-control form-control-sm" name="edit_amount" value="<?php echo intval(isset($prize['amount']) ? $prize['amount'] : 0);?>" <?php echo $locked_money ? 'disabled' : '';?>></div>
+                        <div class="col-6 col-md-3"><label class="form-label"><?php echo lang('xnx_lottery_winner_count');?> (<?php echo $_winner_count_min;?>-<?php echo $_winner_count_max;?>)</label>
+                            <input type="number" class="form-control form-control-sm" name="edit_winner_count" value="<?php echo intval($a['winner_count']);?>" <?php echo $locked_money ? 'disabled' : '';?>></div>
+                        <div class="col-md-6"><label class="form-label"><?php echo lang('xnx_lottery_prize_name');?></label>
+                            <input type="text" class="form-control form-control-sm" name="edit_name" maxlength="100" value="<?php echo esc_attr(isset($prize['name']) ? $prize['name'] : '');?>"></div>
+                        <div class="col-md-6"><label class="form-label"><?php echo lang('xnx_lottery_prize_image');?></label>
+                            <div class="d-flex align-items-start gap-2 flex-wrap">
+                                <img class="xnx-edit-img xnx-edit-img-preview" src="<?php echo esc_attr($a['prize_image']);?>" alt="" style="<?php echo empty($a['prize_image']) ? 'display:none' : '';?>" onerror="this.style.display='none'">
+                                <div>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary xnx-edit-img-upload"><i class="ti ti-upload me-1"></i><?php echo lang('xnx_lottery_prize_image_upload');?></button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger xnx-edit-img-remove" style="<?php echo empty($a['prize_image']) ? 'display:none' : '';?>"><?php echo lang('xnx_lottery_delete_image');?></button>
+                                    <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" class="d-none xnx-edit-img-file">
+                                    <input type="hidden" name="edit_image" class="xnx-edit-img-url" value="<?php echo esc_attr($a['prize_image']);?>" data-original="<?php echo esc_attr($a['prize_image']);?>">
+                                    <div class="form-text small"><?php echo lang('xnx_lottery_upload_hint');?></div>
+                                </div>
+                            </div></div>
+                        <div class="col-6 col-md-3"><label class="form-label"><?php echo lang('xnx_lottery_draw_mode');?></label>
+                            <select class="form-select form-select-sm xnx-edit-draw-mode" name="edit_draw_mode">
+                                <option value="0" <?php echo intval($a['draw_mode']) === 0 ? 'selected' : '';?>><?php echo lang('xnx_lottery_draw_mode_manual');?></option>
+                                <option value="1" <?php echo intval($a['draw_mode']) === 1 ? 'selected' : '';?>><?php echo lang('xnx_lottery_draw_mode_auto');?></option>
+                            </select></div>
+                        <div class="col-6 col-md-3 xnx-edit-draw-time-wrap"><label class="form-label"><?php echo lang('xnx_lottery_admin_edit_draw_time');?></label>
+                            <input type="datetime-local" class="form-control form-control-sm" name="edit_draw_time" value="<?php echo intval($a['draw_time']) > 0 ? date('Y-m-d\TH:i', intval($a['draw_time'])) : '';?>"></div>
+                        <div class="col-md-6"><label class="form-label"><?php echo lang('xnx_lottery_allow_groups');?></label>
+                            <div class="xnx-checks">
+                                <?php if (!empty($groups)) { foreach ($groups as $g) { ?>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="edit_allow_groups[]" id="eg_<?php echo intval($a['id']);?>_<?php echo intval($g['gid']);?>" value="<?php echo intval($g['gid']);?>" <?php echo in_array(intval($g['gid']), array_map('intval', $a['allow_groups_arr']), true) ? 'checked' : '';?>>
+                                    <label class="form-check-label small" for="eg_<?php echo intval($a['id']);?>_<?php echo intval($g['gid']);?>"><?php echo esc_html($g['name']);?></label>
+                                </div>
+                                <?php } } ?>
+                            </div>
+                            <div class="form-text small"><?php echo lang('xnx_lottery_allow_groups_help');?></div></div>
+                        <div class="col-md-3"><div class="form-check form-switch mt-4">
+                            <input type="hidden" name="edit_exclude_author" value="0">
+                            <input class="form-check-input" type="checkbox" name="edit_exclude_author" id="ex_<?php echo intval($a['id']);?>" value="1" <?php echo intval($a['exclude_author']) ? 'checked' : '';?>>
+                            <label class="form-check-label small" for="ex_<?php echo intval($a['id']);?>"><?php echo lang('xnx_lottery_exclude_author');?></label>
+                        </div></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-3">
+                        <button type="button" class="btn btn-outline-secondary btn-sm xnx-edit-cancel"><?php echo lang('xnx_lottery_cancel');?></button>
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="ti ti-device-floppy me-1"></i><?php echo lang('save');?></button>
+                    </div>
+                </form>
+            </td></tr>
+            <?php } ?>
+            <?php } ?>
+            </tbody>
+        </table></div>
+        <?php } ?>
+    </div></div>
+    <div class="xnx-list-footer">
+        <span class="text-muted small"><?php echo str_replace('{n}', intval($thread_activities_total), lang('xnx_lottery_admin_total_records'));?></span>
+        <?php if (!empty($thread_pagination)) { ?>
+        <nav aria-label="<?php echo lang('page_navigation');?>"><ul class="pagination pagination-boxed flex-wrap"><?php echo $thread_pagination;?></ul></nav>
+        <?php } ?>
+    </div>
+</div>
+
+<div class="tab-pane fade" id="thread-winners" role="tabpanel">
+    <form class="xnx-toolbar mb-2" id="thread-winners-filter-form">
+        <input type="hidden" name="winner_page" value="1">
+        <input type="number" class="form-control form-control-sm xnx-search" name="filter_uid" value="<?php echo intval($winner_filter_uid) > 0 ? intval($winner_filter_uid) : '';?>" placeholder="UID" min="0" aria-label="<?php echo esc_attr(lang('xnx_lottery_admin_winner_uid'));?>">
+        <select class="form-select form-select-sm" name="filter_prize_type" aria-label="<?php echo esc_attr(lang('xnx_lottery_prize_type'));?>">
+                <option value="" <?php echo $winner_filter_prize_type === '' ? 'selected' : '';?>><?php echo lang('all');?></option>
+                <option value="credits" <?php echo $winner_filter_prize_type === 'credits' ? 'selected' : '';?>><?php echo lang('xnx_lottery_prize_type_credits');?></option>
+                <option value="medal" <?php echo $winner_filter_prize_type === 'medal' ? 'selected' : '';?>><?php echo lang('xnx_lottery_prize_type_medal');?></option>
+                <option value="custom" <?php echo $winner_filter_prize_type === 'custom' ? 'selected' : '';?>><?php echo lang('xnx_lottery_prize_type_custom');?></option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-primary"><i class="ti ti-search me-1"></i><?php echo lang('search');?></button>
+        <a href="<?php echo esc_attr($_tab_urls['thread']);?>" class="btn btn-sm btn-outline-secondary"><?php echo lang('xnx_lottery_reset');?></a>
+    </form>
+    <div class="x-card card xnx-table-card"><div class="card-body">
+        <?php if (empty($winners)) { ?>
+        <div class="xnx-empty"><i class="ti ti-trophy"></i><?php echo lang('xnx_lottery_admin_no_records');?></div>
+        <?php } else { ?>
+        <div class="table-responsive"><table class="table table-hover table-sm align-middle mb-0">
+            <thead><tr><th><?php echo lang('xnx_lottery_admin_winner_uid');?></th><th><?php echo lang('xnx_lottery_admin_winner_prize');?></th><th><?php echo lang('xnx_lottery_admin_winner_time');?></th><th><?php echo lang('xnx_lottery_admin_grant_status');?></th></tr></thead>
+            <tbody>
+            <?php foreach ($winners as $w) { ?>
+            <tr>
+                <td class="xnx-cell-user"><?php if (!empty($w['uid'])) { ?><a class="text-decoration-none" href="<?php echo esc_attr(frontend_user_url(intval($w['uid'])));?>" target="_blank" rel="noopener"><?php echo esc_html($w['username']);?></a><div class="text-muted small">UID <?php echo intval($w['uid']);?> · ID <?php echo intval($w['id']);?></div><?php } else { ?><span class="text-muted">-</span><div class="text-muted small">ID <?php echo intval($w['id']);?></div><?php } ?></td>
+                <td class="xnx-cell-prize"><div class="xnx-prize-cell">
+                    <?php if (!empty($w['prize_image'])) { ?><img class="xnx-prize-img" src="<?php echo esc_attr($w['prize_image']);?>" alt="" onerror="this.style.display='none'"><?php } ?>
+                    <div class="xnx-prize-meta">
+                        <div class="xnx-wrap-text" title="<?php echo esc_attr($w['prize_name']);?>"><?php echo esc_html($w['prize_name']);?></div>
+                        <span class="badge xnx-type-badge"><?php echo esc_html(isset($_prize_type_labels[$w['prize_type']]) ? $_prize_type_labels[$w['prize_type']] : $w['prize_type']);?></span>
+                    </div>
+                </div></td>
+                <td class="small text-nowrap"><?php echo date('Y-m-d H:i', intval($w['prize_time']));?></td>
+                <td class="xnx-cell-actions"><div class="xnx-actions">
+                <?php $_gs_pending = !(isset($w['grant_status']) && intval($w['grant_status']) === 1); $_gs_text = isset($w['grant_status_text']) ? trim(strval($w['grant_status_text'])) : ''; $_gs_value = $_gs_text !== '' ? $_gs_text : lang($_gs_pending ? 'xnx_lottery_admin_grant_pending' : 'xnx_lottery_admin_granted'); ?>
+                    <form method="post" action="<?php echo esc_attr($_setting_url);?>" class="d-inline-flex align-items-center gap-1 flex-wrap" data-confirm-action="edit_grant_status" data-confirm-text="<?php echo esc_attr(lang('xnx_lottery_admin_confirm_grant_custom'));?>">
+                        <?php echo CsrfService::input();?><input type="hidden" name="lottery_action" value="edit_grant_status"><input type="hidden" name="winner_id" value="<?php echo intval($w['id']);?>">
+                        <input type="text" name="grant_status_text" class="form-control form-control-sm xnx-grant-text <?php echo $_gs_pending ? 'xnx-grant-wait' : 'xnx-grant-ok';?>" maxlength="50" value="<?php echo esc_attr($_gs_value);?>" placeholder="<?php echo esc_attr(lang('xnx_lottery_admin_grant_custom_placeholder'));?>" title="<?php echo esc_attr(lang('xnx_lottery_admin_grant_custom_hint'));?>" aria-label="<?php echo esc_attr(lang('xnx_lottery_admin_grant_status'));?>">
+                        <button type="submit" class="btn btn-outline-primary btn-sm"><?php echo lang('xnx_lottery_admin_grant_save');?></button>
+                    </form>
+                <?php if ($_gs_pending && in_array($w['prize_type'], array('credits', 'medal'), true)) { ?>
+                    <form method="post" action="<?php echo esc_attr($_setting_url);?>" class="d-inline" data-confirm-action="regrant_winner" data-confirm-text="<?php echo esc_attr(lang('xnx_lottery_admin_confirm_regrant'));?>">
+                        <?php echo CsrfService::input();?><input type="hidden" name="lottery_action" value="regrant_winner"><input type="hidden" name="winner_id" value="<?php echo intval($w['id']);?>">
+                        <button type="submit" class="btn btn-outline-success btn-sm"><?php echo lang('xnx_lottery_admin_winner_regrant');?></button>
+                    </form>
+                <?php } ?>
+                </div></td>
+            </tr>
+            <?php } ?>
+            </tbody>
+        </table></div>
+        <?php } ?>
+    </div></div>
+    <div class="xnx-list-footer">
+        <span class="text-muted small"><?php echo str_replace('{n}', intval($winners_total), lang('xnx_lottery_admin_total_records'));?></span>
+        <?php if (!empty($winner_pagination)) { ?>
+        <nav aria-label="<?php echo lang('page_navigation');?>"><ul class="pagination pagination-boxed flex-wrap"><?php echo $winner_pagination;?></ul></nav>
+        <?php } ?>
+    </div>
+</div>
+</div>
+<?php } ?>
+
+</div>
+<script src="<?php echo esc_attr($conf['view_url'] . '../plugin/xnx_lottery/static/js/lottery_admin.js?v=1.3.23');?>"></script>
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>

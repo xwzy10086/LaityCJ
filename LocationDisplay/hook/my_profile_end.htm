@@ -1,0 +1,1 @@
+<?php if(!empty($uid) && !empty($user['login_ip']) && class_exists('LocationDisplayService', false)) { $_ld_html = LocationDisplayService::html($user['login_ip'], 'my'); if($_ld_html !== '') { echo '<div class="mt-3 small text-body-secondary d-flex align-items-center flex-wrap" style="row-gap:.25rem">'.lang('locationdisplay_last_login').' '.$_ld_html.'</div>'; } } ?>

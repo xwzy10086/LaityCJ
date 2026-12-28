@@ -1,0 +1,20 @@
+<?php
+$lang['laity_liquidbar_title'] = "Liquid Glass Bar";
+$lang['laity_liquidbar_brief'] = "Apple-style liquid glass floating bottom bar; items follow the admin mobile navigation settings";
+$lang['laity_liquidbar_enabled'] = "Enable liquid glass bar";
+$lang['laity_liquidbar_scope'] = "Show on";
+$lang['laity_liquidbar_scope_mobile'] = "Mobile only";
+$lang['laity_liquidbar_scope_all'] = "Mobile and desktop";
+$lang['laity_liquidbar_opacity'] = "Glass opacity";
+$lang['laity_liquidbar_blur'] = "Blur amount";
+$lang['laity_liquidbar_preview'] = "Preview";
+$lang['laity_liquidbar_preview_hint'] = "Items follow Admin → Navigation → Mobile bottom navigation (name, link, icon, order). With nothing configured, five defaults are used. The core bottom bar is hidden while this is on, so bars never double up.";
+$lang['laity_liquidbar_save'] = "Save settings";
+$lang['laity_liquidbar_saved'] = "Saved";
+$lang['laity_liquidbar_save_fail'] = "Save failed, please retry";
+$lang['laity_liquidbar_no_perm'] = "No permission. Only admins can configure the liquid glass bar.";
+$lang['laity_liquidbar_network'] = "Network error, save failed. Please retry.";
+$lang['laity_liquidbar_note_title'] = "Notes";
+$lang['laity_liquidbar_note1'] = "Items are not hardcoded: they read the admin mobile navigation config and follow changes on refresh.";
+$lang['laity_liquidbar_note2'] = "Tap items to switch without a full reload (post/login/external links navigate normally); liquid-glass refraction, dispersion and rim light (unsupported browsers fall back to frosted glass), unread badge on messages, dark mode follows the site.";
+$lang['laity_liquidbar_note3'] = "The bar floats above content with bottom space reserved and safe-area support, so pagination and the footer stay reachable.";

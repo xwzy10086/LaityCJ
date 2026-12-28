@@ -1,0 +1,127 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+
+<div class="container py-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0"><i class="ti ti-users me-2 text-primary"></i>贴子访客设置</h5>
+        </div>
+        <div class="card-body">
+            <form action="<?php echo url('plugin-setting-Laity_viewlog');?>" method="post" id="Laity-viewlog-form">
+                <?php echo CsrfService::input();?>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="title-input">访客标题</label>
+                    <input 
+                        id="title-input"
+                        name="title" 
+                        type="text" 
+                        class="form-control" 
+                        style="max-width: 300px;"
+                        value="<?php echo isset($title) ? esc_attr($title) : '看过的人';?>"
+                        placeholder="请输入标题"
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="maxnum-input">访客最大显示数量</label>
+                    <input 
+                        id="maxnum-input"
+                        name="maxnum" 
+                        type="number" 
+                        class="form-control" 
+                        style="max-width: 150px;"
+                        value="<?php echo isset($maxnum) ? intval($maxnum) : 10;?>"
+                        min="1"
+                        max="100"
+                        step="1"
+                    >
+                    <div class="form-text text-muted">设置显示多少个访客头像，建议 5-20 之间</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="days-input">清除多少天前的数据</label>
+                    <input 
+                        id="days-input"
+                        name="days" 
+                        type="number" 
+                        class="form-control" 
+                        style="max-width: 150px;"
+                        value="<?php echo isset($days) ? intval($days) : 0;?>"
+                        min="0"
+                        step="1"
+                    >
+                    <div class="form-text text-muted">填写 0 表示不自动删除旧数据</div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top">
+                    <button type="submit" class="btn btn-primary" id="Laity-viewlog-submit">
+                        <i class="ti ti-check me-1"></i>保存设置
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+
+<script>
+(function() {
+    var form = document.getElementById('Laity-viewlog-form');
+    var submit = document.getElementById('Laity-viewlog-submit');
+    if (!form || !submit) return;
+    var originalNodes = Array.prototype.slice.call(submit.childNodes);
+    function restoreSubmit() {
+        submit.replaceChildren.apply(submit, originalNodes);
+    }
+    function setSubmitLoading() {
+        var spinner = document.createElement('span');
+        spinner.className = 'spinner-border spinner-border-sm me-1';
+        spinner.setAttribute('role', 'status');
+        spinner.setAttribute('aria-hidden', 'true');
+        submit.replaceChildren(spinner, document.createTextNode('保存中...'));
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        submit.disabled = true;
+        setSubmitLoading();
+
+        var data = new FormData(form);
+        var csrfInput = form.querySelector('input[name="csrf_token"]');
+        
+        fetch(form.getAttribute('action'), {
+            method: 'POST',
+            body: data,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': (csrfInput && csrfInput.value) ? csrfInput.value : ''
+            }
+        }).then(function(resp) {
+            return resp.json().catch(function() {
+                return { code: -1, message: 'HTTP ' + resp.status };
+            });
+        }).then(function(ret) {
+            submit.disabled = false;
+            restoreSubmit();
+            
+            if (typeof XN !== 'undefined' && XN.toast) {
+                XN.toast(ret.message, parseInt(ret.code) === 0 ? 'success' : 'danger');
+            } else {
+                alert(ret.message);
+            }
+            
+
+        }).catch(function() {
+            submit.disabled = false;
+            restoreSubmit();
+            if (typeof XN !== 'undefined' && XN.toast) {
+                XN.toast('请求失败，请重试', 'danger');
+            } else {
+                alert('请求失败，请重试');
+            }
+        });
+    });
+})();
+</script>

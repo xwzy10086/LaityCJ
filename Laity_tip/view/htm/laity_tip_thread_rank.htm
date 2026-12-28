@@ -1,0 +1,87 @@
+<?php include _include(APP_PATH . 'view/htm/header.inc.htm'); ?>
+
+<div class="laity-tip-page" data-laity-tip-partial="1">
+    <div class="laity-tip-page-header">
+        <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+            <a href="<?php echo thread_url($thread['tid']);?>" class="btn btn-sm btn-outline-secondary">
+                <i class="ti ti-arrow-left me-1"></i><?php echo lang('laity_tip_back');?>
+            </a>
+            <?php if (!empty($s['enable_ranking_page'])): ?>
+            <a href="<?php echo url('laity-tip-rank');?>" class="btn btn-sm btn-outline-secondary">
+                <i class="ti ti-trophy me-1"></i><?php echo lang('laity_tip_route_rank');?>
+            </a>
+            <?php endif; ?>
+        </div>
+        <h2 class="laity-tip-page-title">
+            <i class="ti ti-coin me-2 text-warning"></i><?php echo lang('laity_tip_leaderboard');?>
+        </h2>
+        <div class="laity-tip-rank-thread-meta">
+            <i class="ti ti-message-2"></i>
+            <a href="<?php echo thread_url($thread['tid']);?>" class="laity-tip-rank-thread-link" title="<?php echo esc_attr($thread['subject']);?>"><?php echo esc_html($thread['subject']);?></a>
+            <span class="laity-tip-rank-thread-total"><?php echo lang('laity_tip_thread_records_total', array('total' => intval($total)));?></span>
+        </div>
+    </div>
+    <div class="x-card card laity-tip-page-body">
+        <div class="card-body laity-tip-rank-body">
+            <?php if(empty($list)): ?>
+            <div class="laity-tip-rank-empty">
+                <i class="ti ti-coin-off"></i>
+                <p><?php echo lang('laity_tip_no_records');?></p>
+            </div>
+            <?php else: ?>
+            <div class="laity-tip-leaderboard-table laity-tip-thread-rank-table">
+                <div class="laity-tip-leaderboard-thead">
+                    <div class="laity-tip-col-rank"><?php echo lang('laity_tip_rank_index');?></div>
+                    <div class="laity-tip-col-user"><?php echo lang('laity_tip_col_user');?></div>
+                    <div class="laity-tip-col-msg"><?php echo lang('laity_tip_col_message');?></div>
+                    <div class="laity-tip-col-amount text-end"><?php echo lang('laity_tip_col_amount');?></div>
+                </div>
+                <?php $laity_tip_idx = 0; foreach((array)$list as $r): $idx = $laity_tip_idx++;
+                    $u = isset($users[intval($r['from_uid'])]) ? $users[intval($r['from_uid'])] : null;
+                    if ($u) {
+                        $uName = !empty($u['display_name']) ? $u['display_name'] : (!empty($u['username']) ? $u['username'] : ('UID ' . intval($u['uid'])));
+                        $uAvatarHtml = LaityTipService::formatAvatarFromData($u, 'sm', array('fallback_uid' => 0));
+                    } else {
+                        $uName = 'UID ' . intval($r['from_uid']);
+                        $uAvatarHtml = LaityTipService::formatAvatar(intval($r['from_uid']), 'sm', 0, array('fallback_uid' => 0));
+                    }
+                    $_rank_no = (isset($page, $pagesize) ? (max(1, intval($page)) - 1) * max(1, intval($pagesize)) : 0) + $idx + 1;
+                    $_is_me = !empty($user['uid']) && intval($r['from_uid']) === intval($user['uid']);
+                ?>
+                <div class="laity-tip-leaderboard-row<?php echo $_rank_no <= 3 ? ' is-top is-top-' . $_rank_no : '';?><?php echo $_is_me ? ' is-me' : '';?>" data-tip-id="<?php echo intval($r['id']);?>">
+                    <div class="laity-tip-col-rank"><span class="laity-tip-rank-no"><?php echo $_rank_no;?></span></div>
+                    <div class="laity-tip-col-user">
+                        <?php if($u): ?>
+                        <a href="<?php echo user_url($u['uid']);?>" class="d-inline-flex align-items-center text-decoration-none text-body laity-tip-col-user-link">
+                            <span class="laity-tip-rank-avatar"><?php echo $uAvatarHtml;?></span>
+                            <span class="text-truncate laity-tip-username" title="<?php echo esc_attr($uName);?>"><?php echo esc_html($uName);?></span>
+                            <?php if($_is_me): ?><span class="laity-tip-rank-me"><?php echo lang('laity_tip_rank_me');?></span><?php endif; ?>
+                        </a>
+                        <?php else: ?>
+                        <span class="d-inline-flex align-items-center laity-tip-col-user-link">
+                            <span class="laity-tip-rank-avatar"><?php echo $uAvatarHtml;?></span>
+                            <span class="text-truncate laity-tip-username"><?php echo esc_html($uName);?></span>
+                        </span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="laity-tip-col-msg<?php echo !empty($r['message']) ? ' has-msg' : ' no-msg';?>">
+                        <?php if(!empty($r['message'])): ?>
+                        <span class="text-body-secondary laity-tip-msg-text" title="<?php echo esc_attr($r['message']);?>"><?php echo esc_html($r['message']);?></span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="laity-tip-col-amount text-end">
+                        <span class="badge laity-tip-credits-badge">+<?php echo number_format(intval($r['credits']));?> <?php echo esc_html($credit_label);?></span>
+                        <div class="small text-body-secondary mt-1"><?php echo humandate($r['create_date']);?></div>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
+            <?php if(!empty($pagination)): ?>
+            <nav class="laity-tip-rank-pagination"><ul class="pagination pagination-boxed justify-content-end flex-wrap mb-0"><?php echo $pagination;?></ul></nav>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+<?php include _include(APP_PATH . 'view/htm/footer.inc.htm'); ?>

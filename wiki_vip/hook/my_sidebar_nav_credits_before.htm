@@ -1,0 +1,9 @@
+<?php $wv_cfg = function_exists('setting_get') ? setting_get('wiki_vip') : null; ?>
+<?php if (!is_array($wv_cfg) || !isset($wv_cfg['enabled']) || !empty($wv_cfg['enabled'])) { ?>
+<li class="side-nav-item">
+	<a href="<?php echo url('wiki_vip');?>" class="side-nav-link">
+		<span class="menu-icon"><i class="ti ti-crown"></i></span>
+		<span class="menu-text"><?php echo lang('wiki_vip_discover');?></span>
+	</a>
+</li>
+<?php } ?>

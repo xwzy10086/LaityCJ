@@ -1,0 +1,59 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<div class="ls-detail">
+	<div class="ls-detail-stats">
+		<div class="ls-stat-card">
+			<div class="ls-stat-label"><?php echo lang('laity_sponsor_total_expense');?><i class="ti ti-arrow-up-right ls-stat-icon ls-icon-expense"></i></div>
+			<div class="ls-stat-amount"><?php echo SponsorService::fmt($laity_totals['expense']);?></div>
+		</div>
+		<div class="ls-stat-card">
+			<div class="ls-stat-label"><?php echo lang('laity_sponsor_total_donation');?><i class="ti ti-gift ls-stat-icon ls-icon-donation"></i></div>
+			<div class="ls-stat-amount"><?php echo SponsorService::fmt($laity_totals['donation']);?></div>
+		</div>
+		<div class="ls-stat-card">
+			<div class="ls-stat-label"><?php echo lang('laity_sponsor_balance');?><i class="ti ti-scale ls-stat-icon ls-icon-balance"></i></div>
+			<div class="ls-stat-amount<?php echo $laity_totals['balance'] < 0 ? ' ls-neg' : '';?>"><?php echo SponsorService::fmt($laity_totals['balance']);?></div>
+		</div>
+	</div>
+
+	<div class="ls-detail-card">
+		<h6 class="ls-detail-title ls-title-expense"><i class="ti ti-report-money"></i><?php echo lang('laity_sponsor_expense_detail');?></h6>
+		<?php if(empty($laity_expenses)) { ?>
+		<div class="ls-empty"><?php echo lang('laity_sponsor_no_expenses');?></div>
+		<?php } else { ?>
+		<ul class="ls-rows">
+			<?php foreach($laity_expenses as $ls_e) { ?>
+			<li class="ls-row">
+				<span class="ls-cat-pill"><?php echo esc_html($ls_e['category']);?></span>
+				<span class="ls-row-name"><?php echo esc_html($ls_e['name']);?><?php if($ls_e['note'] !== '') { ?><span class="ls-row-note"><?php echo esc_html($ls_e['note']);?></span><?php } ?></span>
+				<span class="ls-row-amount"><?php echo SponsorService::fmt($ls_e['amount_cents']);?></span>
+				<span class="ls-row-date"><?php echo date('Y-m-d', intval($ls_e['spend_date']));?></span>
+			</li>
+			<?php } ?>
+		</ul>
+		<?php } ?>
+	</div>
+
+	<div class="ls-detail-card">
+		<h6 class="ls-detail-title ls-title-donation"><i class="ti ti-gift"></i><?php echo lang('laity_sponsor_donation_records');?></h6>
+		<?php if(empty($laity_donations)) { ?>
+		<div class="ls-empty"><?php echo lang('laity_sponsor_no_donations');?></div>
+		<?php } else { ?>
+		<ul class="ls-rows">
+			<?php foreach($laity_donations as $ls_d) { ?>
+			<li class="ls-row">
+				<span class="ls-row-name ls-donor-name"><?php echo esc_html($ls_d['nickname']);?><?php if($ls_d['message'] !== '') { ?><span class="ls-row-note"><?php echo esc_html($ls_d['message']);?></span><?php } ?></span>
+				<span class="ls-row-amount"><?php echo SponsorService::fmt($ls_d['amount_cents']);?></span>
+				<span class="ls-paid-pill"><?php echo lang('laity_sponsor_paid');?></span>
+				<span class="ls-row-date"><?php echo date('Y-m-d', intval($ls_d['paid_date']) > 0 ? intval($ls_d['paid_date']) : intval($ls_d['create_date']));?></span>
+			</li>
+			<?php } ?>
+		</ul>
+		<?php } ?>
+	</div>
+
+	<div class="ls-detail-foot">
+		<button type="button" class="ls-text-link" data-laity-sponsor-open><i class="ti ti-gift"></i><?php echo lang('laity_sponsor_sponsor_us');?></button>
+		<a class="ls-text-link ls-text-link-muted" href="<?php echo url('./');?>"><?php echo lang('laity_sponsor_back_home');?></a>
+	</div>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

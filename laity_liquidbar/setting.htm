@@ -1,0 +1,58 @@
+<?php include _include(APP_PATH.'admin/view/htm/header.inc.htm');?>
+<div class="laity-liquidbar-admin" data-liquidbar-admin data-network="<?php echo esc_attr(lang('laity_liquidbar_network'));?>">
+ <div class="llb-admin-head">
+  <span class="llb-title-icon"><i class="ti ti-layout-bottombar"></i></span>
+  <div><h5 class="fw-bold mb-0"><?php echo esc_html(lang('laity_liquidbar_title'));?></h5>
+  <div class="small text-body-secondary"><?php echo esc_html(lang('laity_liquidbar_brief'));?></div></div>
+ </div>
+ <div class="card mb-3"><div class="card-body">
+  <form method="post" data-liquidbar-form>
+   <?php echo CsrfService::input();?>
+   <div class="row g-3">
+    <div class="col-md-4"><div class="llb-switch-card">
+     <input class="form-check-input" type="checkbox" name="enabled" id="llb-enabled" value="1"<?php echo !empty($llb_s['enabled'])?' checked':'';?>>
+     <label class="form-check-label fw-bold" for="llb-enabled"><?php echo esc_html(lang('laity_liquidbar_enabled'));?></label>
+    </div></div>
+    <div class="col-md-4">
+     <label class="form-label fw-bold" for="llb-scope"><?php echo esc_html(lang('laity_liquidbar_scope'));?></label>
+     <select class="form-select" name="scope" id="llb-scope">
+      <option value="mobile"<?php echo $llb_s['scope']==='mobile'?' selected':'';?>><?php echo esc_html(lang('laity_liquidbar_scope_mobile'));?></option>
+      <option value="all"<?php echo $llb_s['scope']==='all'?' selected':'';?>><?php echo esc_html(lang('laity_liquidbar_scope_all'));?></option>
+     </select>
+    </div>
+    <div class="col-md-4">
+     <label class="form-label fw-bold" for="llb-opacity"><?php echo esc_html(lang('laity_liquidbar_opacity'));?></label>
+     <div class="llb-range-row">
+      <input type="range" class="form-range" name="opacity" id="llb-opacity" min="20" max="80" step="5" value="<?php echo intval($llb_s['opacity']);?>">
+      <span class="llb-range-val" data-llb-opacity-val><?php echo intval($llb_s['opacity']);?>%</span>
+     </div>
+    </div>
+    <div class="col-md-4">
+     <label class="form-label fw-bold" for="llb-blur"><?php echo esc_html(lang('laity_liquidbar_blur'));?></label>
+     <div class="llb-range-row">
+      <input type="range" class="form-range" name="blur" id="llb-blur" min="6" max="36" step="2" value="<?php echo intval($llb_s['blur']);?>">
+      <span class="llb-range-val" data-llb-blur-val><?php echo intval($llb_s['blur']);?>px</span>
+     </div>
+    </div>
+    <div class="col-12">
+     <label class="form-label fw-bold"><?php echo esc_html(lang('laity_liquidbar_preview'));?></label>
+     <div class="llb-preview-stage">
+      <?php echo LiquidBarService::renderNav($llb_items,array('preview'=>1,'scope'=>$llb_s['scope'],'unread'=>0,'style'=>'--llb-alpha:'.number_format(max(20,min(80,intval($llb_s['opacity'])))*0.0075,3,'.','').';--llb-blur:'.intval($llb_s['blur']).'px'));?>
+     </div>
+     <div class="small text-body-secondary mt-2"><?php echo esc_html(lang('laity_liquidbar_preview_hint'));?></div>
+    </div>
+   </div>
+   <div class="alert d-none mt-3 mb-0 py-2" role="alert" data-liquidbar-msg></div>
+   <button class="btn btn-primary mt-3" type="submit" data-liquidbar-submit><?php echo esc_html(lang('laity_liquidbar_save'));?></button>
+  </form>
+ </div></div>
+ <div class="card"><div class="card-body">
+  <div class="fw-bold mb-2"><?php echo esc_html(lang('laity_liquidbar_note_title'));?></div>
+  <ul class="llb-notes mb-0">
+   <li><?php echo esc_html(lang('laity_liquidbar_note1'));?></li>
+   <li><?php echo esc_html(lang('laity_liquidbar_note2'));?></li>
+   <li><?php echo esc_html(lang('laity_liquidbar_note3'));?></li>
+  </ul>
+ </div></div>
+</div>
+<?php include _include(APP_PATH.'admin/view/htm/footer.inc.htm');?>

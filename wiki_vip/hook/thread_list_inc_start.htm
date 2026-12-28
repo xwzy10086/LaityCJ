@@ -1,0 +1,24 @@
+<?php
+// 帖子列表（帖子外面）批量预取作者会员图标（防 N+1）；核心列表无用户名 hook，
+// 纯 V 图标以 template 下发，由 wiki_vip.js 插到名字后面（认证图标之后）。
+if (class_exists('WikiVipService', false) && !empty($threadlist) && is_array($threadlist)) {
+	$wv_list_uids = array();
+	foreach ($threadlist as $wv_lt) {
+		if (!empty($wv_lt['uid'])) $wv_list_uids[intval($wv_lt['uid'])] = true;
+	}
+	if (!empty($wv_list_uids)) {
+		$wv_list_badges = WikiVipService::badgesFor(array_keys($wv_list_uids));
+		foreach ($wv_list_badges as $wv_lu => $wv_licon) {
+			echo '<template data-wv-icon-for="' . intval($wv_lu) . '">' . $wv_licon . '</template>';
+		}
+	}
+	unset($wv_list_uids, $wv_lt, $wv_list_badges, $wv_lu, $wv_licon);
+	// 会员帖徽章批量预取标记（防 N+1）；viponly 插件启用时让行
+	if (WikiVipService::viponlyActive()) {
+		$wv_only_tids = array();
+		foreach ($threadlist as $wv_only_lt) if (!empty($wv_only_lt['tid'])) $wv_only_tids[] = intval($wv_only_lt['tid']);
+		if ($wv_only_tids) WikiVipService::preloadViponlyFlags($wv_only_tids);
+		unset($wv_only_tids, $wv_only_lt);
+	}
+}
+?>

@@ -1,0 +1,779 @@
+<?php
+!defined('DEBUG') AND exit('Forbidden');
+$xnx_checkin_conf = setting_get('xnx_checkin') ?: array();
+?>
+<link rel="stylesheet" href="/plugin/xnx_checkin/view/css/checkin.css?v=1.0.10">
+
+<div class="row g-4">
+    <div class="col-xl-9" style="min-width:0">
+
+        <!-- ==================== 1. 每日签到 ==================== -->
+        <div class="card x-card" id="xo-checkin-card" data-template="checkin_index.htm">
+            <div class="card-header bg-transparent border-0 pb-0">
+                <h5 class="mb-0 fw-bold">
+                    <i class="ti ti-calendar-check me-2 text-primary"></i>每日签到
+                </h5>
+            </div>
+            <div class="card-body">
+                <?php if (empty($userInfo['uid'])): ?>
+                <!-- 未登录 -->
+                <div class="text-center py-4">
+                    <i class="ti ti-lock text-body-tertiary" style="font-size:2.5rem;"></i>
+                    <p class="text-body-secondary mt-2 mb-3">登录后即可签到领积分</p>
+                    <a href="<?php echo user_login_url(); ?>" class="btn btn-primary rounded-pill px-4" hx-boost="false">
+                        <i class="ti ti-login me-1"></i>登录后签到
+                    </a>
+                </div>
+                <?php else: ?>
+                <!-- 已登录 - 签到按钮区域 -->
+                <div class="text-center py-2" id="xo-checkin-main">
+                    <!-- 已签到 -->
+                    <div id="xo-checkin-done" class="d-none">
+                        <button type="button" class="btn btn-secondary rounded-pill px-4" disabled>
+                            <i class="ti ti-circle-check me-1"></i>已签到
+                        </button>
+                        <div class="text-body-secondary small mt-2 d-none" id="xo-today-reward-text"></div>
+                    </div>
+                    <!-- 未签到 -->
+                    <div id="xo-checkin-pending">
+                        <button type="button"
+                            class="btn btn-primary rounded-pill px-4 fw-semibold"
+                            id="xo-checkin-toggle-mood"
+                            data-xo-action="toggle-mood">
+                            <i class="ti ti-calendar-check me-1"></i>
+                            <span id="xo-checkin-btn-text">立即签到</span>
+                        </button>
+                    </div>
+
+                    <!-- 心情选择器 -->
+                    <div class="mt-3 d-none" id="xo-mood-selector">
+                        <div class="d-flex justify-content-center gap-2 flex-wrap" id="xo-mood-buttons"></div>
+                        <div class="text-center mt-2 d-none" id="xo-checkin-loading">
+                            <span class="spinner-border spinner-border-sm text-primary"></span>
+                        </div>
+                    </div>
+
+                    <div class="small mt-2 d-none" id="xo-checkin-feedback" aria-live="polite"></div>
+
+                    <!-- 签到规则 -->
+                    <div class="text-body-secondary small mt-2">
+                        签到规则：每日签到随机获得 <?php echo intval($xnx_checkin_conf['reward_base_min'] ?? 1); ?>~<?php echo intval($xnx_checkin_conf['reward_base_max'] ?? 10); ?> <?php echo esc_html($creditsTypeName); ?>，前3名额外奖励，连续签到3/7/15/30天可获额外<?php echo esc_html($creditsTypeName); ?>
+                    </div>
+                </div>
+
+                <!-- 签到成功卡片 -->
+                <div class="xo-reward-card d-none" id="xo-success-card">
+                    <div class="fw-bold text-success mb-2">
+                        <i class="ti ti-circle-check me-1"></i>签到成功 🎉
+                    </div>
+                    <div class="mb-2" id="xo-reward-details"></div>
+                    <div class="d-flex justify-content-between border-top pt-2">
+                        <span class="fw-semibold">总计奖励</span>
+                        <span class="fw-bold text-success" id="xo-total-reward"></span>
+                    </div>
+                    <div class="text-body-secondary small mt-2 d-none" id="xo-top3-info">
+                        <i class="ti ti-trophy text-warning me-1"></i>今日第 <span id="xo-top3-rank"></span> 名签到
+                    </div>
+                </div>
+
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <!-- ==================== 2. 连续签到奖励 ==================== -->
+        <div class="card x-card" id="xo-milestone-card" data-template="checkin_milestone_section">
+            <div class="card-header bg-transparent border-0 pb-0">
+                <h5 class="mb-0 fw-bold">
+                    <i class="ti ti-chart-line me-2 text-primary"></i>连续签到奖励
+                </h5>
+            </div>
+            <div class="card-body">
+                <?php if (empty($userInfo['uid'])): ?>
+                    <div class="text-center py-4 text-body-secondary">
+                        <i class="ti ti-lock" style="font-size:2rem;"></i>
+                        <p class="mt-2">请先登录查看连续签到奖励</p>
+                    </div>
+                <?php else: ?>
+                    <div class="xo-milestone-timeline" id="xo-milestone-timeline"></div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <!-- ==================== 3. 签到日历 ==================== -->
+        <div class="card x-card" id="xo-calendar-card" data-template="checkin_calendar_section">
+            <div class="card-header bg-transparent border-0 pb-0">
+                <h5 class="mb-0 fw-bold">
+                    <i class="ti ti-calendar me-2 text-primary"></i>签到日历
+                </h5>
+            </div>
+            <div class="card-body">
+                <?php if (empty($userInfo['uid'])): ?>
+                    <div class="text-center py-4 text-body-secondary">
+                        <i class="ti ti-lock" style="font-size:2rem;"></i>
+                        <p class="mt-2">请先登录查看签到日历</p>
+                    </div>
+                <?php else: ?>
+                    <!-- 月份导航 -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" data-xo-action="cal-prev">
+                            <i class="ti ti-chevron-left"></i>
+                        </button>
+                        <span class="fw-semibold" id="xo-cal-month-label"></span>
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" data-xo-action="cal-next">
+                            <i class="ti ti-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- 日历网格 -->
+                    <div class="xo-cal-grid mb-1">
+                        <div class="xo-cal-header">日</div>
+                        <div class="xo-cal-header">一</div>
+                        <div class="xo-cal-header">二</div>
+                        <div class="xo-cal-header">三</div>
+                        <div class="xo-cal-header">四</div>
+                        <div class="xo-cal-header">五</div>
+                        <div class="xo-cal-header">六</div>
+                    </div>
+                    <div class="xo-cal-grid" id="xoCalendarGrid"></div>
+
+                    <!-- 图例 -->
+                    <div class="d-flex justify-content-center gap-3 mt-3 pt-2 border-top small flex-wrap">
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="xo-cal-day xo-cal-day-checked d-flex flex-column align-items-center justify-content-center" style="width:18px;height:18px;font-size:0.4rem;"><span> 😊 </span>+5</span>
+                            <span>已签到</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="xo-cal-day xo-cal-day-today" style="width:18px;height:18px;font-size:0"></span>
+                            <span>今天</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="xo-cal-day xo-cal-day-past" style="width:18px;height:18px;font-size:0"></span>
+                            <span>未签到</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="xo-cal-day xo-cal-day-future" style="width:18px;height:18px;font-size:0"></span>
+                            <span>不可签到</span>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="d-none d-xl-block col-xl-3">
+
+        <!-- ==================== 共用侧栏组件 ==================== -->
+        <?php include _include(APP_PATH . 'view/htm/sidebar_user_card.inc.htm'); ?>
+
+        <!-- ==================== 今日心情 ==================== -->
+        <div class="x-card card mt-3" id="xo-mood-stats-card">
+            <div class="card-body">
+                <h3 class="card-title small"><i class="ti ti-mood-happy text-warning"></i> 今日心情</h3>
+            </div>
+            <div class="card-body">
+                <div id="xo-mood-stats-content" class="text-center text-body-secondary small py-2">
+                    加载中...
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 排行榜 ==================== -->
+        <div class="x-card card mt-3" id="xo-rank-card" data-template="checkin_rank_section">
+            <div class="card-body">
+                <h3 class="card-title small"><i class="ti ti-trophy text-warning"></i> 签到排行榜</h3>
+            </div>
+            <div class="card-body">
+                <!-- Tab 切换 -->
+                <div class="d-flex gap-1 mb-3">
+                    <button type="button" class="btn btn-sm rounded-pill btn-primary" id="xo-rank-tab-today" data-xo-rank="today">今日排名</button>
+                    <button type="button" class="btn btn-sm rounded-pill btn-outline-secondary" id="xo-rank-tab-continuous" data-xo-rank="continuous">连续签到</button>
+                    <button type="button" class="btn btn-sm rounded-pill btn-outline-secondary" id="xo-rank-tab-total" data-xo-rank="total">累计签到</button>
+                </div>
+
+                <!-- 加载中 -->
+                <div class="text-center py-4 d-none" id="xo-rank-loading">
+                    <span class="spinner-border spinner-border-sm text-primary"></span>
+                </div>
+                <!-- 暂无数据 -->
+                <div class="text-center py-4 text-body-secondary d-none" id="xo-rank-empty">
+                    <i class="ti ti-chart-bar" style="font-size:2rem;"></i>
+                    <p class="mt-2">暂无数据</p>
+                </div>
+                <!-- 排行列表 -->
+                <div id="xo-rank-list"></div>
+
+                <!-- 查看完整排行榜 -->
+                <div class="text-center mt-3 d-none" id="xo-rank-more">
+                    <a href="<?php echo url('xnx_checkin_rank', array()); ?>" class="btn btn-sm btn-outline-primary rounded-pill" hx-boost="false">
+                        <i class="ti ti-arrow-right me-1"></i>查看完整排行榜
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// 心情映射
+var xoMoodEmojis = { happy: '😊', calm: '😌', tired: '😴', sad: '😢', excited: '🤩' };
+// 积分类型名称
+var xoCreditsTypeName = <?php echo json_encode($creditsTypeName, JSON_UNESCAPED_UNICODE); ?>;
+var xoCsrfToken = <?php echo json_encode(class_exists('CsrfService') ? CsrfService::generate() : '', JSON_UNESCAPED_UNICODE); ?>;
+var xoLang = {
+    processing: <?php echo json_encode(lang('xnx_checkin_processing'), JSON_UNESCAPED_UNICODE); ?>,
+    failedRetry: <?php echo json_encode(lang('xnx_checkin_failed_retry'), JSON_UNESCAPED_UNICODE); ?>,
+    timeout: <?php echo json_encode(lang('xnx_checkin_timeout'), JSON_UNESCAPED_UNICODE); ?>,
+    loadFailed: <?php echo json_encode(lang('xnx_checkin_load_failed'), JSON_UNESCAPED_UNICODE); ?>
+};
+function xoFeedback(msg, type) {
+    var el = document.getElementById('xo-checkin-feedback');
+    if (el) {
+        el.textContent = msg;
+        el.className = 'small mt-2 ' + (type === 'success' ? 'text-success' : type === 'danger' ? 'text-danger' : 'text-body-secondary');
+    }
+    if (typeof XN !== 'undefined' && XN && typeof XN.toast === 'function') XN.toast(msg, type || 'info');
+}
+function xoFetchJson(url, opts) {
+    opts = opts || {};
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = null;
+    if (ctrl) { opts.signal = ctrl.signal; timer = setTimeout(function() { ctrl.abort(); }, 15000); }
+    return fetch(url, opts).then(function(r) {
+        return r.text().then(function(text) {
+            var j = null;
+            try { j = JSON.parse(text); } catch (e) { j = null; }
+            if (!j || typeof j !== 'object') throw new Error('bad-response');
+            j.code = parseInt(j.code, 10);
+            return j;
+        });
+    }).then(function(j) { if (timer) clearTimeout(timer); return j; },
+            function(e) { if (timer) clearTimeout(timer); throw e; });
+}
+
+// ==================== 签到卡片状态 ====================
+var _xoCheckinState = {
+    isCheckin: <?php echo !empty($checkinStatus['is_checkin']) ? 'true' : 'false'; ?>,
+    continuousDays: <?php echo intval($checkinStatus['continuous_days'] ?? 0); ?>,
+    totalDays: <?php echo intval($checkinStatus['total_days'] ?? 0); ?>,
+    totalCredits: <?php echo intval($userInfo['credits'] ?? 0); ?>,
+    todayReward: <?php echo intval($checkinStatus['reward'] ?? 0); ?>,
+    showMood: false,
+    loading: false,
+    showSuccess: false,
+    totalReward: 0,
+    rewardDetails: [],
+    top3Rank: 0,
+    moods: [
+        { key: 'happy', emoji: '😊', label: '开心' },
+        { key: 'calm', emoji: '😌', label: '平静' },
+        { key: 'tired', emoji: '😴', label: '疲惫' },
+        { key: 'sad', emoji: '😢', label: '难过' },
+        { key: 'excited', emoji: '🤩', label: '兴奋' }
+    ],
+    milestones: [
+        { days: 3, reward: <?php echo intval($xnx_checkin_conf['reward_continuous_3'] ?? 5); ?> },
+        { days: 7, reward: <?php echo intval($xnx_checkin_conf['reward_continuous_7'] ?? 10); ?> },
+        { days: 15, reward: <?php echo intval($xnx_checkin_conf['reward_continuous_15'] ?? 20); ?> },
+        { days: 30, reward: <?php echo intval($xnx_checkin_conf['reward_continuous_30'] ?? 50); ?> }
+    ]
+};
+
+function xoCheckinUpdateUI() {
+    var s = _xoCheckinState;
+    var mainEl = document.getElementById('xo-checkin-main');
+    var doneEl = document.getElementById('xo-checkin-done');
+    var pendingEl = document.getElementById('xo-checkin-pending');
+    var successEl = document.getElementById('xo-success-card');
+    var moodEl = document.getElementById('xo-mood-selector');
+    var loadingEl = document.getElementById('xo-checkin-loading');
+
+    if (!mainEl || !doneEl || !pendingEl || !successEl || !moodEl || !loadingEl) return;
+    if (s.showSuccess) {
+        mainEl.classList.add('d-none');
+        successEl.classList.remove('d-none');
+        // 奖励详情（DOM 构建）
+        var detailBox = document.getElementById('xo-reward-details');
+        detailBox.replaceChildren();
+        for (var i = 0; i < s.rewardDetails.length; i++) {
+            var row = document.createElement('div');
+            row.className = 'd-flex justify-content-between small';
+            var lab = document.createElement('span');
+            lab.className = 'text-body-secondary';
+            lab.textContent = s.rewardDetails[i].label;
+            var amt = document.createElement('span');
+            amt.className = 'fw-semibold text-success';
+            amt.textContent = '+' + s.rewardDetails[i].amount;
+            row.appendChild(lab); row.appendChild(amt);
+            detailBox.appendChild(row);
+        }
+        document.getElementById('xo-total-reward').textContent = '+' + s.totalReward + ' ' + xoCreditsTypeName;
+        if (s.top3Rank > 0) {
+            document.getElementById('xo-top3-info').classList.remove('d-none');
+            document.getElementById('xo-top3-rank').textContent = s.top3Rank;
+        }
+    } else {
+        mainEl.classList.remove('d-none');
+        successEl.classList.add('d-none');
+    }
+
+    if (s.isCheckin && !s.showSuccess) {
+        doneEl.classList.remove('d-none');
+        pendingEl.classList.add('d-none');
+        if (s.todayReward > 0) {
+            var rewardTextEl = document.getElementById('xo-today-reward-text');
+            rewardTextEl.textContent = '今日已签到，获得 ' + s.todayReward + ' ' + xoCreditsTypeName;
+            rewardTextEl.classList.remove('d-none');
+        }
+    } else if (!s.isCheckin) {
+        doneEl.classList.add('d-none');
+        pendingEl.classList.remove('d-none');
+    }
+
+    // 心情选择器
+    if (s.showMood) {
+        moodEl.classList.remove('d-none');
+        var btn = document.getElementById('xo-checkin-toggle-mood');
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-secondary');
+        document.getElementById('xo-checkin-btn-text').textContent = '选择心情';
+    } else {
+        moodEl.classList.add('d-none');
+        var btn = document.getElementById('xo-checkin-toggle-mood');
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-primary');
+        document.getElementById('xo-checkin-btn-text').textContent = '立即签到';
+    }
+
+    // loading
+    if (s.loading) {
+        loadingEl.classList.remove('d-none');
+    } else {
+        loadingEl.classList.add('d-none');
+    }
+}
+
+window.xoToggleMood = function() {
+    if (_xoCheckinState.loading) { xoFeedback(xoLang.processing, 'info'); return; }
+    if (_xoCheckinState.isCheckin) { xoFeedback(<?php echo json_encode(lang('xnx_checkin_already_done'), JSON_UNESCAPED_UNICODE); ?>, 'success'); return; }
+    _xoCheckinState.showMood = !_xoCheckinState.showMood;
+    xoCheckinUpdateUI();
+};
+
+window.xoDoCheckin = function(mood) {
+    var s = _xoCheckinState;
+    if (s.loading) { xoFeedback(xoLang.processing, 'info'); return; }
+    if (s.isCheckin) { xoFeedback(<?php echo json_encode(lang('xnx_checkin_already_done'), JSON_UNESCAPED_UNICODE); ?>, 'success'); xoCheckinUpdateUI(); return; }
+    s.loading = true;
+    xoCheckinUpdateUI();
+    xoFeedback(xoLang.processing, 'info');
+
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    var token = xoCsrfToken || (csrfMeta ? csrfMeta.getAttribute('content') : '');
+    var fd = new FormData();
+    if (token) fd.append('csrf_token', token);
+    if (mood) fd.append('mood', mood);
+
+    xoFetchJson('<?php echo url('xnx_checkin_api', array('action' => 'do')); ?>', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: fd
+    }).then(function(j) {
+        if (j.code === 0 && j.data) {
+            s.isCheckin = true;
+            s.continuousDays = j.data.continuous_days;
+            s.totalDays = j.data.total_days;
+            s.totalReward = j.data.reward;
+            s.todayReward = j.data.reward;
+            s.rewardDetails = j.data.details || [];
+            s.top3Rank = j.data.top3_rank || 0;
+            s.showMood = false;
+            s.showSuccess = true;
+            xoFeedback(j.message || <?php echo json_encode(lang('xnx_checkin_success'), JSON_UNESCAPED_UNICODE); ?>, 'success');
+            xoCalLoadData();
+            xoMilestoneRender();
+            xoUpdateSidebarStats(j.data);
+            setTimeout(function() {
+                s.showSuccess = false;
+                xoCheckinUpdateUI();
+            }, 3000);
+        } else {
+            xoFeedback(j.message || xoLang.failedRetry, 'danger');
+        }
+    }).catch(function(err) {
+        xoFeedback(err && err.name === 'AbortError' ? xoLang.timeout : xoLang.failedRetry, 'danger');
+    }).then(function() {
+        s.loading = false;
+        xoCheckinUpdateUI();
+    });
+};
+
+// 渲染心情按钮
+function xoRenderMoodButtons() {
+    var s = _xoCheckinState;
+    var box = document.getElementById('xo-mood-buttons');
+    if (!box) return;
+    box.replaceChildren();
+    for (var i = 0; i < s.moods.length; i++) {
+        var m = s.moods[i];
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'xo-mood-btn';
+        btn.setAttribute('data-xo-mood', m.key);
+        var em = document.createElement('span');
+        em.className = 'mood-emoji';
+        em.textContent = m.emoji;
+        var lab = document.createElement('span');
+        lab.textContent = m.label;
+        btn.appendChild(em); btn.appendChild(lab);
+        box.appendChild(btn);
+    }
+}
+
+// ==================== 里程碑 ====================
+function xoMilestoneRender() {
+    var s = _xoCheckinState;
+    var timeline = document.getElementById('xo-milestone-timeline');
+    if (!timeline) return;
+    timeline.replaceChildren();
+    for (var i = 0; i < s.milestones.length; i++) {
+        var ms = s.milestones[i];
+        var reached = s.continuousDays >= ms.days;
+        var isCurrent = (i < s.milestones.length - 1)
+            ? (s.continuousDays < s.milestones[i + 1].days && s.continuousDays >= ms.days)
+            : reached;
+        var node = document.createElement('div');
+        node.className = 'xo-milestone-node';
+        var dot = document.createElement('div');
+        dot.className = 'xo-milestone-dot' + (reached ? ' reached' : '') + (isCurrent ? ' current' : '');
+        if (reached) {
+            var ic = document.createElement('i');
+            ic.className = 'ti ti-check';
+            ic.style.fontSize = '0.6rem';
+            dot.appendChild(ic);
+        }
+        var day = document.createElement('div');
+        day.className = 'xo-milestone-day';
+        day.textContent = ms.days + '天';
+        var rew = document.createElement('div');
+        rew.className = 'xo-milestone-reward-text' + (reached ? ' reached' : '');
+        rew.textContent = '+' + ms.reward;
+        node.appendChild(dot); node.appendChild(day); node.appendChild(rew);
+        timeline.appendChild(node);
+    }
+}
+
+// ==================== 日历组件 ====================
+var _xoCalState = {
+    year: <?php echo intval($year); ?>,
+    month: <?php echo intval($month); ?>,
+    checkinMap: <?php echo json_encode($calendarData['checkin_map'] ?? array()); ?>
+};
+
+function xoCalUpdateLabel() {
+    var label = document.getElementById('xo-cal-month-label');
+    if (label) label.textContent = _xoCalState.year + '年' + _xoCalState.month + '月';
+}
+
+function xoCalRender() {
+    var s = _xoCalState;
+    var firstDay = new Date(s.year, s.month - 1, 1).getDay();
+    var daysInMonth = new Date(s.year, s.month, 0).getDate();
+    var grid = document.getElementById('xoCalendarGrid');
+    if (!grid) return;
+
+    grid.replaceChildren();
+    for (var i = 0; i < firstDay; i++) {
+        var ec = document.createElement('div');
+        ec.className = 'xo-cal-cell';
+        var ed = document.createElement('div');
+        ed.className = 'xo-cal-day xo-cal-day-empty';
+        ec.appendChild(ed); grid.appendChild(ec);
+    }
+    var today = new Date();
+    var todayYmd = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+    for (var day = 1; day <= daysInMonth; day++) {
+        var mm = s.month < 10 ? '0' + s.month : '' + s.month;
+        var dd = day < 10 ? '0' + day : '' + day;
+        var dateKey = '' + s.year + mm + dd;
+        var checkinData = s.checkinMap[dateKey];
+        var isChecked = checkinData !== undefined;
+        var isToday = today.getFullYear() === s.year && today.getMonth() === s.month - 1 && today.getDate() === day;
+        var cellYmd = s.year * 10000 + s.month * 100 + day;
+        var isFuture = cellYmd > todayYmd;
+        var dayClass = 'xo-cal-day';
+        if (isChecked) dayClass += ' xo-cal-day-checked';
+        else if (isFuture) dayClass += ' xo-cal-day-future';
+        else dayClass += ' xo-cal-day-past';
+        if (isToday && !isChecked) dayClass += ' xo-cal-day-today';
+        var cell = document.createElement('div');
+        cell.className = 'xo-cal-cell';
+        var dayEl = document.createElement('div');
+        dayEl.className = dayClass;
+        if (isChecked) {
+            var moodEmoji = (checkinData.mood && xoMoodEmojis[checkinData.mood]) ? xoMoodEmojis[checkinData.mood] : '';
+            if (moodEmoji) {
+                var me = document.createElement('span');
+                me.className = 'xo-cal-mood'; me.textContent = moodEmoji;
+                dayEl.appendChild(me);
+            }
+            if (checkinData.credits > 0) {
+                var ct = document.createElement('span');
+                ct.className = 'xo-cal-credits'; ct.textContent = '+' + checkinData.credits;
+                dayEl.appendChild(ct);
+            }
+        } else {
+            dayEl.textContent = day;
+        }
+        cell.appendChild(dayEl); grid.appendChild(cell);
+    }
+}
+
+function xoCalLoadData() {
+    var s = _xoCalState;
+    xoFetchJson('<?php echo url('xnx_checkin_api', array('action' => 'calendar')); ?>&year=' + s.year + '&month=' + s.month)
+        .then(function(j) {
+            if (j.code === 0 && j.data) {
+                s.checkinMap = j.data.checkin_map || {};
+                xoCalRender();
+            } else {
+                xoFeedback(xoLang.loadFailed, 'danger');
+            }
+        })
+        .catch(function() { xoFeedback(xoLang.loadFailed, 'danger'); });
+}
+
+window.xoCalPrevMonth = function() {
+    var s = _xoCalState;
+    if (s.month === 1) { s.month = 12; s.year--; }
+    else { s.month--; }
+    xoCalUpdateLabel();
+    xoCalLoadData();
+};
+
+window.xoCalNextMonth = function() {
+    var s = _xoCalState;
+    if (s.month === 12) { s.month = 1; s.year++; }
+    else { s.month++; }
+    xoCalUpdateLabel();
+    xoCalLoadData();
+};
+
+// ==================== 排行榜组件 ====================
+var _xoRankState = {
+    activeTab: 'today',
+    rankList: [],
+    loading: false
+};
+
+// ponytail: 简单时间格式化，仅今日排名用，无需全局工具
+function xoFormatCheckinTime(ts) {
+    var d = new Date(ts * 1000);
+    var h = d.getHours();
+    var m = d.getMinutes();
+    return (h < 10 ? '0' + h : '' + h) + ':' + (m < 10 ? '0' + m : '' + m);
+}
+
+function xoRankUpdateUI() {
+    var s = _xoRankState;
+    var loadingEl = document.getElementById('xo-rank-loading');
+    var emptyEl = document.getElementById('xo-rank-empty');
+    var listEl = document.getElementById('xo-rank-list');
+    var moreEl = document.getElementById('xo-rank-more');
+    if (!loadingEl || !emptyEl || !listEl || !moreEl) return;
+    var tabs = ['today', 'continuous', 'total'];
+    for (var i = 0; i < tabs.length; i++) {
+        var tabEl = document.getElementById('xo-rank-tab-' + tabs[i]);
+        if (tabEl) tabEl.className = 'btn btn-sm rounded-pill ' + (tabs[i] === s.activeTab ? 'btn-primary' : 'btn-outline-secondary');
+    }
+    listEl.replaceChildren();
+    if (s.loading) {
+        loadingEl.classList.remove('d-none'); emptyEl.classList.add('d-none'); moreEl.classList.add('d-none');
+        return;
+    }
+    loadingEl.classList.add('d-none');
+    if (s.rankList.length === 0) {
+        emptyEl.classList.remove('d-none'); moreEl.classList.add('d-none');
+        return;
+    }
+    emptyEl.classList.add('d-none'); moreEl.classList.remove('d-none');
+    for (var i = 0; i < s.rankList.length; i++) {
+        var u = s.rankList[i];
+        var item = document.createElement('div');
+        item.className = 'xo-rank-item';
+        var pos = document.createElement('div');
+        pos.className = 'xo-rank-pos';
+        pos.textContent = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+        var av = document.createElement('span');
+        av.className = 'flex-shrink-0';
+        if (u.avatar_html) {
+            var doc = new DOMParser().parseFromString(u.avatar_html, 'text/html');
+            while (doc.body.firstChild) av.appendChild(document.importNode(doc.body.firstChild, true));
+        } else {
+            var img = document.createElement('img');
+            img.src = u.avatar_url || <?php echo json_encode($conf['view_url'].'img/avatar.png');?>;
+            img.className = 'avatar-xs';
+            img.style.width = '28px'; img.style.height = '28px'; img.style.objectFit = 'cover';
+            img.onerror = function() { this.onerror = null; this.src = <?php echo json_encode($conf['view_url'].'img/avatar.png');?>; };
+            av.appendChild(img);
+        }
+        var info = document.createElement('div');
+        info.className = 'xo-rank-info';
+        var name = document.createElement('div');
+        name.className = 'xo-rank-name';
+        var link = document.createElement('a');
+        link.href = 'user-' + parseInt(u.uid, 10) + '.htm';
+        link.className = 'text-decoration-none text-body';
+        link.setAttribute('hx-boost', 'false');
+        link.textContent = u.username || '';
+        name.appendChild(link); info.appendChild(name);
+        var right = document.createElement('div');
+        right.className = 'text-end flex-shrink-0';
+        var r1 = document.createElement('div');
+        r1.className = 'small fw-semibold';
+        r1.textContent = (s.activeTab === 'today' && u.checkin_time) ? xoFormatCheckinTime(u.checkin_time) : (u.days + '天');
+        var r2 = document.createElement('div');
+        r2.className = 'small text-body-secondary';
+        r2.textContent = '+' + u.credits + ' ' + xoCreditsTypeName;
+        right.appendChild(r1); right.appendChild(r2);
+        item.appendChild(pos); item.appendChild(av); item.appendChild(info); item.appendChild(right);
+        listEl.appendChild(item);
+    }
+}
+
+window.xoRankSwitchTab = function(type) {
+    var s = _xoRankState;
+    if (s.activeTab === type) return;
+    s.activeTab = type;
+    s.rankList = [];
+    xoRankUpdateUI();
+    xoRankLoadData();
+};
+
+function xoRankLoadData() {
+    var s = _xoRankState;
+    s.loading = true;
+    xoRankUpdateUI();
+
+    if (s.activeTab === 'today') {
+        xoFetchJson('<?php echo url('xnx_checkin_api', array('action' => 'today')); ?>')
+            .then(function(j) {
+                if (j.code === 0 && j.data && j.data.users) {
+                    // 保留后端预渲染的 avatar_html 字段（含头像框 + 用户组图标），仅补默认值
+                    s.rankList = j.data.users.map(function(u) {
+                        return {
+                            uid: u.uid,
+                            username: u.username,
+                            avatar_url: u.avatar_url,
+                            avatar_html: u.avatar_html || '',
+                            gid: u.gid || 0,
+                            days: 1,
+                            credits: u.reward_amount || u.credits || 0,
+                            checkin_time: u.checkin_time || 0
+                        };
+                    });
+                }
+                s.loading = false;
+                xoRankUpdateUI();
+            })
+            .catch(function() {
+                s.loading = false;
+                xoRankUpdateUI();
+                xoFeedback(xoLang.loadFailed, 'danger');
+            });
+    } else {
+        xoFetchJson('<?php echo url('xnx_checkin_api', array('action' => 'rank')); ?>&type=' + s.activeTab + '&pagesize=10')
+            .then(function(j) {
+                if (j.code === 0) {
+                    s.rankList = (j.data && j.data.list) ? j.data.list : [];
+                }
+                s.loading = false;
+                xoRankUpdateUI();
+            })
+            .catch(function() {
+                s.loading = false;
+                xoRankUpdateUI();
+                xoFeedback(xoLang.loadFailed, 'danger');
+            });
+    }
+}
+
+// ==================== 心情统计 ====================
+function xoMoodStatsLoad() {
+    var box = document.getElementById('xo-mood-stats-content');
+    if (!box) return;
+    xoFetchJson('<?php echo url('xnx_checkin_api', array('action' => 'mood_stats')); ?>')
+        .then(function(j) {
+            if (j.code !== 0 || !j.data || !j.data.moods) throw new Error('bad');
+            box.replaceChildren();
+            if (!j.data.total) {
+                var none = document.createElement('div');
+                none.className = 'text-body-secondary';
+                none.textContent = '暂无签到心情';
+                box.appendChild(none);
+                return;
+            }
+            var wrap = document.createElement('div');
+            wrap.className = 'd-flex justify-content-around';
+            for (var i = 0; i < j.data.moods.length; i++) {
+                var m = j.data.moods[i];
+                if (!(m.count > 0)) continue;
+                var cell = document.createElement('div');
+                cell.className = 'text-center';
+                var em = document.createElement('div'); em.className = 'fs-4'; em.textContent = m.emoji;
+                var ct = document.createElement('div'); ct.className = 'small fw-semibold'; ct.textContent = m.count;
+                var lb = document.createElement('div'); lb.className = 'small text-body-secondary'; lb.textContent = m.label;
+                cell.appendChild(em); cell.appendChild(ct); cell.appendChild(lb);
+                wrap.appendChild(cell);
+            }
+            box.appendChild(wrap);
+        })
+        .catch(function() { box.textContent = xoLang.loadFailed; });
+}
+
+// ==================== 更新侧栏统计 ====================
+function xoUpdateSidebarStats(data) {
+    var mapping = {
+        total_days: data.total_days || 0,
+        continuous_days: data.continuous_days || 0,
+        credits: data.credits_balance || 0
+    };
+    var statEls = document.querySelectorAll('.sidebar-stat');
+    for (var i = 0; i < statEls.length; i++) {
+        var key = statEls[i].getAttribute('data-key');
+        if (key && mapping[key] !== undefined) {
+            statEls[i].textContent = mapping[key];
+            statEls[i].setAttribute('data-count', mapping[key]);
+        }
+    }
+}
+
+// ==================== 事件委托（只绑一次，局部刷新/动态按钮都有效） ====================
+if (!window.__xnxCheckinBound) {
+    window.__xnxCheckinBound = true;
+    document.addEventListener('click', function(e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var moodBtn = t.closest('[data-xo-mood]');
+        if (moodBtn) { if (window.xoDoCheckin) window.xoDoCheckin(moodBtn.getAttribute('data-xo-mood')); return; }
+        var rankBtn = t.closest('[data-xo-rank]');
+        if (rankBtn) { if (window.xoRankSwitchTab) window.xoRankSwitchTab(rankBtn.getAttribute('data-xo-rank')); return; }
+        var actBtn = t.closest('[data-xo-action]');
+        if (!actBtn) return;
+        var act = actBtn.getAttribute('data-xo-action');
+        if (act === 'toggle-mood' && window.xoToggleMood) window.xoToggleMood();
+        else if (act === 'cal-prev' && window.xoCalPrevMonth) window.xoCalPrevMonth();
+        else if (act === 'cal-next' && window.xoCalNextMonth) window.xoCalNextMonth();
+    });
+}
+
+// ==================== 初始化 ====================
+xoCheckinUpdateUI();
+xoRenderMoodButtons();
+xoMilestoneRender();
+xoCalUpdateLabel();
+xoCalRender();
+xoRankLoadData();
+xoMoodStatsLoad();
+</script>

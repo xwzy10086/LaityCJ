@@ -1,0 +1,8 @@
+<?php
+$s = class_exists('LaityTipService', false) ? LaityTipService::getSettings() : array();
+if (!empty($s['enabled'])) {
+?>
+<li class="nav-item" role="presentation">
+    <a href="<?php echo url('laity-tip-sent');?>" class="nav-link<?php if(!empty($active_tab) && in_array($active_tab, array('tip_sent','tip_received'), true)) echo ' active'; ?>"><?php echo lang('laity_tip_nav_tip');?></a>
+</li>
+<?php } ?>

@@ -1,0 +1,23 @@
+<?php
+$lang['laity_task_discover'] = '任務中心';
+$lang['laity_task_title'] = '任務中心';
+$lang['laity_task_my'] = '我的任務';
+$lang['laity_task_daily'] = '每日任務';
+$lang['laity_task_weekly'] = '每週任務';
+$lang['laity_task_achieve'] = '成就任務';
+$lang['laity_task_signin'] = '簽到';
+$lang['laity_task_signed'] = '今日已簽到';
+$lang['laity_task_claim'] = '領取';
+$lang['laity_task_claimed'] = '已領取';
+$lang['laity_task_claim_all'] = '一鍵領取全部';
+$lang['laity_task_activity'] = '今日活躍';
+$lang['laity_task_chest'] = '活躍寶箱';
+$lang['laity_task_open_chest'] = '開寶箱';
+$lang['laity_task_reward'] = '獎勵';
+$lang['laity_task_progress'] = '進度';
+$lang['laity_task_login_first'] = '登入後做任務領獎勵';
+$lang['laity_task_activity_short'] = '活躍';
+$lang['laity_task_activity_hint'] = '完成每日任務得活躍值，達標開寶箱';
+$lang['laity_task_activity_next'] = '還差 {n} 活躍開下一寶箱';
+$lang['laity_task_activity_full'] = '今日活躍已達標，寶箱可開啟';
+$lang['laity_task_admin'] = '任務管理';

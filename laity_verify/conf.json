@@ -1,0 +1,32 @@
+{
+    "name": "身份认证",
+    "brief": "用户身份认证（加V）：多类型认证申请审核、认证徽章展示、已认证用户目录、有效期与续期",
+    "version": "1.1.8",
+    "bbs_version": "1.1",
+    "type": "plugin",
+    "author": "laity",
+    "hooks_rank": {
+        "model_inc_file.php": 10,
+        "index_route_case_end.php": 10,
+        "admin_index_route_case_end.php": 10,
+        "lang_zh_cn_bbs.php": 10,
+        "header_link_after.htm": 10,
+        "footer_js_after.htm": 10,
+        "admin_header_css_after.htm": 10,
+        "admin_footer_js_after.htm": 10,
+        "avatar_component_badges.php": 10,
+        "post_list_inc_start.htm": 10,
+        "thread_list_inc_start.htm": 10,
+        "post_list_inc_username_after.htm": 20,
+        "thread_info_end.htm": 10,
+        "thread_author_card_username_after.htm": 20,
+        "user_profile_username_after.htm": 20,
+        "my_profile_username_after.htm": 20,
+        "model_cron_5_minutes_end.php": 10,
+        "plugin_notice_count.php": 10,
+        "lang_zh_tw_bbs.php": 10,
+        "lang_en_us_bbs.php": 10
+    },
+    "overwrites_rank": {},
+    "dependencies": {}
+}

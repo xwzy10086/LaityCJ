@@ -1,0 +1,427 @@
+<?php
+$xnx_checkin_conf = setting_get('xnx_checkin') ?: array();
+?>
+<style>
+/* 弹窗日历 CSS Grid */
+.xo-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.xo-cal-header { text-align: center; font-size: 0.75rem; color: var(--bs-secondary); font-weight: 600; padding: 4px 0; }
+.xo-cal-cell { text-align: center; padding: 2px 0; min-height: 38px; }
+.xo-cal-day { width: 34px; height: 34px; margin: 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 0.82rem; font-weight: 500; transition: all 0.2s; position: relative; }
+.xo-cal-day-empty {}
+.xo-cal-day-future { opacity: 0.3; }
+.xo-cal-day-checked { background: var(--bs-primary); color: #fff; font-weight: 700; }
+.xo-cal-day-today { border: 2px solid var(--bs-primary); font-weight: 700; color: var(--bs-primary); }
+.xo-cal-day-checked.xo-cal-day-today { background: var(--bs-primary); border-color: var(--bs-primary); color: #fff; }
+.xo-cal-day-past { background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); }
+.xo-cal-credits { font-size: 0.6rem; line-height: 1; margin-top: 1px; color: var(--bs-primary); font-weight: 700; }
+
+/* 签到成功弹出层（动态创建时才添加动画） */
+.xo-reward-popup {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 9999; pointer-events: none;
+}
+.xo-reward-popup.xo-anim-in {
+    animation: xoRewardPop 0.4s ease-out forwards;
+}
+.xo-reward-popup.xo-anim-out {
+    animation: xoRewardFade 0.4s ease-in forwards;
+}
+@keyframes xoRewardPop {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+    60% { transform: translate(-50%, -50%) scale(1.15); }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+@keyframes xoRewardFade {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -60%) scale(0.8); }
+}
+
+/* 进度条 */
+.xo-progress-bar { height: 6px; border-radius: 3px; background: var(--bs-tertiary-bg); overflow: hidden; }
+.xo-progress-fill { height: 100%; border-radius: 3px; background: var(--bs-primary); transition: width 0.5s ease; }
+</style>
+
+<!-- 签到弹窗 -->
+<div class="modal fade" id="xoCheckinModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content overflow-hidden">
+            <!-- 头部 -->
+            <div class="bg-primary text-white px-3 py-2 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold"><i class="ti ti-calendar-check me-1"></i>每日签到</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-3" id="xo-checkin-modal-body" data-template="checkin_modal.htm">
+                <!-- 统计条 -->
+                <div class="row text-center mb-3">
+                    <div class="col-4">
+                        <div class="text-muted" style="font-size:0.7rem">累计签到</div>
+                        <div class="fw-bold text-primary" id="xo-modal-total-days">0</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-muted" style="font-size:0.7rem">连续签到</div>
+                        <div class="fw-bold text-primary" id="xo-modal-continuous-days">0</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-muted" style="font-size:0.7rem">累计<?php echo esc_html($creditsTypeName ?? '积分'); ?></div>
+                        <div class="fw-bold text-success" id="xo-modal-total-credits">0</div>
+                    </div>
+                </div>
+
+                <!-- 日历 -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm p-0 px-1" data-xo-modal-action="prev" style="font-size:0.75rem">
+                            <i class="ti ti-chevron-left"></i>
+                        </button>
+                        <span class="fw-semibold small" id="xo-modal-month-label"></span>
+                        <button type="button" class="btn btn-outline-secondary btn-sm p-0 px-1" data-xo-modal-action="next" style="font-size:0.75rem">
+                            <i class="ti ti-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="xo-cal-grid mb-1">
+                        <div class="xo-cal-header">日</div><div class="xo-cal-header">一</div><div class="xo-cal-header">二</div>
+                        <div class="xo-cal-header">三</div><div class="xo-cal-header">四</div><div class="xo-cal-header">五</div><div class="xo-cal-header">六</div>
+                    </div>
+                    <div class="xo-cal-grid" id="calendarGrid"></div>
+                </div>
+
+                <!-- 签到规则 -->
+                <div class="mb-3">
+                    <!-- 名次奖励 -->
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="ti ti-trophy me-1 text-warning"></i>
+                        <span class="small fw-semibold">名次奖励</span>
+                    </div>
+                    <div class="d-flex gap-1 mb-2">
+                        <div class="flex-fill text-center border rounded py-1" style="font-size:0.7rem">
+                            <div class="text-muted">第1名</div>
+                            <div class="fw-bold text-primary">+<?php echo intval($xnx_checkin_conf['reward_top1'] ?? 20); ?></div>
+                        </div>
+                        <div class="flex-fill text-center border rounded py-1" style="font-size:0.7rem">
+                            <div class="text-muted">第2名</div>
+                            <div class="fw-bold text-primary">+<?php echo intval($xnx_checkin_conf['reward_top2'] ?? 15); ?></div>
+                        </div>
+                        <div class="flex-fill text-center border rounded py-1" style="font-size:0.7rem">
+                            <div class="text-muted">第3名</div>
+                            <div class="fw-bold text-primary">+<?php echo intval($xnx_checkin_conf['reward_top3'] ?? 10); ?></div>
+                        </div>
+                    </div>
+
+                    <!-- 连续签到进度 -->
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="ti ti-chart-line me-1 text-primary"></i>
+                        <span class="small fw-semibold">连续签到</span>
+                    </div>
+                    <div class="mb-2" id="xo-modal-milestones"></div>
+
+                    <!-- 随机奖励 -->
+                    <div class="d-flex align-items-center mb-1">
+                        <i class="ti ti-dice-3 me-1 text-success"></i>
+                        <span class="small fw-semibold">随机奖励</span>
+                    </div>
+                    <div class="text-center small text-body-secondary">
+                        每次签到随机获得 <strong class="text-success"><?php echo intval($xnx_checkin_conf['reward_base_min'] ?? 1); ?>~<?php echo intval($xnx_checkin_conf['reward_base_max'] ?? 10); ?></strong> <?php echo esc_html($creditsTypeName ?? '积分'); ?>
+                    </div>
+                </div>
+
+                <!-- 签到按钮 -->
+                <button type="button"
+                    class="btn w-100 rounded-pill fw-bold"
+                    id="xo-modal-checkin-btn"
+                    data-xo-modal-action="do">
+                    <span id="xo-modal-btn-checkin"><i class="ti ti-calendar-check me-1"></i>立即签到</span>
+                    <span id="xo-modal-btn-checked" class="d-none"><i class="ti ti-circle-check me-1"></i> 已签到</span>
+                    <span id="xo-modal-btn-loading" class="d-none"><span class="spinner-border spinner-border-sm"></span></span>
+                </button>
+                <div class="small mt-2 text-center d-none" id="xo-modal-feedback" aria-live="polite"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+var xoModalCsrfToken = <?php echo json_encode(class_exists('CsrfService') ? CsrfService::generate() : '', JSON_UNESCAPED_UNICODE); ?>;
+var xoModalLang = {
+    processing: <?php echo json_encode(lang('xnx_checkin_processing'), JSON_UNESCAPED_UNICODE); ?>,
+    failedRetry: <?php echo json_encode(lang('xnx_checkin_failed_retry'), JSON_UNESCAPED_UNICODE); ?>,
+    timeout: <?php echo json_encode(lang('xnx_checkin_timeout'), JSON_UNESCAPED_UNICODE); ?>,
+    loadFailed: <?php echo json_encode(lang('xnx_checkin_load_failed'), JSON_UNESCAPED_UNICODE); ?>
+};
+function xoModalFeedback(msg, type) {
+    var el = document.getElementById('xo-modal-feedback');
+    if (el) {
+        el.textContent = msg;
+        el.className = 'small mt-2 text-center ' + (type === 'success' ? 'text-success' : type === 'danger' ? 'text-danger' : 'text-body-secondary');
+    }
+    if (typeof XN !== 'undefined' && XN && typeof XN.toast === 'function') XN.toast(msg, type || 'info');
+    else if (typeof showToast === 'function') showToast(msg, type || 'info');
+}
+function xoModalFetchJson(url, opts) {
+    opts = opts || {};
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = null;
+    if (ctrl) { opts.signal = ctrl.signal; timer = setTimeout(function() { ctrl.abort(); }, 15000); }
+    return fetch(url, opts).then(function(r) {
+        return r.text().then(function(text) {
+            var j = null;
+            try { j = JSON.parse(text); } catch (e) { j = null; }
+            if (!j || typeof j !== 'object') throw new Error('bad-response');
+            j.code = parseInt(j.code, 10);
+            return j;
+        });
+    }).then(function(j) { if (timer) clearTimeout(timer); return j; },
+            function(e) { if (timer) clearTimeout(timer); throw e; });
+}
+// 签到成功弹出层：动态创建，3秒后自动移除
+function xoShowRewardPopup(reward, details, top3Rank) {
+    var old = document.getElementById('xoRewardPopup');
+    if (old) old.remove();
+    var popup = document.createElement('div');
+    popup.id = 'xoRewardPopup';
+    popup.className = 'xo-reward-popup xo-anim-in';
+    var card = document.createElement('div');
+    card.className = 'card shadow-lg border-0';
+    card.style.minWidth = '200px';
+    var body = document.createElement('div');
+    body.className = 'card-body text-center p-3';
+    var em = document.createElement('div');
+    em.style.fontSize = '2rem'; em.textContent = '🎉';
+    var rw = document.createElement('div');
+    rw.className = 'fw-bold text-success mb-1';
+    rw.textContent = '+' + reward + ' ' + (window.xoCreditsTypeName || '积分');
+    body.appendChild(em); body.appendChild(rw);
+    if (details && details.length) {
+        for (var i = 0; i < details.length; i++) {
+            var d = document.createElement('div');
+            d.className = 'small text-body-secondary';
+            d.textContent = details[i].label + ' +' + details[i].amount;
+            body.appendChild(d);
+        }
+    }
+    if (top3Rank > 0) {
+        var t = document.createElement('div');
+        t.className = 'text-primary small mt-1';
+        var ic = document.createElement('i'); ic.className = 'ti ti-trophy';
+        t.appendChild(ic);
+        t.appendChild(document.createTextNode(' 今日第 ' + top3Rank + ' 名'));
+        body.appendChild(t);
+    }
+    card.appendChild(body); popup.appendChild(card);
+    document.body.appendChild(popup);
+    setTimeout(function() {
+        popup.classList.remove('xo-anim-in');
+        popup.classList.add('xo-anim-out');
+    }, 2600);
+    setTimeout(function() {
+        if (popup.parentNode) popup.remove();
+    }, 3000);
+}
+
+// 弹窗签到状态
+var _xoModalState = {
+    isCheckin: <?php echo !empty($xnx_checkin['is_checkin']) ? 'true' : 'false'; ?>,
+    continuousDays: <?php echo intval($xnx_checkin['continuous_days']); ?>,
+    totalDays: <?php echo intval($xnx_checkin['total_days']); ?>,
+    totalCredits: <?php echo intval($xnx_checkin['total_credits'] ?? 0); ?>,
+    loading: false,
+    year: <?php echo intval(date('Y')); ?>,
+    month: <?php echo intval(date('m')); ?>,
+    checkinMap: <?php echo json_encode($xnx_checkin['checkin_map'] ?? array()); ?>,
+    milestones: [
+        { days: 3, reward: <?php echo intval($conf['xnx_checkin_reward_continuous_3'] ?? 5); ?> },
+        { days: 7, reward: <?php echo intval($conf['xnx_checkin_reward_continuous_7'] ?? 10); ?> },
+        { days: 15, reward: <?php echo intval($conf['xnx_checkin_reward_continuous_15'] ?? 20); ?> },
+        { days: 30, reward: <?php echo intval($conf['xnx_checkin_reward_continuous_30'] ?? 50); ?> }
+    ]
+};
+
+function xoModalUpdateUI() {
+    var s = _xoModalState;
+    if (!document.getElementById('xo-modal-checkin-btn')) return;
+    document.getElementById('xo-modal-total-days').textContent = s.totalDays;
+    document.getElementById('xo-modal-continuous-days').textContent = s.continuousDays;
+    document.getElementById('xo-modal-total-credits').textContent = s.totalCredits;
+    document.getElementById('xo-modal-month-label').textContent = s.year + '年' + s.month + '月';
+
+    // 签到按钮状态
+    var btn = document.getElementById('xo-modal-checkin-btn');
+    var btnCheckin = document.getElementById('xo-modal-btn-checkin');
+    var btnChecked = document.getElementById('xo-modal-btn-checked');
+    var btnLoading = document.getElementById('xo-modal-btn-loading');
+
+    if (s.isCheckin) {
+        btn.className = 'btn w-100 rounded-pill fw-bold btn-secondary';
+        btn.disabled = true;
+        btnCheckin.classList.add('d-none');
+        btnChecked.classList.remove('d-none');
+        btnLoading.classList.add('d-none');
+    } else if (s.loading) {
+        btn.disabled = true;
+        btnCheckin.classList.add('d-none');
+        btnChecked.classList.add('d-none');
+        btnLoading.classList.remove('d-none');
+    } else {
+        btn.className = 'btn w-100 rounded-pill fw-bold btn-primary';
+        btn.disabled = false;
+        btnCheckin.classList.remove('d-none');
+        btnChecked.classList.add('d-none');
+        btnLoading.classList.add('d-none');
+    }
+
+    // 里程碑进度（DOM 构建）
+    var msBox = document.getElementById('xo-modal-milestones');
+    msBox.replaceChildren();
+    for (var i = 0; i < s.milestones.length; i++) {
+        var m = s.milestones[i];
+        var pct = Math.min(100, s.continuousDays / m.days * 100);
+        var row = document.createElement('div');
+        row.className = 'd-flex align-items-center mb-1';
+        row.style.fontSize = '0.72rem';
+        var lab = document.createElement('span');
+        lab.className = 'text-body-secondary'; lab.style.width = '36px';
+        lab.textContent = m.days + '天';
+        var bar = document.createElement('div');
+        bar.className = 'xo-progress-bar flex-fill mx-1';
+        var fill = document.createElement('div');
+        fill.className = 'xo-progress-fill'; fill.style.width = pct + '%';
+        bar.appendChild(fill);
+        var rew = document.createElement('span');
+        rew.className = 'text-success fw-semibold';
+        rew.style.width = '30px'; rew.style.textAlign = 'right';
+        rew.textContent = '+' + m.reward;
+        row.appendChild(lab); row.appendChild(bar); row.appendChild(rew);
+        msBox.appendChild(row);
+    }
+}
+
+function xoModalRenderCalendar() {
+    var s = _xoModalState;
+    var firstDay = new Date(s.year, s.month - 1, 1).getDay();
+    var daysInMonth = new Date(s.year, s.month, 0).getDate();
+    var grid = document.getElementById('calendarGrid');
+    if (!grid) return;
+
+    grid.replaceChildren();
+    for (var i = 0; i < firstDay; i++) {
+        var ec = document.createElement('div');
+        ec.className = 'xo-cal-cell';
+        var ed = document.createElement('div');
+        ed.className = 'xo-cal-day xo-cal-day-empty';
+        ec.appendChild(ed); grid.appendChild(ec);
+    }
+    var today = new Date();
+    var todayYmd = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+    for (var day = 1; day <= daysInMonth; day++) {
+        var mm = s.month < 10 ? '0' + s.month : '' + s.month;
+        var dd = day < 10 ? '0' + day : '' + day;
+        var dateKey = '' + s.year + mm + dd;
+        var checkinData = s.checkinMap[dateKey];
+        var isChecked = checkinData !== undefined;
+        var isToday = today.getFullYear() === s.year && today.getMonth() === s.month - 1 && today.getDate() === day;
+        var cellYmd = s.year * 10000 + s.month * 100 + day;
+        var isFuture = cellYmd > todayYmd;
+        var dayClass = 'xo-cal-day';
+        if (isChecked) dayClass += ' xo-cal-day-checked';
+        else if (isFuture) dayClass += ' xo-cal-day-future';
+        else dayClass += ' xo-cal-day-past';
+        if (isToday) dayClass += ' xo-cal-day-today';
+        var cell = document.createElement('div');
+        cell.className = 'xo-cal-cell';
+        var dayEl = document.createElement('div');
+        dayEl.className = dayClass;
+        dayEl.textContent = day;
+        cell.appendChild(dayEl);
+        if (isChecked && checkinData.credits > 0) {
+            var ct = document.createElement('div');
+            ct.className = 'xo-cal-credits';
+            ct.textContent = '+' + checkinData.credits;
+            cell.appendChild(ct);
+        }
+        grid.appendChild(cell);
+    }
+}
+
+function xoModalLoadCalendarData() {
+    var s = _xoModalState;
+    xoModalFetchJson('<?php echo url('xnx_checkin_api', array('action' => 'calendar')); ?>&year=' + s.year + '&month=' + s.month)
+        .then(function(j) {
+            if (j.code === 0 && j.data) {
+                s.checkinMap = j.data.checkin_map || {};
+                xoModalRenderCalendar();
+            } else {
+                xoModalFeedback(xoModalLang.loadFailed, 'danger');
+            }
+        })
+        .catch(function() { xoModalFeedback(xoModalLang.loadFailed, 'danger'); });
+}
+
+window.xoModalPrevMonth = function() {
+    var s = _xoModalState;
+    if (s.month === 1) { s.month = 12; s.year--; }
+    else { s.month--; }
+    xoModalUpdateUI();
+    xoModalLoadCalendarData();
+};
+
+window.xoModalNextMonth = function() {
+    var s = _xoModalState;
+    if (s.month === 12) { s.month = 1; s.year++; }
+    else { s.month++; }
+    xoModalUpdateUI();
+    xoModalLoadCalendarData();
+};
+
+window.xoModalDoCheckin = function() {
+    var s = _xoModalState;
+    if (s.loading) { xoModalFeedback(xoModalLang.processing, 'info'); return; }
+    if (s.isCheckin) { xoModalFeedback(<?php echo json_encode(lang('xnx_checkin_already_done'), JSON_UNESCAPED_UNICODE); ?>, 'success'); xoModalUpdateUI(); return; }
+    s.loading = true;
+    xoModalUpdateUI();
+    xoModalFeedback(xoModalLang.processing, 'info');
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    var token = xoModalCsrfToken || (csrfMeta ? csrfMeta.getAttribute('content') : '');
+    var fd = new FormData();
+    if (token) fd.append('csrf_token', token);
+    xoModalFetchJson('<?php echo url('xnx_checkin_api', array('action' => 'do')); ?>', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: fd
+    }).then(function(j) {
+        if (j.code === 0 && j.data) {
+            s.isCheckin = true;
+            s.continuousDays = j.data.continuous_days;
+            s.totalDays = j.data.total_days;
+            xoModalFeedback(j.message || <?php echo json_encode(lang('xnx_checkin_success'), JSON_UNESCAPED_UNICODE); ?>, 'success');
+            xoModalLoadCalendarData();
+            xoShowRewardPopup(j.data.reward, j.data.details || [], j.data.top3_rank || 0);
+        } else {
+            xoModalFeedback(j.message || xoModalLang.failedRetry, 'danger');
+        }
+    }).catch(function(err) {
+        xoModalFeedback(err && err.name === 'AbortError' ? xoModalLang.timeout : xoModalLang.failedRetry, 'danger');
+    }).then(function() {
+        s.loading = false;
+        xoModalUpdateUI();
+    });
+};
+
+// 事件委托（只绑一次，弹窗动态注入/局部刷新后仍有效）
+if (!window.__xnxCheckinModalBound) {
+    window.__xnxCheckinModalBound = true;
+    document.addEventListener('click', function(e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var btn = t.closest('[data-xo-modal-action]');
+        if (!btn || btn.disabled) return;
+        var act = btn.getAttribute('data-xo-modal-action');
+        if (act === 'do' && window.xoModalDoCheckin) window.xoModalDoCheckin();
+        else if (act === 'prev' && window.xoModalPrevMonth) window.xoModalPrevMonth();
+        else if (act === 'next' && window.xoModalNextMonth) window.xoModalNextMonth();
+    });
+}
+
+// 初始化
+xoModalUpdateUI();
+xoModalRenderCalendar();
+</script>

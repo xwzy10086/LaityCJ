@@ -1,0 +1,30 @@
+{
+    "name": "抽奖插件",
+    "brief": "帖子回复抽奖",
+    "version": "1.3.23",
+    "bbs_version": "1.1",
+    "hooks_rank": {
+        "model_inc_file.php": 10,
+        "model_route_table_end.php": 10,
+        "index_route_case_end.php": 10,
+        "lang_zh_cn_bbs.php": 10,
+        "lang_zh_tw_bbs.php": 10,
+        "lang_en_us_bbs.php": 10,
+        "post_special_topic_tab_nav.htm": 30,
+        "post_special_topic_tab_pane.htm": 30,
+        "post_js.htm": 10,
+        "post_post_end.php": 10,
+        "post_update_post_end.php": 10,
+        "thread_message_after.htm": 10,
+        "thread_create_thread_end.php": 10,
+        "model_thread_delete_end.php": 10,
+        "footer_js_after.htm": 10,
+        "model_post_delete_end.php": 10,
+        "thread_list_inc_start.htm": 10,
+        "thread_list_inc_subject_after.htm": 10
+    },
+    "overwrites_rank": [],
+    "dependencies": [],
+    "type": "plugin",
+    "author": "twelve"
+}

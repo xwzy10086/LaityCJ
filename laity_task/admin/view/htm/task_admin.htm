@@ -1,0 +1,172 @@
+<?php include _include(APP_PATH.'admin/view/htm/header.inc.htm');?>
+<div class="laity-task-admin" data-task-container data-task-currency="<?php echo esc_attr($laity_label);?>">
+	<div class="lt-head">
+		<div class="lt-title"><span class="lt-title-icon"><i class="ti ti-list-check"></i></span>
+		<div><h5 class="fw-bold mb-0">任务中心后台</h5><div class="small text-body-secondary">任务 · 宝箱 · 领取记录 · 审计日志</div></div></div>
+	</div>
+	<ul class="nav nav-pills flex-wrap gap-1 mb-3 lt-admin-tabs">
+		<?php foreach(array('dashboard'=>'概览','tasks'=>'任务管理','chests'=>'宝箱设置','claims'=>'领取记录','logs'=>'审计日志','settings'=>'设置') as $k=>$label) { ?>
+		<li class="nav-item"><a class="nav-link<?php echo $laity_admin_tab===$k?' active':'';?>" data-task-partial href="<?php echo $laity_admin_url($k);?>"><?php echo $label;?></a></li>
+		<?php } ?>
+	</ul>
+
+	<?php if($laity_admin_tab==='dashboard') { ?>
+	<div class="row g-3">
+		<?php foreach(array(array('启用任务',$laity_stats['tasks'],'ti-list-check'),array('今日签到',$laity_stats['signin_today'],'ti-calendar-check'),array('今日领取',$laity_stats['claims_today'],'ti-gift'),array('今日发放',$laity_stats['paid_today'].' '.$laity_label,'ti-coins'),array('待补发',$laity_stats['pending'],'ti-clock')) as $s) { ?>
+		<div class="col-6 col-md-4 col-xl"><div class="card lt-stat"><div class="card-body">
+			<div class="small text-body-secondary"><i class="ti <?php echo $s[2];?> me-1"></i><?php echo $s[0];?></div>
+			<div class="fs-4 fw-bold"><?php echo esc_html(strval($s[1]));?></div>
+		</div></div></div>
+		<?php } ?>
+	</div>
+	<?php if($laity_stats['pending']>0) { ?>
+	<button type="button" class="btn btn-warning mt-3" data-task-op="retry_pending"><i class="ti ti-refresh me-1"></i>补发待发奖励（<?php echo intval($laity_stats['pending']);?> 笔）</button>
+	<?php } ?>
+
+	<?php } elseif($laity_admin_tab==='tasks') { ?>
+	<?php $laity_period_counts = array('all'=>count($laity_all_tasks),'daily'=>0,'weekly'=>0,'achieve'=>0);
+	foreach($laity_all_tasks as $t) { if(isset($laity_period_counts[$t['period']])) $laity_period_counts[$t['period']]++; } ?>
+	<div class="lt-toolbar">
+		<ul class="nav nav-pills gap-1 lt-subtabs" data-task-subtabs>
+			<?php foreach(array('all'=>'全部','daily'=>'每日','weekly'=>'每周','achieve'=>'成就') as $k=>$label) { ?>
+			<li class="nav-item"><button type="button" class="nav-link<?php echo $k==='all'?' active':'';?>" data-task-period="<?php echo $k;?>"><?php echo $label;?><span class="lt-count-badge"><?php echo $laity_period_counts[$k];?></span></button></li>
+			<?php } ?>
+		</ul>
+		<div class="lt-toolbar-search">
+			<input class="form-control form-control-sm" type="search" placeholder="搜索标题/说明" data-task-search>
+			<select class="form-select form-select-sm" data-task-filter-action>
+				<option value="">全部动作</option>
+				<?php foreach(TaskService::actions() as $k=>$v) { ?><option value="<?php echo $k;?>"><?php echo $v;?></option><?php } ?>
+			</select>
+			<select class="form-select form-select-sm" data-task-filter-enabled>
+				<option value="">全部状态</option><option value="1">启用</option><option value="0">停用</option>
+			</select>
+			<button type="button" class="btn btn-primary btn-sm lt-add-btn" data-task-add-toggle><i class="ti ti-plus me-1"></i>新增任务</button>
+		</div>
+	</div>
+	<div class="lt-batchbar d-none" data-task-batchbar>
+		<span>已选 <strong data-task-batch-count>0</strong> 个</span>
+		<button type="button" class="btn btn-sm btn-outline-success" data-task-batch="enable">批量启用</button>
+		<button type="button" class="btn btn-sm btn-outline-secondary" data-task-batch="disable">批量停用</button>
+		<button type="button" class="btn btn-sm btn-outline-danger" data-task-batch="delete">批量删除</button>
+		<button type="button" class="btn btn-sm btn-link" data-task-batch-clear>取消选择</button>
+	</div>
+	<div class="card mb-3 d-none" data-task-add-card><div class="card-body">
+		<h6 class="fw-bold">新增任务</h6>
+		<?php $laity_form_task = array('id'=>0,'title'=>'','descr'=>'','period'=>'daily','action'=>'signin','target'=>1,'reward'=>10,'activity'=>10,'icon'=>'ti-list-check','sort'=>0,'enabled'=>1); include _include(APP_PATH.'plugin/laity_task/admin/view/htm/task_form.inc.htm'); ?>
+	</div></div>
+	<div class="lt-task-list" data-task-list>
+		<div class="lt-task-row lt-task-head">
+			<span class="lt-c-check"><input type="checkbox" class="form-check-input" data-task-check-all aria-label="全选"></span>
+			<span class="lt-c-main">任务</span><span class="lt-c-num">目标</span><span class="lt-c-num">奖励</span>
+			<span class="lt-c-num">活跃</span><span class="lt-c-num">排序</span><span class="lt-c-switch">启用</span><span class="lt-c-ops">操作</span>
+		</div>
+		<?php foreach($laity_all_tasks as $t) { ?>
+		<div class="lt-task-row<?php echo $t['enabled']?'':' is-off';?>" data-task-row data-period="<?php echo esc_attr($t['period']);?>" data-action="<?php echo esc_attr($t['action']);?>" data-enabled="<?php echo $t['enabled']?1:0;?>"
+			data-search="<?php echo esc_attr(mb_strtolower($t['title'].' '.$t['descr']));?>">
+			<span class="lt-c-check"><input type="checkbox" class="form-check-input" data-task-check value="<?php echo intval($t['id']);?>"></span>
+			<span class="lt-c-main"><span class="lt-task-icon"><i class="ti <?php echo esc_attr($t['icon']);?>"></i></span>
+				<span class="lt-task-text"><strong><?php echo esc_html($t['title']);?></strong>
+				<span class="lt-task-meta"><?php echo TaskService::periods()[$t['period']];?> · <?php echo TaskService::actions()[$t['action']];?><?php echo $t['descr']?' · '.esc_html($t['descr']):'';?></span></span></span>
+			<span class="lt-c-num" data-label="目标"><?php echo intval($t['target']);?></span>
+			<span class="lt-c-num lt-reward" data-label="奖励"><?php echo intval($t['reward']);?> <?php echo esc_html($laity_label);?></span>
+			<span class="lt-c-num" data-label="活跃"><?php echo intval($t['activity']);?></span>
+			<span class="lt-c-num" data-label="排序"><?php echo intval($t['sort']);?></span>
+			<span class="lt-c-switch"><button type="button" class="lt-switch<?php echo $t['enabled']?' is-on':'';?>" data-task-op="toggle_task" data-id="<?php echo intval($t['id']);?>" role="switch" aria-checked="<?php echo $t['enabled']?'true':'false';?>" aria-label="启用开关"><span></span></button></span>
+			<span class="lt-c-ops">
+				<button type="button" class="btn btn-sm btn-outline-primary" data-task-edit-toggle="<?php echo intval($t['id']);?>">编辑</button>
+				<button type="button" class="btn btn-sm btn-outline-danger" data-task-op="delete_task" data-id="<?php echo intval($t['id']);?>" data-confirm="确定删除任务「<?php echo esc_attr($t['title']);?>」？">删除</button>
+			</span>
+		</div>
+		<div class="lt-task-edit d-none" data-task-edit-row="<?php echo intval($t['id']);?>">
+			<?php $laity_form_task = $t; include _include(APP_PATH.'plugin/laity_task/admin/view/htm/task_form.inc.htm'); ?>
+		</div>
+		<?php } ?>
+		<div class="lt-empty d-none" data-task-empty>没有符合条件的任务</div>
+	</div>
+
+	<?php } elseif($laity_admin_tab==='chests') { ?>
+	<div class="lt-toolbar">
+		<div class="small text-body-secondary">每日活跃值达到「所需活跃度」即可开宝箱得奖励；点「新增档位」加一档，点「编辑」改已有档位。</div>
+		<button type="button" class="btn btn-primary btn-sm lt-add-btn" data-chest-add><i class="ti ti-plus me-1"></i>新增档位</button>
+	</div>
+	<div class="card mb-3 d-none" data-chest-add-card><div class="card-body">
+		<h6 class="fw-bold">新增档位</h6>
+		<?php $laity_form_chest = array('id'=>0,'threshold'=>30,'reward'=>20,'sort'=>0,'enabled'=>1); include _include(APP_PATH.'plugin/laity_task/admin/view/htm/chest_form.inc.htm'); ?>
+	</div></div>
+	<div class="lt-chest-list" data-chest-list>
+		<div class="lt-chest-row lt-chest-head"><span>所需活跃度</span><span>奖励</span><span>排序</span><span>启用</span><span>操作</span></div>
+		<?php foreach($laity_all_chests as $c) { ?>
+		<div class="lt-chest-row<?php echo $c['enabled']?'':' is-off';?>">
+			<span class="lt-chest-val" data-label="所需活跃度"><strong><?php echo intval($c['threshold']);?></strong> 活跃</span>
+			<span class="lt-chest-val lt-reward" data-label="奖励"><?php echo intval($c['reward']);?> <?php echo esc_html($laity_label);?></span>
+			<span class="lt-chest-val" data-label="排序"><?php echo intval($c['sort']);?></span>
+			<span class="lt-chest-val" data-label="启用"><?php echo $c['enabled']?'<span class="badge text-bg-success">启用</span>':'<span class="badge text-bg-secondary">停用</span>';?></span>
+			<span class="lt-c-ops">
+				<button type="button" class="btn btn-sm btn-outline-primary" data-chest-edit-toggle="<?php echo intval($c['id']);?>">编辑</button>
+				<button type="button" class="btn btn-sm btn-outline-danger" data-task-op="delete_chest" data-id="<?php echo intval($c['id']);?>" data-confirm="确定删除这个宝箱档位？">删除</button>
+			</span>
+		</div>
+		<div class="lt-task-edit d-none" data-chest-edit-row="<?php echo intval($c['id']);?>">
+			<?php $laity_form_chest = $c; include _include(APP_PATH.'plugin/laity_task/admin/view/htm/chest_form.inc.htm'); ?>
+		</div>
+		<?php } ?>
+		<?php if(empty($laity_all_chests)) { ?><div class="lt-empty">暂无宝箱档位，点「新增档位」添加</div><?php } ?>
+	</div>
+
+	<?php } elseif($laity_admin_tab==='claims') { ?>
+	<form method="get" class="lt-toolbar" data-task-partial-form>
+		<div class="lt-toolbar-search">
+			<input class="form-control form-control-sm" type="number" name="uid_filter" placeholder="用户 UID" value="<?php echo intval(param('uid_filter',0)) ?: '';?>">
+			<button class="btn btn-outline-primary btn-sm" type="submit">筛选</button>
+			<?php if(intval(param('uid_filter',0))) { ?><a class="btn btn-link btn-sm" data-task-partial href="<?php echo $laity_admin_url('claims');?>">重置</a><?php } ?>
+		</div>
+	</form>
+	<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>用户</th><th>类型</th><th>周期</th><th>金额</th><th>状态</th><th>时间</th></tr></thead><tbody>
+		<?php foreach($laity_claims['list'] as $row) { ?><tr>
+			<td>UID <?php echo intval($row['uid']);?></td><td><?php echo $row['kind']==='chest'?'活跃宝箱':'任务奖励';?></td>
+			<td><?php echo esc_html($row['period_key']);?></td><td><?php echo intval($row['amount']);?> <?php echo esc_html(TaskService::creditsLabel($row['credits_type']));?></td>
+			<td><?php echo intval($row['status'])===1?'<span class="badge text-bg-success">已到账</span>':'<span class="badge text-bg-warning">待补发</span>';?></td>
+			<td><?php echo date('Y-m-d H:i', intval($row['create_date']));?></td></tr>
+		<?php } ?></tbody></table></div>
+	<nav class="mt-3" aria-label="分页"><ul class="pagination pagination-boxed justify-content-center flex-wrap"><?php echo pagination($laity_admin_url('claims') . '&page={page}', $laity_claims['total'], $laity_page, 20);?></ul></nav>
+
+	<?php } elseif($laity_admin_tab==='logs') { ?>
+	<div class="lt-logs">
+		<?php foreach($laity_logs['list'] as $row) { ?>
+		<div class="lt-log"><span class="badge text-bg-light border"><?php echo esc_html($row['action']);?></span>
+			<span class="lt-log-detail"><?php echo esc_html($row['detail']);?></span>
+			<span class="small text-body-secondary"><?php echo date('Y-m-d H:i', intval($row['create_date']));?></span></div>
+		<?php } ?>
+	</div>
+	<nav class="mt-3" aria-label="分页"><ul class="pagination pagination-boxed justify-content-center flex-wrap"><?php echo pagination($laity_admin_url('logs') . '&page={page}', $laity_logs['total'], $laity_page, 20);?></ul></nav>
+
+	<?php } elseif($laity_admin_tab==='settings') { ?>
+	<form data-task-form class="lt-settings">
+		<input type="hidden" name="op" value="save_settings">
+		<details class="card lt-setting-group" open><summary>基本</summary><div class="card-body row g-3">
+			<div class="col-md-4"><label class="form-label">任务中心</label><select class="form-select" name="enabled">
+				<option value="1"<?php echo $laity_settings['enabled']?' selected':'';?>>开启</option><option value="0"<?php echo !$laity_settings['enabled']?' selected':'';?>>关闭</option></select></div>
+			<div class="col-md-4"><label class="form-label">发现页名称</label><input class="form-control" name="discover_name" value="<?php echo esc_attr($laity_settings['discover_name']);?>"></div>
+			<div class="col-md-4"><label class="form-label">发现页图标</label><select class="form-select" name="discover_icon">
+				<?php foreach(array('ti-list-check','ti-checklist','ti-gift','ti-trophy','ti-medal','ti-calendar-check','ti-target','ti-star') as $ic) { ?><option value="<?php echo $ic;?>"<?php echo $laity_settings['discover_icon']===$ic?' selected':'';?>><?php echo $ic;?></option><?php } ?></select></div>
+		</div></details>
+		<details class="card lt-setting-group" open><summary>奖励货币</summary><div class="card-body row g-3">
+			<div class="col-md-4"><label class="form-label">奖励货币</label><select class="form-select" name="credits_type">
+				<?php foreach(array('credits'=>'积分','golds'=>'金币','rmbs'=>'人民币') as $k=>$v) { ?><option value="<?php echo $k;?>"<?php echo $laity_settings['credits_type']===$k?' selected':'';?>><?php echo $v;?></option><?php } ?></select>
+				<div class="form-text">任务与宝箱奖励统一发放此货币。</div></div>
+		</div></details>
+		<details class="card lt-setting-group"><summary>活跃宝箱</summary><div class="card-body row g-3">
+			<div class="col-md-4"><label class="form-label">活跃宝箱</label><select class="form-select" name="chest_enabled">
+				<option value="1"<?php echo $laity_settings['chest_enabled']?' selected':'';?>>开启</option><option value="0"<?php echo !$laity_settings['chest_enabled']?' selected':'';?>>关闭</option></select>
+				<div class="form-text">档位在「宝箱设置」里维护。</div></div>
+		</div></details>
+		<details class="card lt-setting-group"><summary>防刷</summary><div class="card-body row g-3">
+			<div class="col-md-4"><label class="form-label">浏览计数间隔（秒）</label><input class="form-control" type="number" name="view_interval" value="<?php echo intval($laity_settings['view_interval']);?>" min="0">
+				<div class="form-text">同帖同日只计一次，间隔内浏览不计数。</div></div>
+		</div></details>
+		<button class="btn btn-primary lt-save-btn" type="submit">保存设置</button>
+	</form>
+	<?php } ?>
+</div>
+<?php include _include(APP_PATH.'admin/view/htm/footer.inc.htm');?>

@@ -1,0 +1,255 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<?php ob_start();?>
+<div class="x-card card laity-vanity-page" data-laity-container>
+	<div class="card-body">
+		<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+			<h5 class="fw-bold mb-0"><i class="ti ti-crown me-1"></i>靓号中心</h5>
+			<div class="small text-body-secondary">我的<?php echo esc_html($laity_credits_label);?>：<strong class="text-primary"><?php echo intval($laity_balance);?></strong>
+			</div>
+		</div>
+		<ul class="nav nav-pills flex-wrap gap-1 mb-3">
+			<?php $laity_tabs = array('shop' => array('ti-shopping-cart', '靓号商城'), 'draw' => array('ti-dice', '随机抽号'), 'prize' => array('ti-trophy', lang('laity_vanity_prize_tab')), 'auction' => array('ti-gavel', '竞拍大厅'), 'mine' => array('ti-user', '我的靓号'), 'rank' => array('ti-trophy', '排行榜'), 'records' => array('ti-list', '我的记录'));?>
+			<?php foreach($laity_tabs as $laity_key => $laity_label) { ?>
+			<li class="nav-item"><a class="nav-link<?php echo $laity_tab === $laity_key ? ' active' : '';?>" href="<?php echo url('laity_vanity', array('tab' => $laity_key));?>"><i class="ti <?php echo $laity_label[0];?> me-1"></i><?php echo $laity_label[1];?></a></li>
+			<?php } ?>
+		</ul>
+
+		<?php if($laity_tab === 'mine') { ?>
+			<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'mine'));?>" class="row g-2 align-items-end mb-3 lv-mine-display" data-laity-ajax-save>
+				<?php echo CsrfService::input();?><input type="hidden" name="op" value="display_mode">
+				<div class="col-8 col-md-4">
+					<label class="form-label small">帖子/资料页展示方式</label>
+					<select name="display_mode" class="form-select">
+						<option value="1"<?php echo intval($laity_state['display_mode']) === 1 ? ' selected' : '';?>>佩戴靓号</option>
+						<option value="4"<?php echo intval($laity_state['display_mode']) === 4 ? ' selected' : '';?>>不展示</option>
+					</select>
+				</div>
+				<div class="col-4 col-md-2"><button type="submit" class="btn btn-outline-primary w-100">保存</button></div>
+				<div class="col-12 col-md-6 small text-body-secondary">
+					选择「佩戴靓号」后，帖子/资料页用户名后展示你佩戴的靓号；选择「不展示」则不显示。
+					抽号保底进度 <?php echo intval($laity_state['pity_count']);?><?php echo intval($laity_settings['pity_threshold']) > 0 ? ' / ' . intval($laity_settings['pity_threshold']) : '';?>
+				</div>
+			</form>
+
+			<?php if(empty($laity_mine)) { ?>
+				<div class="text-center text-body-secondary py-5"><i class="ti ti-crown fs-1 d-block mb-2"></i>
+					你还没有靓号，去<a href="<?php echo url('laity_vanity', array('tab' => 'shop'));?>">商城</a>或<a href="<?php echo url('laity_vanity', array('tab' => 'draw'));?>">抽号</a>试试</div>
+			<?php } else { ?>
+			<div class="row g-3">
+				<?php foreach($laity_mine as $laity_row) { $laity_meta = VanityService::rarityMeta($laity_row['rarity']); $laity_expired = intval($laity_row['expire_date']) > 0 && intval($laity_row['expire_date']) < time(); ?>
+				<div class="col-md-6 col-xl-4">
+					<div class="card h-100 laity-vanity-card<?php echo !empty($laity_row['is_worn']) ? ' laity-vanity-card--worn' : '';?>"><div class="card-body">
+						<div class="text-center">
+							<div class="laity-vanity-number"><?php echo esc_html($laity_row['number']);?></div>
+							<div class="mb-2"><?php echo VanityService::badgeHtml($laity_row['number'], $laity_row['rarity'], $laity_row['pattern_label']);?>
+							<?php if(!empty($laity_row['is_worn'])) { ?><span class="laity-vanity-state laity-vanity-state--on">佩戴中</span><?php } ?>
+							<?php if(!empty($laity_state['rank_number_id']) && intval($laity_state['rank_number_id']) === intval($laity_row['id']) && !$laity_expired) { ?><span class="laity-vanity-state laity-vanity-state--rank"><i class="ti ti-trophy me-1"></i>排行榜展示中</span><?php } ?>
+							<?php if($laity_expired) { ?><span class="laity-vanity-state laity-vanity-state--danger">已过期</span><?php } ?></div>
+						</div>
+						<ul class="list-unstyled small text-body-secondary mb-3">
+							<li><?php echo esc_html($laity_meta['name']);?> · <?php echo esc_html($laity_row['pattern_label']);?> · 来源：<?php echo esc_html(VanityService::sourceLabel($laity_row['source']));?></li>
+							<li>获得时间：<?php echo intval($laity_row['acquired_date']) > 0 ? date('Y-m-d H:i', intval($laity_row['acquired_date'])) : '-';?></li>
+							<li>有效期：<?php echo intval($laity_row['expire_date']) > 0 ? date('Y-m-d', intval($laity_row['expire_date'])) : '永久';?></li>
+							<?php if(!empty($laity_settings['recycle_enabled'])) { ?><li>回收可得：<?php echo VanityService::recycleValue($laity_row);?> <?php echo esc_html($laity_credits_label);?></li><?php } ?>
+						</ul>
+						<div class="laity-vanity-actions laity-vanity-card__foot">
+							<?php if(!$laity_expired) { ?>
+							<?php if(!empty($laity_state['rank_number_id']) && intval($laity_state['rank_number_id']) === intval($laity_row['id'])) { ?>
+							<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'mine'));?>">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="rank_number"><input type="hidden" name="number_id" value="0">
+								<button type="submit" class="btn btn-outline-secondary btn-sm"><i class="ti ti-trophy me-1"></i>取消排行榜展示</button>
+							</form>
+							<?php } else { ?>
+							<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'mine'));?>">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="rank_number"><input type="hidden" name="number_id" value="<?php echo intval($laity_row['id']);?>">
+								<button type="submit" class="btn btn-outline-primary btn-sm"><i class="ti ti-trophy me-1"></i>设为排行榜展示</button>
+							</form>
+							<?php } ?>
+							<?php } ?>
+							<?php if(empty($laity_row['is_worn']) && !$laity_expired) { ?>
+							<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'mine'));?>">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="wear"><input type="hidden" name="number_id" value="<?php echo intval($laity_row['id']);?>">
+								<button type="submit" class="btn btn-primary btn-sm"><i class="ti ti-badge me-1"></i>佩戴</button>
+							</form>
+							<?php } elseif(!empty($laity_row['is_worn'])) { ?>
+							<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'mine'));?>">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="wear"><input type="hidden" name="number_id" value="0">
+								<button type="submit" class="btn btn-outline-secondary btn-sm">取消佩戴</button>
+							</form>
+							<?php } ?>
+							<?php if(intval($laity_row['expire_date']) > 0 && !empty($laity_settings['renew_enabled'])) { ?>
+							<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'mine'));?>" data-laity-confirm="确认花费 <?php echo VanityService::renewPrice($laity_row);?> <?php echo esc_attr($laity_credits_label);?> 续费 <?php echo intval($laity_settings['renew_days']);?> 天？">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="renew"><input type="hidden" name="number_id" value="<?php echo intval($laity_row['id']);?>"><input type="hidden" name="idem" value="<?php echo esc_attr($laity_idem_new());?>">
+								<button type="submit" class="btn btn-outline-primary btn-sm">续费 <?php echo VanityService::renewPrice($laity_row);?></button>
+							</form>
+							<?php } ?>
+							<?php if(!empty($laity_settings['recycle_enabled'])) { ?>
+							<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'mine'));?>" data-laity-confirm="确认回收靓号 <?php echo esc_attr($laity_row['number']);?>？将返还 <?php echo VanityService::recycleValue($laity_row);?> <?php echo esc_attr($laity_credits_label);?>，回收后不可恢复。">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="recycle"><input type="hidden" name="number_id" value="<?php echo intval($laity_row['id']);?>"><input type="hidden" name="idem" value="<?php echo esc_attr($laity_idem_new());?>">
+								<button type="submit" class="btn btn-outline-danger btn-sm">回收</button>
+							</form>
+							<?php } ?>
+						</div>
+						<?php if(!empty($laity_settings['auction_enabled']) && !empty($laity_settings['user_auction_enabled']) && !$laity_expired) { ?>
+						<details class="mt-2 lv-sell">
+							<summary class="btn btn-outline-primary btn-sm w-100"><i class="ti ti-gavel me-1"></i>上架竞拍</summary>
+							<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'mine'));?>" class="row g-2 mt-2 lv-sell-panel" data-laity-confirm="确认上架靓号 <?php echo esc_attr($laity_row['number']);?> 竞拍？上架期间号码锁定不可佩戴/回收/转让，成交后<?php echo esc_attr($laity_credits_label);?>转入你的账户。">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="auction_create_user"><input type="hidden" name="number_id" value="<?php echo intval($laity_row['id']);?>">
+								<div class="col-12 lv-sell-title"><i class="ti ti-gavel me-1"></i>上架竞拍 · <?php echo esc_html($laity_row['number']);?></div>
+								<div class="col-6"><label class="form-label small">起拍价</label><div class="input-group"><input type="number" name="start_price" class="form-control" min="<?php echo intval($laity_settings['user_auction_min_start']);?>"<?php echo intval($laity_settings['user_auction_max_start']) > 0 ? ' max="' . intval($laity_settings['user_auction_max_start']) . '"' : '';?> value="<?php $laity_def_start = max(intval($laity_settings['user_auction_min_start']), intval($laity_row['acquired_price'])); if(intval($laity_settings['user_auction_max_start']) > 0) $laity_def_start = min($laity_def_start, intval($laity_settings['user_auction_max_start'])); echo $laity_def_start;?>" required><span class="input-group-text"><?php echo esc_html($laity_credits_label);?></span></div><div class="form-text"><?php echo intval($laity_settings['user_auction_min_start']);?><?php echo intval($laity_settings['user_auction_max_start']) > 0 ? '–' . intval($laity_settings['user_auction_max_start']) : ' 起';?></div></div>
+								<div class="col-6"><label class="form-label small">加价幅度</label><div class="input-group"><input type="number" name="step" class="form-control" min="1" value="100" required><span class="input-group-text"><?php echo esc_html($laity_credits_label);?></span></div><div class="form-text">每次至少加这么多</div></div>
+								<div class="col-6"><label class="form-label small">一口价（可选）</label><div class="input-group"><input type="number" name="buyout_price" class="form-control" min="0" value="0"><span class="input-group-text"><?php echo esc_html($laity_credits_label);?></span></div><div class="form-text">0 = 不设一口价</div></div>
+								<div class="col-6"><label class="form-label small">竞拍时长</label><select name="hours" class="form-select">
+									<?php foreach(array(1, 3, 6, 12, 24, 48, 72, 168, 336, 720) as $laity_h) { if($laity_h > intval($laity_settings['user_auction_max_hours'])) continue; ?><option value="<?php echo $laity_h;?>"<?php echo $laity_h === 24 ? ' selected' : '';?>><?php echo $laity_h >= 24 ? ($laity_h / 24) . ' 天' : $laity_h . ' 小时';?></option><?php } ?>
+								</select><div class="form-text">最长 <?php echo intval($laity_settings['user_auction_max_hours']);?> 小时</div></div>
+								<div class="col-12"><div class="lv-sell-note">佩戴中的号码上架会自动摘下；上架期间锁定不可佩戴/回收/转让。无人出价可编辑或取消，已有出价不可取消。<?php echo intval($laity_settings['user_auction_max_active']) > 0 ? '同时上架最多 ' . intval($laity_settings['user_auction_max_active']) . ' 个。' : '';?></div></div>
+								<div class="col-12"><button type="submit" class="btn btn-primary w-100"><i class="ti ti-gavel me-1"></i>确认上架竞拍</button></div>
+							</form>
+						</details>
+						<?php } ?>
+						<?php if(!empty($laity_settings['transfer_enabled'])) { ?>
+						<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'mine'));?>" class="laity-vanity-inline-form mt-2" data-laity-confirm="确认转让靓号 <?php echo esc_attr($laity_row['number']);?>？将收取手续费。">
+							<?php echo CsrfService::input();?><input type="hidden" name="op" value="transfer"><input type="hidden" name="number_id" value="<?php echo intval($laity_row['id']);?>"><input type="hidden" name="idem" value="<?php echo esc_attr($laity_idem_new());?>">
+							<input type="text" name="to_user" class="form-control" placeholder="接收人 UID 或用户名" required>
+							<button type="submit" class="btn btn-outline-secondary">转让</button>
+						</form>
+						<?php } ?>
+					</div></div>
+				</div>
+				<?php } ?>
+			</div>
+			<?php } ?>
+			<?php if(!empty($laity_my_auctions)) { ?>
+			<h6 class="fw-bold mt-4 mb-2"><i class="ti ti-gavel me-1"></i>我上架的竞拍</h6>
+			<div class="row g-3">
+				<?php foreach($laity_my_auctions as $laity_my_auction) { $laity_my_nrow = !empty($laity_my_auction['number_row']) ? $laity_my_auction['number_row'] : array(); $laity_my_status = intval($laity_my_auction['status']); $laity_my_status_class = $laity_my_status === 1 ? 'active' : ($laity_my_status === 2 ? 'settling' : ($laity_my_status === 3 ? 'sold' : 'ended')); ?>
+				<div class="col-md-6 col-xl-4">
+					<div class="card h-100 laity-vanity-card lv-my-auction" data-laity-auction-row="<?php echo intval($laity_my_auction['id']);?>"><div class="card-body">
+						<div class="d-flex align-items-start justify-content-between gap-2">
+							<div class="laity-vanity-number lv-my-auction__number"><?php echo esc_html($laity_my_auction['number']);?></div>
+							<span class="lv-auction-status lv-auction-status--<?php echo $laity_my_status_class;?>"><?php echo VanityAuctionService::statusLabel($laity_my_auction['status']);?><?php echo isset($laity_my_auction['seller_payout_status']) && intval($laity_my_auction['seller_payout_status']) === 2 ? ' · 待打款' : '';?></span>
+						</div>
+						<div class="mb-2"><?php echo VanityService::badgeHtml($laity_my_auction['number'], isset($laity_my_nrow['rarity']) ? $laity_my_nrow['rarity'] : 1, isset($laity_my_nrow['pattern_label']) ? $laity_my_nrow['pattern_label'] : '');?></div>
+						<div class="lv-price-grid">
+							<div class="lv-price-grid__item lv-price-grid__item--current"><span>当前价</span><strong><span data-laity-cell="current_price"><?php echo intval($laity_my_auction['leader_uid']) > 0 ? intval($laity_my_auction['current_price']) : intval($laity_my_auction['start_price']);?></span> <small><?php echo esc_html($laity_credits_label);?></small></strong><?php echo intval($laity_my_auction['leader_uid']) > 0 ? '' : '<em>暂无出价</em>';?></div>
+							<div class="lv-price-grid__item"><span>起拍价</span><strong data-laity-cell="start_price"><?php echo intval($laity_my_auction['start_price']);?></strong></div>
+							<div class="lv-price-grid__item"><span>加价幅度</span><strong data-laity-cell="step"><?php echo intval($laity_my_auction['step']);?></strong></div>
+							<div class="lv-price-grid__item"><span>一口价</span><strong data-laity-cell="buyout_price"><?php echo intval($laity_my_auction['buyout_price']) > 0 ? intval($laity_my_auction['buyout_price']) : '—';?></strong></div>
+						</div>
+						<ul class="list-unstyled small mb-2 lv-my-auction__meta">
+							<li class="d-flex align-items-center gap-2"><span class="text-body-secondary">最高出价人</span><?php if(!empty($laity_my_auction['leader'])) { ?><a class="d-inline-flex align-items-center gap-2 fw-semibold text-decoration-none lv-auction-leader__link" href="<?php echo !empty($laity_my_auction['leader']['profile_url']) ? esc_attr($laity_my_auction['leader']['profile_url']) : user_url(intval($laity_my_auction['leader_uid']));?>"><?php if(function_exists('avatar_component_from_data')) { echo avatar_component_from_data($laity_my_auction['leader']['avatar_url'], 'xs', $laity_my_auction['leader']['group_icon_class'], $laity_my_auction['leader']['group_color'], $laity_my_auction['leader']['gid'], array('_uid' => intval($laity_my_auction['leader_uid']))); } elseif(!empty($laity_my_auction['leader']['avatar_url'])) { ?><img src="<?php echo esc_attr($laity_my_auction['leader']['avatar_url']);?>" alt="" width="24" height="24" class="rounded-circle lv-auction-leader__avatar" loading="lazy"><?php } ?><span class="lv-auction-leader__name"><?php echo esc_html($laity_my_auction['leader']['display_name']);?></span></a><?php } else { ?><span class="text-body-secondary">暂无出价</span><?php } ?></li>
+							<li class="d-flex align-items-center flex-wrap gap-2"><span class="text-body-secondary">结束时间</span><span data-laity-cell="ends_text" data-laity-ends-format="full"><?php echo date('Y-m-d H:i', intval($laity_my_auction['ends_date']));?></span><?php if($laity_my_status === 1) { ?><span class="lv-auction-countdown" data-laity-countdown="<?php echo intval($laity_my_auction['ends_date']);?>"></span><?php } ?></li>
+						</ul>
+						<div class="laity-vanity-card__foot">
+						<?php if($laity_my_status === 1 && intval($laity_my_auction['leader_uid']) <= 0) { ?>
+							<details class="lv-admin-edit lv-my-auction__edit">
+								<summary class="btn btn-outline-primary btn-sm w-100"><i class="ti ti-pencil me-1"></i>编辑竞拍</summary>
+								<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'mine'));?>" class="row g-2 mt-2 lv-sell-panel" data-laity-ajax-save>
+									<?php echo CsrfService::input();?><input type="hidden" name="op" value="auction_edit_user"><input type="hidden" name="auction_id" value="<?php echo intval($laity_my_auction['id']);?>">
+									<div class="col-6"><label class="form-label small">起拍价</label><div class="input-group"><input type="number" name="start_price" class="form-control" min="<?php echo intval($laity_settings['user_auction_min_start']);?>"<?php echo intval($laity_settings['user_auction_max_start']) > 0 ? ' max="' . intval($laity_settings['user_auction_max_start']) . '"' : '';?> value="<?php echo intval($laity_my_auction['start_price']);?>" required><span class="input-group-text"><?php echo esc_html($laity_credits_label);?></span></div></div>
+									<div class="col-6"><label class="form-label small">加价幅度</label><div class="input-group"><input type="number" name="step" class="form-control" min="1" value="<?php echo intval($laity_my_auction['step']);?>" required><span class="input-group-text"><?php echo esc_html($laity_credits_label);?></span></div></div>
+									<div class="col-6"><label class="form-label small">一口价（0=取消）</label><div class="input-group"><input type="number" name="buyout_price" class="form-control" min="0" value="<?php echo intval($laity_my_auction['buyout_price']);?>"><span class="input-group-text"><?php echo esc_html($laity_credits_label);?></span></div></div>
+									<div class="col-6"><label class="form-label small">结束时间</label><input type="datetime-local" name="ends_date" class="form-control" value="<?php echo date('Y-m-d\TH:i', intval($laity_my_auction['ends_date']));?>" required></div>
+									<div class="col-12"><div class="lv-sell-note">无人出价时可编辑；一口价须高于起拍价或设 0 取消；结束时间可延长，缩短不得早于当前时间+1 分钟，总时长不超过后台上限。</div></div>
+									<div class="col-12"><button type="submit" class="btn btn-primary btn-sm w-100">保存编辑</button></div>
+								</form>
+							</details>
+							<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'mine'));?>" class="mt-2" data-laity-confirm="确认取消上架靓号 <?php echo esc_attr($laity_my_auction['number']);?>？号码将回到你的列表。">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="auction_cancel_user"><input type="hidden" name="auction_id" value="<?php echo intval($laity_my_auction['id']);?>">
+								<button type="submit" class="btn btn-outline-danger btn-sm w-100">取消上架</button>
+							</form>
+						<?php } elseif($laity_my_status === 1) { ?><div class="lv-sell-note text-center">已有出价，不可编辑/取消</div><?php } ?>
+						</div>
+					</div></div>
+				</div>
+				<?php } ?>
+			</div>
+			<?php } ?>
+		<?php } else { ?>
+			<div data-laity-records-page>
+			<?php $laity_rec_stats = isset($laity_records['stats']) ? $laity_records['stats'] : array('spend' => 0, 'income' => 0, 'count' => 0, 'wins' => 0);
+			$laity_rec_cat = isset($laity_records['cat']) ? $laity_records['cat'] : 'all';
+			$laity_rec_range = isset($laity_records['range']) ? $laity_records['range'] : 'all';
+			$laity_rec_per = isset($laity_record_per) ? intval($laity_record_per) : 20;
+			$laity_rec_filtered = $laity_rec_cat !== 'all' || $laity_rec_range !== 'all'; ?>
+			<div class="lv-rec-stats">
+				<div class="lv-rec-stat"><span class="lv-rec-stat__label"><i class="ti ti-shopping-cart"></i><?php echo lang('laity_vanity_records_stat_spend');?></span><strong class="lv-rec-stat__num is-spend"><?php echo number_format(intval($laity_rec_stats['spend']));?><small><?php echo esc_html($laity_credits_label);?></small></strong></div>
+				<div class="lv-rec-stat"><span class="lv-rec-stat__label"><i class="ti ti-coins"></i><?php echo lang('laity_vanity_records_stat_income');?></span><strong class="lv-rec-stat__num is-income"><?php echo number_format(intval($laity_rec_stats['income']));?><small><?php echo esc_html($laity_credits_label);?></small></strong></div>
+				<div class="lv-rec-stat"><span class="lv-rec-stat__label"><i class="ti ti-list"></i><?php echo lang('laity_vanity_records_stat_count');?></span><strong class="lv-rec-stat__num"><?php echo number_format(intval($laity_rec_stats['count']));?></strong></div>
+				<div class="lv-rec-stat lv-rec-stat--win"><span class="lv-rec-stat__label"><i class="ti ti-crown"></i><?php echo lang('laity_vanity_records_stat_wins');?></span><strong class="lv-rec-stat__num is-win"><?php echo str_replace('{n}', number_format(intval($laity_rec_stats['wins'])), lang('laity_vanity_records_wins_unit'));?></strong></div>
+			</div>
+			<div class="lv-rec-cats" role="group" aria-label="<?php echo esc_attr(lang('laity_vanity_admin_log_category'));?>">
+				<a class="lv-rec-cat<?php echo $laity_rec_cat === 'all' ? ' is-active' : '';?>" href="<?php echo url('laity_vanity', array('tab' => 'records', 'range' => $laity_rec_range, 'per' => $laity_rec_per));?>"><?php echo lang('laity_vanity_records_filter_all');?></a>
+				<?php foreach(VanityService::recordCategories() as $laity_ck => $laity_cv) { ?>
+				<a class="lv-rec-cat<?php echo $laity_rec_cat === $laity_ck ? ' is-active' : '';?>" href="<?php echo url('laity_vanity', array('tab' => 'records', 'cat' => $laity_ck, 'range' => $laity_rec_range, 'per' => $laity_rec_per));?>"><span class="lv-log-dot lv-log-tone-<?php echo esc_attr($laity_cv['tone']);?>"></span><i class="ti <?php echo esc_attr($laity_cv['icon']);?>"></i><?php echo lang($laity_cv['label_key']);?></a>
+				<?php } ?>
+			</div>
+			<form method="get" action="<?php echo url('laity_vanity');?>" class="row g-2 lv-rec-filter">
+				<input type="hidden" name="tab" value="records"><input type="hidden" name="cat" value="<?php echo esc_attr($laity_rec_cat);?>">
+				<div class="col-5 col-md-3"><label class="form-label small"><?php echo lang('laity_vanity_admin_log_range');?></label>
+					<select name="range" class="form-select" data-laity-log-auto>
+						<?php foreach(array('all' => 'laity_vanity_admin_log_range_all', 'today' => 'laity_vanity_admin_log_range_today', '7d' => 'laity_vanity_admin_log_range_7d', '30d' => 'laity_vanity_admin_log_range_30d') as $laity_rk => $laity_rv) { ?><option value="<?php echo $laity_rk;?>"<?php echo $laity_rec_range === $laity_rk ? ' selected' : '';?>><?php echo lang($laity_rv);?></option><?php } ?>
+					</select></div>
+				<div class="col-4 col-md-2"><label class="form-label small"><?php echo lang('laity_vanity_admin_log_per');?></label>
+					<select name="per" class="form-select" data-laity-log-auto>
+						<?php foreach(array(10, 20, 50) as $laity_pn) { ?><option value="<?php echo $laity_pn;?>"<?php echo $laity_rec_per === $laity_pn ? ' selected' : '';?>><?php echo str_replace('{n}', (string)$laity_pn, lang('laity_vanity_admin_log_per_n'));?></option><?php } ?>
+					</select></div>
+				<div class="col-3 col-md-2 lv-rec-filter__btns"><label class="form-label small d-none d-md-block">&nbsp;</label>
+					<a class="btn btn-outline-secondary" href="<?php echo url('laity_vanity', array('tab' => 'records'));?>"><?php echo lang('laity_vanity_admin_log_reset');?></a></div>
+				<div class="col-12 col-md-5 lv-rec-total"><?php echo str_replace('{n}', number_format(intval($laity_records['total'])), lang('laity_vanity_records_total'));?></div>
+			</form>
+			<?php if(empty($laity_records['list'])) { ?>
+				<div class="lv-log-empty lv-rec-empty"><i class="ti ti-list"></i>
+					<div class="fw-semibold"><?php echo lang($laity_rec_filtered ? 'laity_vanity_records_empty_filtered' : 'laity_vanity_records_empty');?></div>
+					<div class="small text-body-secondary mt-1 mb-3"><?php echo lang($laity_rec_filtered ? 'laity_vanity_records_empty_filtered_hint' : 'laity_vanity_records_empty_hint');?></div>
+					<a class="btn btn-primary btn-sm" href="<?php echo url('laity_vanity', array('tab' => 'draw'));?>"><i class="ti ti-dice me-1"></i><?php echo lang('laity_vanity_records_go_draw');?></a>
+					<a class="btn btn-outline-primary btn-sm" href="<?php echo url('laity_vanity', array('tab' => 'shop'));?>"><i class="ti ti-shopping-cart me-1"></i><?php echo lang('laity_vanity_records_go_shop');?></a>
+				</div>
+			<?php } else { ?>
+			<div class="lv-rec-list">
+			<?php $laity_rec_day = '';
+			foreach($laity_records['list'] as $laity_order) {
+				$laity_ts = intval($laity_order['create_date']);
+				$laity_day_key = date('Y-m-d', $laity_ts);
+				if($laity_day_key !== $laity_rec_day) {
+					$laity_rec_day = $laity_day_key;
+					$laity_day_label = $laity_day_key === date('Y-m-d') ? lang('laity_vanity_admin_log_today')
+						: ($laity_day_key === date('Y-m-d', strtotime('-1 day')) ? lang('laity_vanity_admin_log_yesterday') : $laity_day_key);
+					echo '<div class="lv-log-day">' . esc_html($laity_day_label) . '</div>';
+				}
+				$laity_disp = VanityService::recordDisplay($laity_order);
+				$laity_amt = intval($laity_order['amount']);
+				$laity_status = strval($laity_order['status']);
+				$laity_status_key = in_array($laity_status, array('paid', 'pending', 'failed', 'refunded'), true)
+					? 'laity_vanity_records_status_' . $laity_status : 'laity_vanity_records_status_unknown';
+				$laity_label = lang($laity_disp['label_key']);
+				if($laity_disp['count'] > 1) $laity_label = str_replace('{n}', (string)$laity_disp['count'], lang('laity_vanity_records_type_draw_count'));
+			?>
+				<div class="lv-rec-card<?php echo $laity_disp['won'] === 1 ? ' is-won' : '';?><?php echo $laity_status === 'refunded' ? ' is-refunded' : '';?>">
+					<span class="lv-log-chip lv-log-tone-<?php echo esc_attr($laity_disp['tone']);?>"><i class="ti <?php echo esc_attr($laity_disp['icon']);?>"></i><?php echo esc_html($laity_label);?></span>
+					<div class="lv-rec-main">
+						<div class="lv-rec-line">
+							<?php if(strval($laity_order['number']) !== '') { ?><span class="lv-log-badge"><?php echo VanityService::badgeHtml($laity_order['number'], !empty($laity_order['number_rarity']) ? $laity_order['number_rarity'] : 1, isset($laity_order['number_pattern']) ? $laity_order['number_pattern'] : '');?></span><?php } ?>
+							<?php if($laity_disp['round'] > 0) { ?><span class="lv-rec-round"><?php echo str_replace('{n}', (string)$laity_disp['round'], lang('laity_vanity_prize_round'));?></span><?php } ?>
+							<?php if($laity_status !== 'paid') { ?><span class="lv-rec-status lv-rec-status--<?php echo esc_attr($laity_status);?>"><?php echo lang($laity_status_key);?></span><?php } ?>
+						</div>
+						<div class="lv-rec-sub"><span><?php echo lang('laity_vanity_records_order_no');?> <?php echo esc_html($laity_order['order_no']);?></span></div>
+					</div>
+					<div class="lv-rec-side">
+						<?php if($laity_amt === 0) { ?><span class="lv-rec-amount is-free"><?php echo lang('laity_vanity_records_free');?></span>
+						<?php } else { ?><span class="lv-rec-amount <?php echo $laity_status === 'refunded' ? 'is-refunded' : ($laity_amt > 0 ? 'is-plus' : 'is-minus');?>"><?php echo $laity_amt > 0 ? '+' : '';?><?php echo number_format($laity_amt);?><small><?php echo esc_html($laity_credits_label);?></small></span><?php } ?>
+						<span class="lv-rec-rel"><?php echo esc_html(VanityService::logRelativeTime($laity_ts));?></span>
+						<span class="lv-rec-abs"><?php echo date('Y-m-d H:i', $laity_ts);?></span>
+					</div>
+				</div>
+			<?php } ?>
+			</div>
+			<?php $laity_pagination = pagination(url('laity_vanity', array('tab' => 'records', 'cat' => $laity_rec_cat, 'range' => $laity_rec_range, 'per' => $laity_rec_per)) . '&page={page}', $laity_records['total'], $laity_page, $laity_rec_per);?>
+			<?php if($laity_pagination) { ?><nav class="m-2" aria-label="<?php echo lang('page_navigation');?>"><ul class="pagination pagination-boxed justify-content-end flex-wrap"><?php echo $laity_pagination;?></ul></nav><?php } ?>
+			<?php } ?>
+			</div>
+		<?php } ?>
+	</div>
+</div>
+<?php $main_content = ob_get_clean(); include _include(APP_PATH.'view/htm/layout_three_column.inc.htm');?>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

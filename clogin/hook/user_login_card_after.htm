@@ -1,0 +1,29 @@
+<?php
+$clogin_s = null;
+try {
+	if (!class_exists('CloginService', false)) include_once APP_PATH.'plugin/clogin/model/CloginService.php';
+	$clogin_s = CloginService::settings();
+} catch (Throwable $e) { $clogin_s = null; }
+if ($clogin_s && CloginService::configured($clogin_s)) {
+	$clogin_icons = array('qq' => 'ti-brand-qq', 'wx' => 'ti-brand-wechat', 'sina' => 'ti-brand-weibo', 'alipay' => 'ti-brand-alipay');
+	$clogin_colors = array('qq' => '#12b7f5', 'wx' => '#07c160', 'sina' => '#e6162d', 'alipay' => '#1677ff');
+?>
+<style>
+.clogin-box{background:#fff;border:1px solid #e9ecef;border-radius:14px;padding:14px 16px;margin-top:14px}
+.clogin-title{font-size:13px;color:#868e96;text-align:center;margin-bottom:10px}
+.clogin-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.clogin-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid #e9ecef;border-radius:999px;background:#fff;color:#212529;font-size:14px;text-decoration:none;white-space:nowrap}
+.clogin-btn:hover{border-color:#ced4da;color:#212529;text-decoration:none}
+.clogin-btn .ti{font-size:19px;line-height:1}
+[data-bs-theme="dark"] .clogin-box{background:#1f242b;border-color:#343a40}
+[data-bs-theme="dark"] .clogin-btn{background:#262c34;border-color:#343a40;color:#e9ecef}
+</style>
+<div class="clogin-box">
+	<div class="clogin-title"><?php echo esc_html(lang('clogin_other_login'));?></div>
+	<div class="clogin-row">
+	<?php foreach ($clogin_s['opentype'] as $clogin_t) { ?>
+		<a class="clogin-btn" href="<?php echo esc_attr(url('oauth', array('type' => $clogin_t)));?>" hx-boost="false" title="<?php echo esc_attr(lang('clogin_login_with', array('name' => lang('clogin_'.$clogin_t))));?>"><i class="ti <?php echo $clogin_icons[$clogin_t];?>" style="color:<?php echo $clogin_colors[$clogin_t];?>"></i><?php echo esc_html(lang('clogin_login_with', array('name' => lang('clogin_'.$clogin_t))));?></a>
+	<?php } ?>
+	</div>
+</div>
+<?php } ?>

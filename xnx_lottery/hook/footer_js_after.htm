@@ -1,0 +1,8 @@
+<?php
+// 抽奖卡片 JS 只在帖子页加载，不全站挂载
+if (class_exists('LotteryService') && LotteryService::isThreadLotteryEnabled()
+    && isset($route) && $route === 'thread') {
+    global $conf;
+    echo '<script src="' . esc_attr($conf['view_url'] . '../plugin/xnx_lottery/static/js/lottery.js?v=1.3.23') . '"></script>';
+}
+?>

@@ -1,0 +1,387 @@
+/* laity_gift 礼物打赏 */
+.laity-gift-send-btn{--bs-btn-padding-y:.1rem;--bs-btn-padding-x:.5rem;--bs-btn-font-size:.78rem;border-radius:999px;color:#e83e8c;border:1px solid rgba(232,62,140,.45);background:rgba(232,62,140,.07);line-height:1.5;vertical-align:middle}
+.laity-gift-send-btn:hover{background:#e83e8c;color:#fff;border-color:#e83e8c}
+.laity-gift-avatar{width:20px;height:20px;border-radius:50%;object-fit:cover;vertical-align:-6px;margin-right:4px}
+.laity-gift-wall{margin-top:.5rem;padding:.45rem .6rem;border:1px solid rgba(232,62,140,.25);border-radius:10px;width:fit-content;max-width:100%;box-sizing:border-box;background:linear-gradient(135deg,rgba(255,240,246,.65),rgba(255,248,225,.5))}
+html[data-bs-theme="dark"] .laity-gift-wall{background:linear-gradient(135deg,rgba(232,62,140,.12),rgba(255,193,7,.07));border-color:rgba(232,62,140,.35)}
+.laity-gift-wall-head{font-weight:700;margin-bottom:.3rem;font-size:.85rem;line-height:1.35;white-space:nowrap}
+.laity-gift-wall-head .small{font-size:.72rem;font-weight:400}
+.laity-gift-wall-card{width:fit-content;max-width:100%}
+.laity-gift-wall-card .card-body{padding:.35rem}
+.laity-gift-wall-card .laity-gift-wall{margin-top:0}
+.laity-gift-wall-head .ti{color:#e83e8c}
+.laity-gift-wall-summary{display:flex;flex-wrap:wrap;gap:.25rem;margin-bottom:.3rem}
+.laity-gift-chip{display:inline-flex;align-items:center;gap:.18rem;padding:.07rem .42rem;border-radius:999px;background:var(--bs-body-bg,#fff);border:1px solid rgba(232,62,140,.3);font-size:.76rem;line-height:1.35;transition:border-color .15s,background .15s}
+.lg-wall-gift-link{white-space:nowrap}
+.laity-gift-chip-icon{font-size:1.05rem;line-height:1}
+.laity-gift-wall-recent{list-style:none;margin:0;padding:0;font-size:.78rem;line-height:1.45}
+.laity-gift-wall .laity-gift-avatar{width:16px;height:16px;vertical-align:-4px;margin-right:3px}
+.laity-gift-wall-recent li{padding:.13rem 0;border-top:1px dashed rgba(128,128,128,.25);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.laity-gift-wall-recent a{text-decoration:none;font-weight:600}
+
+/* 礼物中心 / 后台 */
+.lg-page-head,.lg-admin-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.lg-page-title{display:flex;align-items:center;gap:.75rem}
+.lg-title-icon{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;font-size:1.2rem;color:#fff;background:linear-gradient(135deg,#ff6bab,#e83e8c 55%,#b5179e);box-shadow:0 6px 16px rgba(232,62,140,.35)}
+.lg-head-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .8rem;border-radius:999px;background:rgba(255,193,7,.15);border:1px solid rgba(255,193,7,.45);font-weight:600;font-size:.88rem}
+/* 选中态照靓号：浅蓝底 + 深色字。!important 必需：核心 admin.css 用
+   .admin-content .nav-link.active{color:var(--bs-primary)!important} 强制选中
+   文字为蓝色，与 Bootstrap nav-pills 选中蓝底同色，蓝底蓝字看不见（v1.0.3 修复） */
+.lg-tabs,.lg-admin-tabs{gap:.35rem}
+.lg-tabs .nav-link,.lg-admin-tabs .nav-link{display:inline-flex;align-items:center;gap:.3rem;border-radius:999px;padding:.38rem .9rem;font-size:.92rem;line-height:1.25;white-space:nowrap;color:var(--bs-body-color,#212529);background:transparent;border:1px solid var(--bs-border-color,#dee2e6)}
+.lg-tabs .nav-link:hover,.lg-admin-tabs .nav-link:hover{background:var(--bs-tertiary-bg,#f8f9fa);border-color:rgba(var(--bs-primary-rgb,13,110,253),.45);color:var(--bs-body-color,#212529)}
+.lg-tabs .nav-link.active,.lg-admin-tabs .nav-link.active{background:rgba(var(--bs-primary-rgb,13,110,253),.14)!important;color:var(--bs-body-color,#212529)!important;border-color:rgba(var(--bs-primary-rgb,13,110,253),.5);font-weight:700}
+.lg-tabs .nav-link:focus-visible,.lg-admin-tabs .nav-link:focus-visible{outline:2px solid rgba(var(--bs-primary-rgb,13,110,253),.65);outline-offset:2px;box-shadow:none}
+.lg-admin-tabs{margin-bottom:1rem;border-bottom:2px solid var(--bs-border-color,#dee2e6);padding-bottom:.6rem}
+.lg-controls .btn-primary{color:#fff!important}
+.lg-empty{text-align:center;padding:1.5rem 1rem;color:var(--bs-secondary-color,#6c757d)}
+.lg-empty .ti{font-size:1.8rem;opacity:.45;display:block;margin-bottom:.5rem}
+.lg-rank-list{list-style:none;margin:0;padding:0}
+.lg-rank-row{display:flex;align-items:center;gap:.6rem;padding:.45rem .65rem;border-radius:10px}
+.lg-rank-row:nth-child(odd){background:rgba(128,128,128,.06)}
+.lg-rank-no{width:26px;height:26px;flex:0 0 26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(128,128,128,.15);font-weight:700;font-size:.85rem}
+.lg-rank-row:nth-child(1) .lg-rank-no{background:linear-gradient(135deg,#ffd166,#f59e0b);color:#fff}
+.lg-rank-row:nth-child(2) .lg-rank-no{background:linear-gradient(135deg,#e5e7eb,#9ca3af);color:#fff}
+.lg-rank-row:nth-child(3) .lg-rank-no{background:linear-gradient(135deg,#f0b27a,#cd7f32);color:#fff}
+.lg-rank-user{display:flex;align-items:center;gap:.45rem;text-decoration:none;font-weight:600;min-width:0;flex:1}
+.lg-rank-avatar{width:30px;height:30px;margin:0;flex:0 0 30px}
+.lg-rank-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-rank-meta{font-size:.8rem;color:var(--bs-secondary-color,#6c757d);white-space:nowrap}
+.lg-rank-amount{font-weight:800;color:#e83e8c;white-space:nowrap;min-width:92px;text-align:right;font-size:.92rem}
+.lg-stat{border:1px solid var(--bs-border-color,#dee2e6);border-radius:12px;padding:.6rem .4rem;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:center}
+.lg-stat-num{font-size:1.15rem;line-height:1.3;font-weight:800;color:#e83e8c}
+.lg-stat-label{font-size:.8rem;color:var(--bs-secondary-color,#6c757d)}
+.lg-section-title{border-left:3px solid #e83e8c;padding-left:.5rem;margin-bottom:.9rem}
+.lg-switch-card{border:1px solid var(--bs-border-color,#dee2e6);border-radius:12px;padding:.7rem .85rem;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:.4rem}
+.lg-switch-card .form-label{margin:0;font-weight:600}
+.lg-save-btn{min-width:180px}
+.lg-admin-stat{border-radius:14px}
+.lg-table th{white-space:nowrap;font-size:.85rem;color:var(--bs-secondary-color,#6c757d)}
+.lg-table td{font-size:.9rem;padding-top:.45rem;padding-bottom:.45rem}
+.lg-table .lg-col-msg{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-table .lg-col-time{white-space:nowrap}
+.lg-record-gift{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap;font-weight:600}
+.lg-record-gift:hover{color:#e83e8c}
+.lg-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.8rem}
+/* 无刷新加载反馈：顶部细进度条，不整卡变淡（整卡变淡像刷新整页） */
+.laity-gift-page,.laity-gift-admin{position:relative}
+.laity-gift-page.loading,.laity-gift-admin.loading{pointer-events:none}
+.laity-gift-page.loading::before,.laity-gift-admin.loading::before{content:"";position:absolute;top:0;left:0;height:3px;width:40%;border-radius:0 3px 3px 0;background:var(--bs-primary,#0d6efd);z-index:5;animation:lgLoadBar .9s ease-in-out infinite}
+@keyframes lgLoadBar{0%{left:0;width:25%}55%{left:45%;width:40%}100%{left:100%;width:0}}
+@media(prefers-reduced-motion:reduce){.laity-gift-page.loading::before,.laity-gift-admin.loading::before{animation:none;width:100%}}
+
+/* 送礼弹窗 */
+.laity-gift-modal-backdrop{position:fixed;inset:0;z-index:2050;background:rgba(15,10,20,.55);display:flex;align-items:flex-end;justify-content:center;animation:lgFadeIn .18s ease}
+@media(min-width:576px){.laity-gift-modal-backdrop{align-items:center}}
+@keyframes lgFadeIn{from{opacity:0}to{opacity:1}}
+.laity-gift-modal{width:min(400px,calc(100vw - 20px));max-height:90vh;overflow:auto;background:var(--bs-body-bg,#fff);color:var(--bs-body-color,#212529);border-radius:18px;margin-bottom:10px;padding:.8rem .85rem .9rem;animation:lgSlideUp .22s ease;box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+@media(min-width:576px){.laity-gift-modal{border-radius:18px;margin-bottom:0}}
+@keyframes lgSlideUp{from{transform:translateY(36px);opacity:.4}to{transform:none;opacity:1}}
+.lg-modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.55rem}
+.lg-modal-hint{font-size:.74rem;color:var(--bs-secondary-color,#6c757d);margin-top:.1rem}
+.lg-modal-title{font-weight:800;font-size:.98rem}
+.lg-modal-close{border:0;background:rgba(128,128,128,.15);width:30px;height:30px;flex:0 0 30px;border-radius:50%;font-size:1rem;line-height:1;cursor:pointer;color:inherit}
+.lg-modal-gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:.42rem;margin-bottom:.65rem}
+.lg-modal-gift{border:2px solid var(--bs-border-color,#dee2e6);border-radius:12px;padding:.42rem .15rem .38rem;text-align:center;cursor:pointer;background:transparent;color:inherit;transition:border-color .12s,background .12s}
+.lg-modal-gift:hover{border-color:rgba(232,62,140,.5)}
+.lg-modal-gift .lg-g-icon{cursor:zoom-in}
+.lg-modal-gift.selected{border-color:#e83e8c;background:rgba(232,62,140,.08);box-shadow:0 3px 10px rgba(232,62,140,.2)}
+.lg-modal-gift .lg-g-icon{font-size:2rem;line-height:1.2;display:block}
+.lg-modal-gift .lg-g-name{font-weight:700;font-size:.82rem;display:block;line-height:1.25}
+.lg-modal-gift .lg-g-price{font-size:.72rem;color:#e83e8c;font-weight:600;white-space:nowrap;display:block}
+.lg-qty-row{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem;font-size:.88rem}
+.lg-qty-btn{border:1px solid var(--bs-border-color,#dee2e6);background:transparent;color:inherit;border-radius:999px;padding:.2rem .5rem;font-weight:600;cursor:pointer;font-size:.85rem;min-height:32px}
+.lg-qty-btn.selected{background:#e83e8c;border-color:#e83e8c;color:#fff}
+.lg-qty-custom{width:62px;padding:.2rem .45rem;font-size:.88rem}
+.lg-modal-msg{width:100%;margin-bottom:.6rem;padding:.38rem .6rem;font-size:.9rem}
+.lg-modal-foot{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.lg-modal-total{flex:1;min-width:140px;font-size:.86rem}
+.lg-modal-total b{color:#e83e8c;font-size:1rem}
+.lg-modal-total .lg-insufficient{color:#dc3545;font-weight:700}
+.lg-send-submit{border:0;border-radius:999px;padding:.5rem 1.45rem;min-height:40px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff6bab,#e83e8c 55%,#b5179e);box-shadow:0 8px 20px rgba(232,62,140,.4);cursor:pointer}
+.lg-send-submit:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+
+/* 全屏特效层 */
+.laity-gift-fx{position:fixed;inset:0;z-index:2100;pointer-events:none;overflow:hidden}
+.laity-gift-fx canvas{position:absolute;inset:0;width:100%;height:100%}
+.lg-fx-banner{position:absolute;left:50%;top:16%;transform:translateX(-50%);text-align:center;pointer-events:none;animation:lgBannerIn .45s cubic-bezier(.2,1.6,.4,1);width:max-content;max-width:94vw}
+@keyframes lgBannerIn{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.lg-fx-banner-main{display:inline-block;padding:.55rem 1.6rem;border-radius:999px;color:#fff;font-weight:800;font-size:clamp(1rem,4.5vw,1.5rem);background:linear-gradient(90deg,rgba(232,62,140,.92),rgba(181,23,158,.92));box-shadow:0 10px 30px rgba(232,62,140,.5);text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.lg-fx-banner-sub{margin-top:.45rem;color:#fff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.55);font-size:clamp(.85rem,3.5vw,1.05rem)}
+.lg-fx-hero{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:clamp(90px,26vw,190px);line-height:1;filter:drop-shadow(0 18px 34px rgba(0,0,0,.35));animation:lgHeroPop .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes lgHeroPop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-14deg);opacity:0}60%{transform:translate(-50%,-50%) scale(1.12) rotate(4deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
+.lg-fx-skip{position:absolute;right:16px;bottom:22px;pointer-events:auto;border:1px solid rgba(255,255,255,.65);background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:.35rem 1rem;font-size:.85rem;cursor:pointer;}
+.lg-fx-vehicle{position:absolute;font-size:clamp(80px,22vw,160px);line-height:1;filter:drop-shadow(0 16px 26px rgba(0,0,0,.35));will-change:transform}
+.lg-fx-wheel{position:absolute;left:50%;bottom:-16vh;transform:translateX(-50%);font-size:min(46vh,72vw);line-height:1;opacity:.95;animation:lgWheelSpin 9s linear infinite;filter:drop-shadow(0 0 34px rgba(255,209,102,.75))}
+@keyframes lgWheelSpin{from{transform:translateX(-50%) rotate(0)}to{transform:translateX(-50%) rotate(360deg)}}
+
+@media(max-width:575px){
+	.lg-rank-meta{display:none}
+	.lg-rank-amount{min-width:0}
+	.lg-save-btn{width:100%}
+	.lg-modal-gifts{grid-template-columns:repeat(5,1fr)}
+	.lg-table .lg-col-msg{display:none}
+	.lg-table td,.lg-table th{padding:.4rem .28rem;font-size:.84rem}
+	.lg-table .lg-col-time{font-size:.74rem;white-space:normal;min-width:62px}
+	.lg-table td:nth-child(4){white-space:nowrap}
+	.laity-gift-wall-recent li{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+	.lg-fx-hero,.lg-fx-banner,.lg-fx-wheel{animation:none}
+}
+
+/* v1.0.1 手绘 SVG 礼物插画 */
+.lg-modal-gift .lg-g-icon{width:46px;height:36px;object-fit:contain;display:block;margin:0 auto}
+.lg-modal-gift.selected .lg-g-icon{animation:lgArtBounce .55s cubic-bezier(.2,1.8,.4,1)}
+@keyframes lgArtBounce{0%{transform:scale(.7)}60%{transform:scale(1.14) rotate(-4deg)}100%{transform:scale(1)}}
+.laity-gift-chip-art{width:16px;height:12px;object-fit:contain;vertical-align:middle}
+.laity-gift-recent-art{width:14px;height:11px;object-fit:contain;vertical-align:-2px}
+.lg-gift-row-art{width:23px;height:17px;object-fit:contain;vertical-align:middle}
+.lg-gift-admin-art{width:31px;height:24px;object-fit:contain;flex:0 0 auto}
+.lg-gift-art-text{font-size:1rem;line-height:1}
+.lg-fx-banner-main{display:inline-flex;align-items:center;gap:.5rem}
+.lg-fx-banner-art{width:46px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.lg-fx-hero{font-size:0}
+.lg-fx-hero-art{width:clamp(220px,52vw,380px);height:auto;object-fit:contain}
+.lg-fx-hero-flower{animation:lgHeroPop .6s cubic-bezier(.2,1.8,.4,1)}
+.lg-fx-hero-candy{animation:lgCandyBounce .7s cubic-bezier(.2,1.8,.4,1),lgCandySway 1.8s ease-in-out .7s infinite}
+@keyframes lgCandyBounce{0%{transform:translate(-50%,-90%) scale(.3) rotate(-24deg);opacity:0}60%{transform:translate(-50%,-42%) scale(1.1) rotate(8deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes lgCandySway{0%,100%{transform:translate(-50%,-50%) rotate(-5deg)}50%{transform:translate(-50%,-56%) rotate(5deg)}}
+.lg-fx-vehicle{font-size:0}
+.lg-fx-vehicle-art{width:clamp(300px,62vw,520px);height:auto;object-fit:contain}
+.lg-fx-wheel{font-size:0;bottom:-6vh;animation:lgWheelSway 3.2s ease-in-out infinite}
+.lg-fx-wheel-art{width:min(78vh,94vw);height:auto;object-fit:contain}
+@keyframes lgWheelSway{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.lg-fx-hero-flower,.lg-fx-hero-candy,.lg-modal-gift.selected .lg-g-icon{animation:none}}
+
+/* v1.0.6 展示排版舒展：加大行高间距，卡片不压扁（手机优先） */
+.laity-gift-page .card-body{padding:1.1rem}
+.lg-page-head{margin-bottom:1.15rem}
+.lg-tabs{margin-bottom:1.1rem!important}
+.lg-tabs .nav-link{padding:.5rem 1.05rem}
+.lg-controls{gap:.65rem;margin-bottom:1rem}
+.lg-controls .btn{padding:.45rem .95rem;line-height:1.45}
+/* 排行榜：主行 + 礼物明细行 */
+.lg-rank-list{display:flex;flex-direction:column;gap:.55rem}
+.lg-rank-row{display:block;padding:.85rem .9rem;border-radius:14px;border:1px solid var(--bs-border-color,#dee2e6);line-height:1.5}
+.lg-rank-row:nth-child(odd){background:rgba(128,128,128,.05)}
+.lg-rank-main{display:flex;align-items:center;gap:.65rem}
+.lg-rank-no{width:30px;height:30px;flex-basis:30px}
+.lg-rank-avatar{width:38px;height:38px;flex-basis:38px}
+.lg-rank-name{font-size:1rem;white-space:normal;overflow-wrap:anywhere}
+.lg-rank-amount{margin-left:auto;text-align:right;font-size:1.02rem;line-height:1.35}
+.lg-rank-amount small{display:block;font-size:.72rem;font-weight:600;color:var(--bs-secondary-color,#6c757d)}
+.lg-rank-meta{font-size:.82rem;margin-left:auto;white-space:nowrap}
+/* 礼物墙（我的礼物墙大版 + 帖子墙同步舒展） */
+.laity-gift-wall{padding:.9rem 1rem;border-radius:14px;line-height:1.55}
+.laity-gift-wall-head{font-size:.95rem;margin-bottom:.65rem;white-space:normal}
+.laity-gift-wall-summary{gap:.5rem;margin-bottom:.65rem}
+.laity-gift-chip{gap:.35rem;padding:.38rem .75rem;font-size:.86rem;line-height:1.45}
+.laity-gift-chip-art{width:28px;height:21px}
+.laity-gift-wall-recent{font-size:.88rem;line-height:1.6}
+.laity-gift-wall-recent li{padding:.55rem 0;white-space:normal;overflow:visible;text-overflow:clip}
+.laity-gift-wall .laity-gift-avatar{width:24px;height:24px;vertical-align:-7px;margin-right:5px}
+.laity-gift-recent-art{width:24px;height:18px;vertical-align:-5px}
+.lg-wall-page{width:100%;padding:1.1rem 1.15rem}
+.lg-wall-page .laity-gift-wall-head{font-size:1.05rem;margin-bottom:.85rem}
+.lg-wall-page .laity-gift-wall-summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;margin-bottom:.9rem}
+.lg-wall-page .laity-gift-chip{justify-content:center;flex-wrap:wrap;padding:.75rem .6rem;border-radius:14px;font-size:.92rem;text-align:center}
+.lg-wall-page .laity-gift-chip-art{width:52px;height:39px}
+.lg-chip-amount{width:100%;color:#e83e8c;font-weight:800;font-size:.85rem}
+.lg-wall-page .laity-gift-wall-recent li{padding:.7rem 0}
+.lg-stat{padding:1rem .5rem;border-radius:14px;gap:.25rem}
+.lg-stat-num{font-size:1.35rem}
+.lg-stat-label{font-size:.84rem;line-height:1.45}
+/* 记录阅览 */
+.lg-table td{padding-top:.75rem;padding-bottom:.75rem;line-height:1.55}
+.lg-table th{padding-top:.6rem;padding-bottom:.6rem}
+.lg-gift-row-art{width:34px;height:25px}
+.lg-record-gift{gap:.45rem}
+.lg-empty{padding:2.2rem 1rem;line-height:1.6}
+/* 送礼弹窗礼物阅览同步舒展 */
+.lg-modal-gifts{gap:.55rem}
+.lg-modal-gift{padding:.6rem .2rem .55rem;line-height:1.45}
+.lg-modal-gift .lg-g-icon{width:56px;height:42px}
+@media(max-width:575px){
+	.laity-gift-page .card-body{padding:.9rem .8rem}
+	.lg-rank-row{padding:.8rem .75rem}
+	.lg-rank-meta{display:inline;margin-left:0}
+	.lg-rank-amount{min-width:0}
+	.lg-wall-page{padding:.95rem .85rem}
+	.lg-wall-page .laity-gift-wall-summary{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+	.lg-table td,.lg-table th{padding:.65rem .35rem;font-size:.86rem;line-height:1.5}
+}
+
+/* v1.0.7 在 v1.0.6 舒展排版基础上整体小步缩小约 12%，不缩回挤扁 */
+.laity-gift-page .card-body{padding:.97rem}
+.lg-page-head{margin-bottom:1.01rem}
+.lg-tabs{margin-bottom:.97rem!important}
+.lg-tabs .nav-link{padding:.44rem .92rem}
+.lg-controls{gap:.57rem;margin-bottom:.88rem}
+.lg-controls .btn{padding:.4rem .84rem;line-height:1.42}
+.lg-rank-list{gap:.48rem}
+.lg-rank-row{padding:.75rem .79rem;border-radius:12px;line-height:1.45}
+.lg-rank-main{gap:.57rem}
+.lg-rank-no{width:26px;height:26px;flex-basis:26px}
+.lg-rank-avatar{width:33px;height:33px;flex-basis:33px}
+.lg-rank-name{font-size:.88rem}
+.lg-rank-amount{font-size:.9rem;line-height:1.32}
+.lg-rank-amount small{font-size:.68rem}
+.lg-rank-meta{font-size:.72rem}
+.laity-gift-wall{padding:.79rem .88rem;border-radius:12px;line-height:1.5}
+.laity-gift-wall-head{font-size:.84rem;margin-bottom:.57rem}
+.laity-gift-wall-summary{gap:.44rem;margin-bottom:.57rem}
+.laity-gift-chip{gap:.31rem;padding:.33rem .66rem;font-size:.76rem;line-height:1.42}
+.laity-gift-chip-art{width:25px;height:18px}
+.laity-gift-wall-recent{font-size:.77rem;line-height:1.55}
+.laity-gift-wall-recent li{padding:.48rem 0}
+.laity-gift-wall .laity-gift-avatar{width:21px;height:21px;vertical-align:-6px}
+.laity-gift-recent-art{width:21px;height:16px;vertical-align:-4px}
+.lg-wall-page{padding:.97rem 1.01rem}
+.lg-wall-page .laity-gift-wall-head{font-size:.92rem;margin-bottom:.75rem}
+.lg-wall-page .laity-gift-wall-summary{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:.62rem;margin-bottom:.79rem}
+.lg-wall-page .laity-gift-chip{padding:.66rem .53rem;border-radius:12px;font-size:.81rem}
+.lg-wall-page .laity-gift-chip-art{width:46px;height:34px}
+.lg-chip-amount{font-size:.75rem}
+.lg-wall-page .laity-gift-wall-recent li{padding:.62rem 0}
+.lg-stat{padding:.88rem .44rem;border-radius:12px;gap:.22rem}
+.lg-stat-num{font-size:1.19rem}
+.lg-stat-label{font-size:.74rem;line-height:1.42}
+.lg-table td{padding-top:.66rem;padding-bottom:.66rem;line-height:1.5}
+.lg-table th{padding-top:.53rem;padding-bottom:.53rem}
+.lg-gift-row-art{width:30px;height:22px}
+.lg-record-gift{gap:.4rem}
+.lg-empty{padding:1.94rem .88rem;line-height:1.55}
+.lg-modal-gifts{gap:.48rem}
+.lg-modal-gift{padding:.53rem .18rem .48rem;line-height:1.42}
+.lg-modal-gift .lg-g-icon{width:49px;height:37px}
+@media(max-width:575px){
+	.laity-gift-page .card-body{padding:.79rem .7rem}
+	.lg-rank-row{padding:.7rem .66rem}
+	.lg-wall-page{padding:.84rem .75rem}
+	.lg-wall-page .laity-gift-wall-summary{grid-template-columns:repeat(auto-fill,minmax(113px,1fr))}
+	.lg-table td,.lg-table th{padding:.57rem .31rem;font-size:.76rem;line-height:1.45}
+}
+
+/* v1.0.8 展示处礼物图标再小一档约25%，排版对齐优化；文字/金额大小不动 */
+.laity-gift-chip-art{width:19px;height:14px;flex:0 0 auto}
+.laity-gift-chip{align-items:center;gap:.3rem;padding:.3rem .6rem}
+.lg-wall-page .laity-gift-chip-art{width:35px;height:26px}
+.lg-wall-page .laity-gift-chip{padding:.58rem .5rem;align-content:center;row-gap:.25rem}
+.laity-gift-recent-art{width:16px;height:12px;display:inline-block;vertical-align:-2px;margin:0 .15rem}
+.lg-gift-row-art{width:23px;height:17px;flex:0 0 auto}
+.lg-record-gift{gap:.38rem;align-items:center}
+.laity-gift-wall-summary{align-items:center}
+@media(max-width:575px){
+	.lg-wall-page .laity-gift-chip-art{width:32px;height:24px}
+}
+/* v1.0.8 追加：送礼弹窗、后台礼物列表、帖子页礼物墙同步小一档对齐 */
+.lg-modal-gift .lg-g-icon{width:37px;height:28px;margin:0 auto .15rem}
+.lg-modal-gift{padding:.48rem .15rem .42rem;align-content:start}
+.lg-gift-admin-art{width:23px;height:18px;flex:0 0 auto}
+.lg-table .lg-gift-row-art{vertical-align:-4px;margin-right:.3rem}
+.thread .laity-gift-wall,.laity-gift-wall-card .laity-gift-wall{align-items:center}
+
+/* v1.0.9 中心送礼面板 + 小而完整：外围包裹/字号收小，行高保持不挤扁 */
+.lg-send-panel{max-width:560px}
+.lg-send-label{display:block;font-weight:700;font-size:.85rem;line-height:1.5;margin:.7rem 0 .4rem}
+.lg-send-label:first-child{margin-top:0}
+.lg-search-wrap{position:relative}
+.lg-search-wrap>.ti{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);color:var(--bs-secondary-color,#6c757d);font-size:.95rem;pointer-events:none}
+.lg-search-wrap input{padding:.42rem .7rem .42rem 2rem;font-size:.9rem;line-height:1.5;border-radius:10px}
+.lg-search-results{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--bs-body-bg,#fff);border:1px solid var(--bs-border-color,#dee2e6);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.16);overflow:hidden}
+.lg-search-row{display:flex;align-items:center;gap:.5rem;width:100%;padding:.42rem .6rem;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;line-height:1.45}
+.lg-search-row:hover{background:rgba(232,62,140,.07)}
+.lg-search-avatar{width:26px;height:26px;flex:0 0 26px;margin:0}
+.lg-search-name{font-weight:700;font-size:.86rem;overflow-wrap:anywhere}
+.lg-search-meta{margin-left:auto;font-size:.74rem;color:var(--bs-secondary-color,#6c757d);white-space:nowrap}
+.lg-search-empty{padding:.55rem .7rem;font-size:.82rem;color:var(--bs-secondary-color,#6c757d);line-height:1.5}
+.lg-selected-user{display:flex;align-items:center;gap:.45rem;margin-top:.45rem;padding:.38rem .6rem;border:1px solid rgba(232,62,140,.4);border-radius:10px;background:rgba(232,62,140,.06);font-size:.85rem;font-weight:600;line-height:1.45}
+.lg-selected-user[hidden]{display:none}
+.lg-selected-user .laity-gift-avatar{width:24px;height:24px;margin:0}
+.lg-selected-clear{margin-left:auto;border:0;background:transparent;color:#e83e8c;font-weight:700;font-size:.8rem;cursor:pointer;padding:.15rem .3rem}
+.lg-send-gifts{grid-template-columns:repeat(5,1fr);gap:.42rem;margin-bottom:.55rem}
+@media(max-width:575px){.lg-send-gifts{grid-template-columns:repeat(5,1fr)}}
+/* 排行榜：包裹与字再收小 */
+.lg-rank-list{gap:.4rem}
+.lg-rank-row{padding:.55rem .6rem;border-radius:11px;line-height:1.5}
+.lg-rank-main{gap:.5rem}
+.lg-rank-no{width:22px;height:22px;flex-basis:22px;font-size:.76rem}
+.lg-rank-avatar{width:28px;height:28px;flex-basis:28px}
+.lg-rank-name{font-size:.83rem;line-height:1.45}
+.lg-rank-amount{font-size:.83rem;line-height:1.4}
+.lg-rank-amount small{font-size:.64rem}
+.lg-rank-meta{font-size:.68rem}
+/* 展示整体小而完整 */
+.laity-gift-page .card-body{padding:.85rem}
+.lg-page-head{margin-bottom:.85rem}
+.lg-title-icon{width:32px;height:32px;border-radius:10px;font-size:1rem}
+.lg-head-pill{padding:.28rem .65rem;font-size:.8rem}
+.lg-tabs .nav-link{padding:.34rem .78rem;font-size:.85rem;line-height:1.45}
+.lg-controls{gap:.45rem;margin-bottom:.75rem}
+.lg-controls .btn{padding:.3rem .68rem;font-size:.82rem;line-height:1.45}
+.laity-gift-wall{padding:.62rem .72rem;border-radius:11px;line-height:1.55}
+.laity-gift-wall-head{font-size:.8rem;margin-bottom:.45rem}
+.laity-gift-chip{gap:.26rem;padding:.24rem .52rem;font-size:.72rem;line-height:1.45}
+.laity-gift-chip-art{width:16px;height:12px}
+.laity-gift-wall-recent{font-size:.74rem;line-height:1.55}
+.laity-gift-wall-recent li{padding:.38rem 0}
+.lg-wall-page{padding:.8rem .85rem}
+.lg-wall-page .laity-gift-wall-summary{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:.5rem}
+.lg-wall-page .laity-gift-chip{padding:.48rem .42rem;font-size:.76rem}
+.lg-wall-page .laity-gift-chip-art{width:28px;height:21px}
+.lg-stat{padding:.65rem .38rem;border-radius:11px}
+.lg-stat-num{font-size:1rem;line-height:1.4}
+.lg-stat-label{font-size:.7rem;line-height:1.45}
+.lg-table td{padding-top:.5rem;padding-bottom:.5rem;font-size:.82rem;line-height:1.5}
+.lg-table th{font-size:.78rem;padding-top:.42rem;padding-bottom:.42rem}
+.lg-gift-row-art{width:19px;height:14px}
+.lg-modal-gift{padding:.42rem .12rem .38rem;line-height:1.45}
+.lg-modal-gift .lg-g-icon{width:32px;height:24px}
+.lg-modal-gift .lg-g-name{font-size:.76rem}
+.lg-modal-gift .lg-g-price{font-size:.68rem}
+.lg-qty-btn{padding:.16rem .45rem;font-size:.8rem;min-height:30px}
+.lg-send-submit{padding:.42rem 1.15rem;min-height:36px;font-size:.9rem}
+@media(max-width:575px){
+	.laity-gift-page .card-body{padding:.7rem .62rem}
+	.lg-rank-row{padding:.5rem .52rem}
+	.lg-wall-page{padding:.68rem .62rem}
+	.lg-wall-page .laity-gift-wall-summary{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+	.lg-table td,.lg-table th{padding:.45rem .28rem;font-size:.76rem}
+}
+
+/* v1.0.10 展示排版：小而完整、等高对齐；搜索好用化 */
+.lg-modal-gift{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.12rem;height:100%;box-sizing:border-box}
+.lg-modal-gift .lg-g-icon{width:34px;height:26px;object-fit:contain;display:block;margin:0 auto;flex:0 0 auto}
+.lg-modal-gift .lg-g-name{font-size:.74rem;line-height:1.4;min-height:1.4em;display:flex;align-items:center;text-align:center;overflow-wrap:anywhere}
+.lg-modal-gift .lg-g-price{font-size:.66rem;line-height:1.4;white-space:nowrap;margin-top:auto}
+.lg-send-gifts{align-items:stretch}
+.lg-fx-banner-main{align-items:center}
+.lg-search-wrap input{padding-right:2rem}
+.lg-search-clear{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--bs-secondary-color,#6c757d);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:.85rem}
+.lg-search-clear[hidden]{display:none}
+.lg-search-hint{font-size:.72rem;color:var(--bs-secondary-color,#6c757d);line-height:1.5;margin-top:.32rem}
+.lg-search-head{padding:.4rem .6rem .15rem;font-size:.7rem;font-weight:700;color:var(--bs-secondary-color,#6c757d);line-height:1.4}
+.lg-search-mid{display:flex;flex-direction:column;min-width:0;line-height:1.4}
+.lg-search-meta{margin-left:0;font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-search-row{min-height:42px}
+.lg-search-row-off{opacity:.55;cursor:not-allowed}
+.lg-search-tag{margin-left:auto;flex:0 0 auto;font-size:.68rem;font-weight:700;color:#b45309;background:rgba(245,158,11,.14);border-radius:999px;padding:.1rem .45rem;line-height:1.4}
+.lg-recent-row{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin-top:.45rem}
+.lg-recent-label{font-size:.72rem;color:var(--bs-secondary-color,#6c757d);font-weight:700;line-height:1.4}
+.lg-recent-chip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--bs-border-color,#dee2e6);background:transparent;color:inherit;border-radius:999px;padding:.18rem .55rem .18rem .25rem;font-size:.76rem;font-weight:600;line-height:1.4;cursor:pointer;max-width:100%}
+.lg-recent-chip:hover{border-color:rgba(232,62,140,.55);background:rgba(232,62,140,.06)}
+.lg-recent-chip .laity-gift-avatar{width:20px;height:20px;margin:0;flex:0 0 20px}
+.lg-recent-chip small{color:var(--bs-secondary-color,#6c757d);font-size:.66rem;font-weight:400;white-space:nowrap}
+@media(max-width:575px){
+	.lg-modal-gift .lg-g-icon{width:30px;height:23px}
+}
+
+/* v1.0.11 删除预览特效后收紧 */
+/* v1.0.14 恢复排行榜每行逐种礼物徽章（上方礼物小卡条仍删除） */
+.lg-rank-gifts{display:flex;flex-wrap:wrap;align-items:center;gap:.32rem;margin-top:.45rem;padding-top:.45rem;border-top:1px dashed rgba(128,128,128,.28)}
+.lg-rank-gift{display:inline-flex;align-items:center;gap:.26rem;padding:.18rem .48rem;border-radius:999px;background:var(--bs-body-bg,#fff);border:1px solid rgba(232,62,140,.32);font-size:.7rem;line-height:1.45}
+.lg-rank-gift-art{width:16px;height:12px;object-fit:contain;flex:0 0 auto}
+.lg-rank-gift-amount{color:#e83e8c;font-weight:700;white-space:nowrap}
+.lg-rank-meta{font-size:.68rem;margin-left:auto;white-space:nowrap}
+@media(max-width:575px){.lg-rank-gift{padding:.16rem .42rem}}

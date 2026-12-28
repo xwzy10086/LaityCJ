@@ -1,0 +1,234 @@
+
+<div class="x-card card">
+    <div class="card-body">
+        <h4 class="mb-4">
+            <i class="ti ti-calendar-check"></i>
+            <?php echo lang('xnx_checkin_admin'); ?>
+        </h4>
+
+        <!-- 统计 -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="x-card card">
+                    <div class="card-body">
+                        <h6 class="card-title small text-muted mb-1"><?php echo lang('xnx_checkin_stats'); ?></h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="text-muted small"><?php echo lang('xnx_checkin_today_count'); ?></div>
+                                <div class="h4 mb-0"><?php echo intval($stats['today_count']); ?></div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted small"><?php echo lang('xnx_checkin_total_count'); ?></div>
+                                <div class="h4 mb-0"><?php echo intval($stats['total_count']); ?></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 配置表单 -->
+        <h5 class="mb-3"><?php echo lang('xnx_checkin_config'); ?></h5>
+        <form action="" method="post">
+            <?php echo CsrfService::input(); ?>
+            <input type="hidden" name="op" value="save_config">
+
+            <div class="card x-card">
+                <div class="card-body">
+                    <h6 class="card-title small text-muted mb-3"><?php echo lang('xnx_checkin_reward_type'); ?></h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo lang('xnx_checkin_reward_type_label'); ?></label>
+                                <select class="form-select" name="reward_credits_type">
+                                <?php
+                                $availableTypes = CheckinService::getAvailableCreditsTypes();
+                                $currentType = $config['reward_credits_type'] ?? 'credits';
+                                foreach ($availableTypes as $ct) {
+                                    $selected = ($ct['value'] === $currentType) ? ' selected' : '';
+                                    echo '<option value="' . esc_html($ct['value']) . '"' . $selected . '>' . esc_html($ct['label']) . '</option>';
+                                }
+                                ?>
+                                </select>
+                                <div class="form-text"><?php echo lang('xnx_checkin_reward_type_tip'); ?></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card x-card">
+                <div class="card-body">
+                    <h6 class="card-title small text-muted mb-3"><?php echo lang('xnx_checkin_reward_base'); ?></h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo lang('xnx_checkin_reward_min'); ?></label>
+                                <input type="number" class="form-control" name="reward_base_min" value="<?php echo intval($config['reward_base_min'] ?? 1); ?>" min="0">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo lang('xnx_checkin_reward_max'); ?></label>
+                                <input type="number" class="form-control" name="reward_base_max" value="<?php echo intval($config['reward_base_max'] ?? 10); ?>" min="1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card x-card">
+                <div class="card-body">
+                    <h6 class="card-title small text-muted mb-3"><?php echo lang('xnx_checkin_reward_continuous'); ?></h6>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo lang('xnx_checkin_days_3'); ?></label>
+                                <input type="number" class="form-control" name="reward_continuous_3" value="<?php echo intval($config['reward_continuous_3'] ?? 5); ?>" min="0">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo lang('xnx_checkin_days_7'); ?></label>
+                                <input type="number" class="form-control" name="reward_continuous_7" value="<?php echo intval($config['reward_continuous_7'] ?? 10); ?>" min="0">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo lang('xnx_checkin_days_15'); ?></label>
+                                <input type="number" class="form-control" name="reward_continuous_15" value="<?php echo intval($config['reward_continuous_15'] ?? 20); ?>" min="0">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo lang('xnx_checkin_days_30'); ?></label>
+                                <input type="number" class="form-control" name="reward_continuous_30" value="<?php echo intval($config['reward_continuous_30'] ?? 50); ?>" min="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card x-card">
+                <div class="card-body">
+                    <h6 class="card-title small text-muted mb-3"><?php echo lang('xnx_checkin_top1'); ?> / <?php echo lang('xnx_checkin_top2'); ?> / <?php echo lang('xnx_checkin_top3'); ?></h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo lang('xnx_checkin_top1'); ?></label>
+                                <input type="number" class="form-control" name="reward_top1" value="<?php echo intval($config['reward_top1'] ?? 20); ?>" min="0">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo lang('xnx_checkin_top2'); ?></label>
+                                <input type="number" class="form-control" name="reward_top2" value="<?php echo intval($config['reward_top2'] ?? 15); ?>" min="0">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo lang('xnx_checkin_top3'); ?></label>
+                                <input type="number" class="form-control" name="reward_top3" value="<?php echo intval($config['reward_top3'] ?? 10); ?>" min="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        <hr class="my-4">
+        <h6 class="fw-semibold mb-3"><i class="ti ti-compass me-1"></i><?php echo lang('discover_plugin_settings');?></h6>
+        <p class="text-body-secondary small mb-3"><?php echo lang('discover_plugin_settings_desc');?></p>
+        <div class="card x-card">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input type="hidden" name="discover_enabled" value="0">
+                            <input class="form-check-input" type="checkbox" name="discover_enabled" id="discoverEnabled" value="1" <?php echo !empty($discover_config['enabled']) ? 'checked' : '';?>>
+                            <label class="form-check-label" for="discoverEnabled"><?php echo lang('discover_plugin_show_on_discover');?></label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label"><?php echo lang('discover_plugin_icon');?></label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text p-0 px-2 discover-icon-preview" style="min-width:32px;justify-content:center">
+                                <i class="ti <?php echo esc_html($discover_config['icon']);?>"></i>
+                            </span>
+                            <input type="text" class="form-control form-control-sm" name="discover_icon" value="<?php echo esc_attr($discover_config['icon']);?>" placeholder="<?php echo lang('admin_click_to_select');?>" id="discoverIconInput">
+                        </div>
+                        <div class="form-text"><?php echo lang('discover_plugin_icon_tip');?></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label"><?php echo lang('discover_plugin_name');?></label>
+                        <input type="text" class="form-control form-control-sm" name="discover_name" value="<?php echo esc_attr($discover_config['name']);?>" placeholder="<?php echo lang('discover_plugin_name_placeholder');?>">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label"><?php echo lang('discover_plugin_rank');?></label>
+                        <input type="number" class="form-control form-control-sm" name="discover_rank" value="<?php echo intval($discover_config['rank']);?>" min="0">
+                        <div class="form-text"><?php echo lang('discover_plugin_rank_tip');?></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+            <button type="submit" class="btn btn-primary rounded-pill">
+                <i class="ti ti-device-floppy"></i> 保存配置
+            </button>
+        </form>
+
+        <hr class="my-4">
+
+        <!-- 手动补签 -->
+        <h5 class="mb-3"><?php echo lang('xnx_checkin_manual'); ?></h5>
+        <form action="" method="post">
+            <?php echo CsrfService::input(); ?>
+            <input type="hidden" name="op" value="manual_checkin">
+
+            <div class="card x-card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo lang('xnx_checkin_uid'); ?></label>
+                                <input type="number" class="form-control" name="target_uid" required min="1">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo lang('xnx_checkin_date'); ?></label>
+                                <input type="date" class="form-control" name="checkin_date" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">&nbsp;</label>
+                                <div>
+                                    <button type="submit" class="btn btn-outline-primary rounded-pill px-5">
+                                        <i class="ti ti-calendar-check"></i> 补签
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script src="<?php echo $conf['view_url'];?>js/tabler-icon-picker.js<?php echo $static_version;?>"></script>
+<script>
+(function() {
+    var iconInput = document.getElementById('discoverIconInput');
+    if (!iconInput || typeof TablerIconPicker === 'undefined') return;
+    var preview = iconInput.closest('.input-group').querySelector('.discover-icon-preview');
+    new TablerIconPicker({
+        input: iconInput,
+        preview: preview,
+        onSelect: function(iconClass) {
+            iconInput.value = iconClass.replace('ti ', '');
+        }
+    });
+})();
+</script>

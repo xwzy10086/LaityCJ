@@ -1,0 +1,20 @@
+<?php
+$lang['laity_liquidbar_title'] = "液态玻璃底栏";
+$lang['laity_liquidbar_brief'] = "苹果液态玻璃悬浮底栏，内容跟随后台手机底部导航设置";
+$lang['laity_liquidbar_enabled'] = "开启液态玻璃底栏";
+$lang['laity_liquidbar_scope'] = "显示范围";
+$lang['laity_liquidbar_scope_mobile'] = "仅手机";
+$lang['laity_liquidbar_scope_all'] = "手机和电脑";
+$lang['laity_liquidbar_opacity'] = "玻璃不透明度";
+$lang['laity_liquidbar_blur'] = "模糊程度";
+$lang['laity_liquidbar_preview'] = "效果预览";
+$lang['laity_liquidbar_preview_hint'] = "底栏内容按后台「导航设置 → 手机底部导航」显示，后台改名称、链接、图标、顺序后这里自动跟随；后台没配置时用默认五项。开启后核心原底栏自动隐藏，不会双栏。";
+$lang['laity_liquidbar_save'] = "保存设置";
+$lang['laity_liquidbar_saved'] = "保存成功";
+$lang['laity_liquidbar_save_fail'] = "保存失败，请重试";
+$lang['laity_liquidbar_no_perm'] = "无权限，只有管理员可以设置液态玻璃底栏。";
+$lang['laity_liquidbar_network'] = "网络异常，保存失败，请重试。";
+$lang['laity_liquidbar_note_title'] = "说明";
+$lang['laity_liquidbar_note1'] = "底栏内容不写死：读后台手机底部导航配置（名称/链接/图标/选中图标/顺序/需登录），后台改了刷新即跟随。";
+$lang['laity_liquidbar_note2'] = "点底栏无刷新切换（发帖/登录/外链整页跳转）；液态玻璃折射+色散+边缘高光（不支持的浏览器自动降级毛玻璃），消息/通知项带未读角标，深色跟随站点。";
+$lang['laity_liquidbar_note3'] = "底栏悬浮在内容上方，页面底部已预留空间并适配手机安全区，不遮挡分页和页脚。";

@@ -1,0 +1,180 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<div class="x-card card laity-gift-page" data-laity-container>
+	<div class="card-body">
+		<div class="lg-page-head">
+			<div class="lg-page-title">
+				<span class="lg-title-icon"><i class="ti ti-gift"></i></span>
+				<div>
+					<h5 class="fw-bold mb-0">礼物打赏</h5>
+					<div class="small text-body-secondary">鲜花、棒棒糖、跑车、飞机、嘉年华，给喜欢的作者送上全屏特效</div>
+				</div>
+			</div>
+			<?php if(!empty($uid)) { ?>
+			<div class="lg-head-stats">
+				<span class="lg-head-pill"><i class="ti ti-coin"></i>余额 <?php echo number_format(intval($laity_balance));?> <?php echo esc_html($laity_fee_label);?></span>
+			</div>
+			<?php } else { ?>
+			<div class="lg-head-stats">
+				<a class="btn btn-sm btn-outline-primary" href="<?php echo user_login_url();?>"><i class="ti ti-user me-1"></i>登录后送礼</a>
+			</div>
+			<?php } ?>
+		</div>
+
+		<ul class="nav nav-pills flex-wrap gap-1 mb-3 lg-tabs">
+			<li class="nav-item"><a data-laity-partial class="nav-link<?php echo $laity_tab === 'send' ? ' active' : '';?>" href="<?php echo url('laity_gift', array('tab' => 'send'));?>"><i class="ti ti-gift me-1"></i>送礼</a></li>
+			<li class="nav-item"><a data-laity-partial class="nav-link<?php echo $laity_tab === 'rank' ? ' active' : '';?>" href="<?php echo url('laity_gift', array('tab' => 'rank'));?>"><i class="ti ti-crown me-1"></i>排行榜</a></li>
+			<li class="nav-item"><a data-laity-partial class="nav-link<?php echo $laity_tab === 'wall' ? ' active' : '';?>" href="<?php echo url('laity_gift', array('tab' => 'wall'));?>"><i class="ti ti-gift me-1"></i>我的礼物墙</a></li>
+			<li class="nav-item"><a data-laity-partial class="nav-link<?php echo $laity_tab === 'mine' ? ' active' : '';?>" href="<?php echo url('laity_gift', array('tab' => 'mine'));?>"><i class="ti ti-list me-1"></i>我的记录</a></li>
+		</ul>
+
+		<?php if($laity_tab === 'send') { ?>
+			<?php if(empty($uid)) { ?>
+			<div class="lg-empty"><i class="ti ti-user"></i><p>登录后才能送礼</p><a class="btn btn-sm btn-primary" href="<?php echo user_login_url();?>">去登录</a></div>
+			<?php } else { ?>
+			<div class="lg-send-panel" data-lg-send-panel
+				data-balance="<?php echo intval($laity_balance);?>"
+				data-fee-label="<?php echo esc_attr($laity_fee_label);?>"
+				data-max-qty="<?php echo intval($laity_settings['max_qty']);?>"
+				data-csrf="<?php echo esc_attr($laity_csrf);?>"
+				data-search-url="<?php echo esc_attr(url('laity_gift', array('op' => 'search_users')));?>"
+				data-send-url="<?php echo esc_attr(url('laity_gift'));?>">
+				<label class="lg-send-label" for="lg-receiver-q">收礼人（搜用户名或 UID）</label>
+				<div class="lg-search-wrap">
+					<i class="ti ti-search"></i>
+					<input id="lg-receiver-q" type="text" class="form-control" data-lg-receiver-q
+						placeholder="输入用户名 / 昵称 / UID，点选结果" autocomplete="off" maxlength="32"
+						enterkeyhint="search">
+					<button type="button" class="lg-search-clear" data-lg-search-clear hidden aria-label="清空"><i class="ti ti-x"></i></button>
+					<div class="lg-search-results" data-lg-results hidden></div>
+				</div>
+				<div class="lg-search-hint">输入即搜，点结果选收礼人；自己不能给自己送礼。</div>
+				<?php if(!empty($laity_recent)) { ?>
+				<div class="lg-recent-row"><span class="lg-recent-label">最近送过</span><?php foreach($laity_recent as $laity_ru) { ?><button type="button" class="lg-recent-chip" data-lg-user="<?php echo intval($laity_ru['uid']);?>" data-lg-user-name="<?php echo esc_attr($laity_ru['name']);?>"><img class="laity-gift-avatar" src="<?php echo esc_attr($laity_ru['avatar_url']);?>" alt=""><?php echo esc_html($laity_ru['name']);?><small>UID <?php echo intval($laity_ru['uid']);?></small></button><?php } ?></div>
+				<?php } ?>
+				<div class="lg-selected-user" data-lg-selected hidden></div>
+				<label class="lg-send-label">选礼物 <span class="text-body-secondary fw-normal">点卡选中，送出后播放特效</span></label>
+				<div class="lg-modal-gifts lg-send-gifts">
+					<?php foreach($laity_gifts as $laity_i => $laity_g) { ?>
+					<button type="button" class="lg-modal-gift<?php echo $laity_i === 0 ? ' selected' : '';?>" data-lg-gift
+						data-gift-id="<?php echo intval($laity_g['id']);?>" data-price="<?php echo intval($laity_g['price']);?>"
+						data-effect="<?php echo esc_attr($laity_g['effect']);?>" data-gift-name="<?php echo esc_attr($laity_g['name']);?>"
+						data-gift-icon="<?php echo esc_attr($laity_g['icon']);?>">
+						<?php echo GiftService::artHtml($laity_g['effect'], $laity_g['icon'], 'lg-g-icon');?>
+						<span class="lg-g-name"><?php echo esc_html($laity_g['name']);?></span>
+						<span class="lg-g-price"><?php echo number_format(intval($laity_g['price']));?> <?php echo esc_html($laity_fee_label);?></span>
+					</button>
+					<?php } ?>
+					<?php if(empty($laity_gifts)) { ?><div class="text-body-secondary small py-2">暂无上架礼物</div><?php } ?>
+				</div>
+				<div class="lg-qty-row"><span class="fw-bold">数量</span>
+					<?php foreach(array(1, 10, 99, 520, 1314) as $laity_q) { if($laity_q > intval($laity_settings['max_qty'])) continue; ?>
+					<button type="button" class="lg-qty-btn<?php echo $laity_q === 1 ? ' selected' : '';?>" data-lg-qty="<?php echo $laity_q;?>">x<?php echo $laity_q;?></button>
+					<?php } ?>
+					<input type="number" class="form-control lg-qty-custom" data-lg-qty-custom min="1"
+						max="<?php echo intval($laity_settings['max_qty']);?>" value="1" aria-label="自定义数量">
+				</div>
+				<input type="text" class="form-control lg-modal-msg" data-lg-message
+					placeholder="留言（选填，最多 <?php echo intval($laity_settings['message_max']);?> 字）"
+					maxlength="<?php echo intval($laity_settings['message_max']);?>">
+				<div class="lg-modal-foot">
+					<div class="lg-modal-total" data-lg-total></div>
+					<button type="button" class="lg-send-submit" data-lg-submit disabled>送出礼物</button>
+				</div>
+			</div>
+			<?php } ?>
+
+		<?php } elseif($laity_tab === 'rank') { ?>
+			<div class="lg-controls">
+				<div class="btn-group btn-group-sm" role="group">
+					<a data-laity-partial class="btn <?php echo $laity_rank_type === 'sender' ? 'btn-primary' : 'btn-outline-primary';?>"
+						href="<?php echo url('laity_gift', array('tab' => 'rank', 'rank_type' => 'sender', 'range' => $laity_range));?>">土豪榜 · 送出</a>
+					<a data-laity-partial class="btn <?php echo $laity_rank_type === 'receiver' ? 'btn-primary' : 'btn-outline-primary';?>"
+						href="<?php echo url('laity_gift', array('tab' => 'rank', 'rank_type' => 'receiver', 'range' => $laity_range));?>">魅力榜 · 收到</a>
+				</div>
+				<div class="btn-group btn-group-sm" role="group">
+					<a data-laity-partial class="btn <?php echo $laity_range === 'all' ? 'btn-primary' : 'btn-outline-primary';?>"
+						href="<?php echo url('laity_gift', array('tab' => 'rank', 'rank_type' => $laity_rank_type, 'range' => 'all'));?>">全部时间</a>
+					<a data-laity-partial class="btn <?php echo $laity_range === 'week' ? 'btn-primary' : 'btn-outline-primary';?>"
+						href="<?php echo url('laity_gift', array('tab' => 'rank', 'rank_type' => $laity_rank_type, 'range' => 'week'));?>">本周</a>
+				</div>
+			</div>
+			<?php if(empty($laity_ranking)) { ?>
+			<div class="lg-empty"><i class="ti ti-gift"></i><p>还没有人<?php echo $laity_rank_type === 'sender' ? '送出' : '收到';?>礼物，快来当第一个</p></div>
+			<?php } else { ?>
+			<ol class="lg-rank-list">
+				<?php foreach($laity_ranking as $laity_i => $laity_r) {
+					$laity_name = !empty($laity_r['nickname']) ? $laity_r['nickname'] : $laity_r['username'];
+					$laity_avatar = !empty($laity_r['avatar_url']) ? $laity_r['avatar_url'] : default_avatar_url();
+				?>
+				<li class="lg-rank-row<?php echo $laity_i < 3 ? ' lg-rank-top' : '';?>">
+					<div class="lg-rank-main">
+						<span class="lg-rank-no"><?php echo $laity_i + 1;?></span>
+						<a class="lg-rank-user" href="<?php echo user_url(intval($laity_r['uid']));?>">
+							<img class="laity-gift-avatar lg-rank-avatar" src="<?php echo esc_attr($laity_avatar);?>" alt="">
+							<span class="lg-rank-name"><?php echo esc_html($laity_name);?></span>
+						</a>
+						<span class="lg-rank-amount"><small>礼物总金额</small><?php echo number_format(intval($laity_r['amount']));?> <?php echo esc_html($laity_fee_label);?></span>
+					</div>
+					<div class="lg-rank-gifts">
+						<?php if(!empty($laity_r['gifts'])) { foreach($laity_r['gifts'] as $laity_gd) { ?>
+						<span class="lg-rank-gift"><?php echo GiftService::artHtml(isset($laity_gd['effect']) ? $laity_gd['effect'] : 'none', $laity_gd['gift_icon'], 'lg-rank-gift-art');?><?php echo esc_html($laity_gd['gift_name']);?> <b>x<?php echo intval($laity_gd['qty']);?></b><span class="lg-rank-gift-amount"><?php echo number_format(intval($laity_gd['amount']));?> <?php echo esc_html($laity_fee_label);?></span></span>
+						<?php } } ?>
+						<span class="lg-rank-meta">共 <?php echo intval($laity_r['cnt']);?> 次 · <?php echo intval($laity_r['qty']);?> 件</span>
+					</div>
+				</li>
+				<?php } ?>
+			</ol>
+			<?php } ?>
+
+		<?php } elseif($laity_tab === 'wall') { ?>
+			<div class="row g-2 mb-3">
+				<div class="col-6 col-md-3"><div class="lg-stat"><div class="lg-stat-num"><?php echo number_format(intval($laity_my_stats['received_amount']));?></div><div class="lg-stat-label">累计收到（<?php echo esc_html($laity_fee_label);?>）</div></div></div>
+				<div class="col-6 col-md-3"><div class="lg-stat"><div class="lg-stat-num"><?php echo intval($laity_my_stats['received_qty']);?></div><div class="lg-stat-label">收到礼物（件）</div></div></div>
+				<div class="col-6 col-md-3"><div class="lg-stat"><div class="lg-stat-num"><?php echo number_format(intval($laity_my_stats['sent_amount']));?></div><div class="lg-stat-label">累计送出（<?php echo esc_html($laity_fee_label);?>）</div></div></div>
+				<div class="col-6 col-md-3"><div class="lg-stat"><div class="lg-stat-num"><?php echo intval($laity_my_stats['sent_qty']);?></div><div class="lg-stat-label">送出礼物（件）</div></div></div>
+			</div>
+			<div class="small text-body-secondary mb-2">礼物墙只显示<b>别人送给我</b>的礼物（我送出的在「我的记录」里看）。</div>
+			<?php $laity_wall_html = GiftService::wallHtml('我收到的礼物', $laity_wall, 'page');?>
+			<?php if($laity_wall_html) { echo $laity_wall_html; } else { ?>
+			<div class="lg-empty"><i class="ti ti-gift"></i><p>还没有收到礼物，多发好帖吸引打赏吧</p></div>
+			<?php } ?>
+
+		<?php } elseif($laity_tab === 'mine') { ?>
+			<div class="lg-controls"><div class="btn-group btn-group-sm" role="group">
+				<a data-laity-partial class="btn <?php echo $laity_dir === 'sent' ? 'btn-primary' : 'btn-outline-primary';?>"
+					href="<?php echo url('laity_gift', array('tab' => 'mine', 'dir' => 'sent'));?>">我送出的</a>
+				<a data-laity-partial class="btn <?php echo $laity_dir === 'received' ? 'btn-primary' : 'btn-outline-primary';?>"
+					href="<?php echo url('laity_gift', array('tab' => 'mine', 'dir' => 'received'));?>">我收到的</a>
+			</div><span class="small text-body-secondary"><?php echo $laity_dir === 'sent' ? '我送给别人的礼物' : '别人送给我的礼物';?></span></div>
+			<?php if(empty($laity_my_orders['list'])) { ?>
+			<div class="lg-empty"><i class="ti ti-list"></i><p>暂无<?php echo $laity_dir === 'sent' ? '送出' : '收到';?>记录</p></div>
+			<?php } else { ?>
+			<div class="table-responsive">
+				<table class="table table-sm align-middle lg-table">
+					<thead><tr><th>礼物</th><th><?php echo $laity_dir === 'sent' ? '收礼人' : '送礼人';?></th><th>数量</th><th>金额</th><th class="lg-col-msg">留言</th><th>时间</th></tr></thead>
+					<tbody>
+					<?php foreach($laity_my_orders['list'] as $laity_o) {
+						$laity_other_uid = $laity_dir === 'sent' ? intval($laity_o['receiver_uid']) : intval($laity_o['sender_uid']);
+						$laity_other_name = $laity_dir === 'sent'
+							? (!empty($laity_o['receiver_nick']) ? $laity_o['receiver_nick'] : $laity_o['receiver_name'])
+							: (!empty($laity_o['sender_nick']) ? $laity_o['sender_nick'] : $laity_o['sender_name']);
+					?>
+					<tr>
+						<td><span class="lg-record-gift"><?php echo GiftService::artHtml(isset($laity_o['effect']) ? $laity_o['effect'] : 'none', $laity_o['gift_icon'], 'lg-gift-row-art');?><?php echo esc_html($laity_o['gift_name']);?></span></td>
+						<td><a href="<?php echo user_url($laity_other_uid);?>"><?php echo esc_html($laity_other_name);?></a></td>
+						<td>x<?php echo intval($laity_o['qty']);?></td>
+						<td><?php echo number_format(intval($laity_o['total']));?> <?php echo esc_html($laity_fee_label);?></td>
+						<td class="text-body-secondary lg-col-msg"><?php echo $laity_o['message'] !== '' ? esc_html($laity_o['message']) : '—';?></td>
+						<td class="text-body-secondary small lg-col-time"><?php echo date('Y-m-d H:i', intval($laity_o['create_date']));?></td>
+					</tr>
+					<?php } ?>
+					</tbody>
+				</table>
+			</div>
+			<?php $laity_pagination = pagination(url('laity_gift', array('tab' => 'mine', 'dir' => $laity_dir)) . '&page={page}', $laity_my_orders['total'], $laity_page, 20);?>
+			<?php if($laity_pagination) { ?><nav class="mt-3" aria-label="分页"><ul class="pagination pagination-boxed justify-content-center"><?php echo $laity_pagination;?></ul></nav><?php } ?>
+			<?php } ?>
+		<?php } ?>
+	</div>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

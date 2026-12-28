@@ -1,0 +1,36 @@
+<?php if (isset($route) && in_array($route, array('index', 'forum'), true)) { ?>
+<script>
+(function () {
+	function addIcons() {
+		var tpl = document.querySelector('template[data-wiki-music-tids]');
+		if (!tpl) return;
+		var tids = {};
+		(tpl.getAttribute('data-wiki-music-tids') || '').split(',').forEach(function (id) { if (id) tids[id] = true; });
+		var label = tpl.getAttribute('data-wiki-music-label') || '';
+		document.querySelectorAll('.thread-top-list li[data-tid]').forEach(function (li) {
+			if (!tids[li.getAttribute('data-tid')]) return;
+			if (li.querySelector('.wiki-music-title-icon')) return;
+			var link = li.querySelector('.subject a');
+			if (!link) return;
+			var icon = document.createElement('i');
+			icon.className = 'ti ti-music wiki-music-title-icon';
+			icon.title = label;
+			icon.setAttribute('aria-label', label);
+			icon.style.cssText = 'color:var(--bs-primary,#0d6efd);font-size:.95em;margin-left:.3rem;vertical-align:-.12em;flex-shrink:0';
+			link.after(icon);
+		});
+	}
+	addIcons();
+	document.addEventListener('htmx:afterSwap', addIcons);
+	document.addEventListener('htmx:afterSettle', addIcons);
+	if (window.MutationObserver) {
+		var pending = false;
+		new MutationObserver(function () {
+			if (pending) return;
+			pending = true;
+			setTimeout(function () { pending = false; addIcons(); }, 50);
+		}).observe(document.body, { childList: true, subtree: true });
+	}
+})();
+</script>
+<?php } ?>

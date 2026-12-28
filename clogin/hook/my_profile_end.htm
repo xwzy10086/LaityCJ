@@ -1,0 +1,194 @@
+<?php
+$clogin_s = null;
+try {
+	if (!class_exists('CloginService', false)) include_once APP_PATH.'plugin/clogin/model/CloginService.php';
+	$clogin_s = CloginService::settings();
+} catch (Throwable $e) { $clogin_s = null; }
+$clogin_any_bound = false;
+if ($clogin_s && !empty($uid)) {
+	foreach (CloginService::types() as $clogin_bt) {
+		if (CloginService::isBound($uid, $clogin_bt)) { $clogin_any_bound = true; break; }
+	}
+}
+if ($clogin_s && !empty($uid) && (CloginService::configured($clogin_s) || $clogin_any_bound)) {
+	$clogin_icons = array('qq' => 'ti-brand-qq', 'wx' => 'ti-brand-wechat', 'sina' => 'ti-brand-weibo', 'alipay' => 'ti-brand-alipay');
+	$clogin_colors = array('qq' => '#12b7f5', 'wx' => '#07c160', 'sina' => '#e6162d', 'alipay' => '#1677ff');
+?>
+<style>
+.clogin-bind{margin-top:18px}
+.clogin-bind-title{font-weight:700;margin-bottom:10px}
+.clogin-bind-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e9ecef;border-radius:12px;background:#fff;margin-bottom:8px}
+.clogin-bind-row .ti{font-size:22px;line-height:1}
+.clogin-bind-name{font-weight:600}
+.clogin-bind-state{color:#868e96;font-size:13px}
+.clogin-bind-state.ok{color:#2b8a3e}
+.clogin-bind-act{margin-left:auto}
+[data-bs-theme="dark"] .clogin-bind-row{background:#262c34;border-color:#343a40}
+.clogin-modal-mask{position:fixed;inset:0;z-index:1060;background:rgba(15,18,22,.45);display:none;align-items:center;justify-content:center;padding:18px}
+.clogin-modal-mask.open{display:flex}
+.clogin-modal{background:#fff;color:#212529;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.22);width:100%;max-width:360px;padding:22px 20px 18px;text-align:center;animation:clogin-pop .18s ease-out}
+@keyframes clogin-pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.clogin-modal-icon{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:#fff5f5;display:flex;align-items:center;justify-content:center}
+.clogin-modal-icon .ti{font-size:28px;line-height:1}
+.clogin-modal-title{font-size:17px;font-weight:700;margin-bottom:8px}
+.clogin-modal-desc{font-size:14px;color:#868e96;line-height:1.6;margin-bottom:14px}
+.clogin-modal-msg{display:none;font-size:13px;border-radius:10px;padding:8px 10px;margin-bottom:12px}
+.clogin-modal-msg.ok{display:block;background:#ebfbee;color:#2b8a3e}
+.clogin-modal-msg.err{display:block;background:#fff5f5;color:#c92a2a}
+.clogin-modal-btns{display:flex;gap:10px}
+.clogin-modal-btns .btn{flex:1;border-radius:12px;padding:10px 0;font-weight:600}
+.clogin-modal-btns .btn:disabled{opacity:.65}
+</style>
+<hr>
+<div class="clogin-bind" data-clogin-bind-label="<?php echo esc_attr(lang('clogin_bind'));?>">
+	<div class="clogin-bind-title"><?php echo esc_html(lang('clogin_bind_title'));?></div>
+	<?php foreach (CloginService::types() as $clogin_t) { $clogin_bound = CloginService::isBound($uid, $clogin_t); $clogin_open = in_array($clogin_t, $clogin_s['opentype'], true) && CloginService::configured($clogin_s); if (!$clogin_bound && !$clogin_open) continue; ?>
+	<div class="clogin-bind-row" data-clogin-row>
+		<i class="ti <?php echo $clogin_icons[$clogin_t];?>" style="color:<?php echo $clogin_colors[$clogin_t];?>"></i>
+		<span class="clogin-bind-name"><?php echo esc_html(lang('clogin_'.$clogin_t));?></span>
+		<span class="clogin-bind-state<?php echo $clogin_bound ? ' ok' : '';?>"><?php echo $clogin_bound ? esc_html(lang('clogin_bound')) : '';?></span>
+		<span class="clogin-bind-act">
+		<?php if ($clogin_bound) { ?>
+			<form class="clogin-unbind-form" method="post" action="<?php echo esc_attr(url('oauth-unbind', array('type' => $clogin_t)));?>"
+				data-clogin-name="<?php echo esc_attr(lang('clogin_'.$clogin_t));?>"
+				data-clogin-icon="<?php echo esc_attr($clogin_icons[$clogin_t]);?>"
+				data-clogin-color="<?php echo esc_attr($clogin_colors[$clogin_t]);?>"
+				data-clogin-bind-url="<?php echo esc_attr(url('oauth', array('type' => $clogin_t)));?>">
+				<?php echo CsrfService::input(); ?>
+				<button type="submit" class="btn btn-sm btn-outline-secondary"><?php echo esc_html(lang('clogin_unbind'));?></button>
+			</form>
+		<?php } else { ?>
+			<a class="btn btn-sm btn-outline-primary" href="<?php echo esc_attr(url('oauth', array('type' => $clogin_t)));?>" hx-boost="false"><?php echo esc_html(lang('clogin_bind'));?></a>
+		<?php } ?>
+		</span>
+	</div>
+	<?php } ?>
+</div>
+<div class="clogin-modal-mask" data-clogin-modal aria-hidden="true">
+	<div class="clogin-modal" role="dialog" aria-modal="true">
+		<div class="clogin-modal-icon"><i class="ti" data-clogin-modal-icon></i></div>
+		<div class="clogin-modal-title" data-clogin-modal-title></div>
+		<div class="clogin-modal-desc" data-clogin-modal-desc></div>
+		<div class="clogin-modal-msg" data-clogin-modal-msg></div>
+		<div class="clogin-modal-btns">
+			<button type="button" class="btn btn-outline-secondary" data-clogin-modal-cancel><?php echo esc_html(lang('clogin_cancel'));?></button>
+			<button type="button" class="btn btn-danger" data-clogin-modal-ok><?php echo esc_html(lang('clogin_confirm_unbind'));?></button>
+		</div>
+	</div>
+</div>
+<script>
+(function () {
+	if (window.__cloginUnbindBound) return;
+	window.__cloginUnbindBound = true;
+	var L = {
+		title: <?php echo json_encode(lang('clogin_unbind_title'), JSON_UNESCAPED_UNICODE); ?>,
+		desc: <?php echo json_encode(lang('clogin_unbind_confirm'), JSON_UNESCAPED_UNICODE); ?>,
+		ok: <?php echo json_encode(lang('clogin_confirm_unbind'), JSON_UNESCAPED_UNICODE); ?>,
+		busy: <?php echo json_encode(lang('clogin_unbinding'), JSON_UNESCAPED_UNICODE); ?>,
+		fail: <?php echo json_encode(lang('clogin_unbind_fail'), JSON_UNESCAPED_UNICODE); ?>,
+		net: <?php echo json_encode(lang('clogin_network_err'), JSON_UNESCAPED_UNICODE); ?>
+	};
+	var curForm = null, busy = false;
+	function fill(tpl, name) { return tpl.split('{name}').join(name); }
+	function mask() { return document.querySelector('[data-clogin-modal]'); }
+	function part(sel) { var m = mask(); return m ? m.querySelector(sel) : null; }
+	function setMsg(text, cls) {
+		var el = part('[data-clogin-modal-msg]');
+		if (!el) return;
+		el.textContent = text || '';
+		el.className = 'clogin-modal-msg' + (cls ? ' ' + cls : '');
+	}
+	function setBusy(on) {
+		busy = on;
+		var ok = part('[data-clogin-modal-ok]'), cancel = part('[data-clogin-modal-cancel]');
+		if (ok) { ok.disabled = on; ok.textContent = on ? L.busy : L.ok; }
+		if (cancel) cancel.disabled = on;
+	}
+	function open(form) {
+		curForm = form;
+		var name = form.getAttribute('data-clogin-name') || '';
+		var icon = part('[data-clogin-modal-icon]');
+		if (icon) {
+			icon.className = 'ti ' + (form.getAttribute('data-clogin-icon') || '');
+			icon.style.color = form.getAttribute('data-clogin-color') || '';
+		}
+		var t = part('[data-clogin-modal-title]'); if (t) t.textContent = fill(L.title, name);
+		var d = part('[data-clogin-modal-desc]'); if (d) d.textContent = fill(L.desc, name);
+		setMsg('', '');
+		setBusy(false);
+		var m = mask();
+		if (m) { m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); }
+		var cancel = part('[data-clogin-modal-cancel]');
+		if (cancel) cancel.focus({ preventScroll: true });
+	}
+	function close() {
+		if (busy) return;
+		var m = mask();
+		if (m) { m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); }
+		curForm = null;
+	}
+	function markUnbound(form) {
+		var row = form.closest ? form.closest('[data-clogin-row]') : null;
+		if (!row) return;
+		var state = row.querySelector('.clogin-bind-state');
+		if (state) { state.textContent = ''; state.classList.remove('ok'); }
+		var act = row.querySelector('.clogin-bind-act');
+		var wrap = document.querySelector('.clogin-bind');
+		if (act) {
+			var a = document.createElement('a');
+			a.className = 'btn btn-sm btn-outline-primary';
+			a.href = form.getAttribute('data-clogin-bind-url') || '#';
+			a.setAttribute('hx-boost', 'false');
+			a.textContent = wrap ? (wrap.getAttribute('data-clogin-bind-label') || '') : '';
+			act.replaceChildren(a);
+		}
+	}
+	document.addEventListener('submit', function (e) {
+		var form = e.target;
+		if (!form || !form.classList || !form.classList.contains('clogin-unbind-form')) return;
+		e.preventDefault();
+		open(form);
+	});
+	document.addEventListener('click', function (e) {
+		var m = mask();
+		if (!m || !m.classList.contains('open')) return;
+		if (e.target === m) { close(); return; }
+		if (e.target.closest && e.target.closest('[data-clogin-modal-cancel]')) { close(); return; }
+		if (!(e.target.closest && e.target.closest('[data-clogin-modal-ok]'))) return;
+		if (busy || !curForm) return;
+		var form = curForm;
+		setBusy(true);
+		setMsg('', '');
+		fetch(form.getAttribute('action'), {
+			method: 'POST',
+			body: new FormData(form),
+			credentials: 'same-origin',
+			headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+		}).then(function (r) {
+			return r.text().then(function (txt) {
+				var data = null;
+				try { data = JSON.parse(txt); } catch (err) { data = null; }
+				if (!data) throw new Error('bad');
+				return data;
+			});
+		}).then(function (data) {
+			if (parseInt(data.code, 10) === 0) {
+				setMsg(data.message || '', 'ok');
+				markUnbound(form);
+				setBusy(false);
+				setTimeout(close, 900);
+			} else {
+				setBusy(false);
+				setMsg(data.message || L.fail, 'err');
+			}
+		}).catch(function () {
+			setBusy(false);
+			setMsg(L.net, 'err');
+		});
+	});
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape') close();
+	});
+})();
+</script>
+<?php } ?>

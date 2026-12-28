@@ -1,0 +1,43 @@
+<?php
+// 打赏插件 - 帖子页底部互动区按钮（手机端）
+// 跟随 like / favorite 按钮样式：thread-action-chip
+// hook: thread_message_actions_after.htm
+// 位置：thread_main.inc.htm 中 d-xl-none 的 .thread-actions 容器内
+// 不论查看者是否是作者都显示统一的「打赏」入口；作者本人若 self_tip_allowed=0 则按钮禁用
+// 注意：按钮不显示打赏次数数字（保持简洁）
+$s = class_exists('LaityTipService', false) ? LaityTipService::getSettings() : array();
+$laity_tip_locked = !empty($thread['closed']) || (isset($thread['audit_status']) && $thread['audit_status'] != 1);
+if (!empty($s['enabled']) && !empty($s['show_button_on_thread']) && !$laity_tip_locked) {
+    $laity_tip_tid        = isset($tid) ? intval($tid) : 0;
+    $laity_tip_thread_uid = isset($thread['uid']) ? intval($thread['uid']) : 0;
+    $laity_tip_viewer_uid = isset($uid) ? intval($uid) : 0;
+    $open_url             = url('laity-tip-open-' . $laity_tip_tid);
+
+    if ($laity_tip_viewer_uid <= 0) {
+        ?>
+        <a href="<?php echo user_login_url();?>" class="thread-action-chip d-xl-none laity-tip-btn" title="<?php echo esc_attr(lang('laity_tip_btn'));?>" aria-label="<?php echo esc_attr(lang('laity_tip_btn_tip'));?>">
+            <i class="ti ti-coin laity-tip-coin" style="color:#6b7280"></i><span><?php echo lang('laity_tip_btn');?></span>
+        </a>
+        <?php
+    } elseif ($laity_tip_thread_uid == $laity_tip_viewer_uid) {
+        ?>
+        <span class="thread-action-chip d-xl-none laity-tip-btn laity-tip-btn--disabled" title="<?php echo esc_attr(lang('laity_tip_self_not_allowed'));?>" aria-disabled="true">
+            <i class="ti ti-coin laity-tip-coin" style="color:#6b7280"></i><span><?php echo lang('laity_tip_btn');?></span>
+        </span>
+        <?php
+    } else {
+        // 内联 onclick 自带 fetch 实现，JS 没加载也能工作
+        ?>
+        <span class="thread-action-chip laity-tip-btn d-xl-none"
+            role="button" tabindex="0"
+            data-url="<?php echo esc_attr($open_url);?>"
+            data-tid="<?php echo $laity_tip_tid;?>" data-to-uid="<?php echo $laity_tip_thread_uid;?>"
+            title="<?php echo esc_attr(lang('laity_tip_btn'));?>"
+            aria-label="<?php echo esc_attr(lang('laity_tip_btn_tip'));?>"
+            onclick="(function(b){var u=b.getAttribute('data-url');if(!u)return!1;if(window.__laityTip&&window.__laityTip.open)return window.__laityTip.open(b);var m=document.getElementById('laity-tip-modal-mount');if(!m){m=document.createElement('div');m.id='laity-tip-modal-mount';document.body.appendChild(m);}var to=b.getAttribute('data-to-uid')||'';var full=u+(to?(u.indexOf('?')===-1?'?':'&')+'to_uid='+encodeURIComponent(to):'');if(m.getAttribute('data-laity-tip-loading')==='1')return!1;m.setAttribute('data-laity-tip-loading','1');fetch(full+(full.indexOf('?')===-1?'?':'&')+'_='+Date.now(),{method:'GET',credentials:'same-origin',cache:'no-store',headers:{'X-Requested-With':'XMLHttpRequest','Cache-Control':'no-cache'}}).then(function(r){return r.text().then(function(t){return{ok:r.ok,text:t};});}).then(function(res){m.removeAttribute('data-laity-tip-loading');var h=res.text||'';if(!res.ok||h.indexOf('laityTipModal')===-1){var t=h.trim();if(window.XN&&XN.toast)XN.toast(t&&t.length<120&&t.indexOf('<')===-1?t:'Error','danger');return;}while(m.firstChild)m.removeChild(m.firstChild);var d=new DOMParser().parseFromString(h,'text/html');var n=Array.prototype.slice.call(d.body.childNodes);for(var i=0;i<n.length;i++){var nd=n[i];if(nd.nodeType===1&&nd.tagName==='SCRIPT'){var sc=document.createElement('script');sc.textContent=nd.textContent||'';m.appendChild(sc);}else{m.appendChild(document.importNode(nd,true));}}}).catch(function(e){m.removeAttribute('data-laity-tip-loading');if(window.console)console.error(e);});return!1;})(this);">
+            <i class="ti ti-coin laity-tip-coin" style="color:#6b7280"></i><span><?php echo lang('laity_tip_btn');?></span>
+        </span>
+        <?php
+    }
+}
+?>

@@ -1,0 +1,23 @@
+{
+    "name": "音乐播放器",
+    "brief": "发帖插入网易云歌曲/歌单、酷我歌曲或音乐直链，帖子内播放并显示歌词。后台可开关来源与可插入用户组。",
+    "version": "1.4.7",
+    "bbs_version": "1.1",
+    "type": "plugin",
+    "author": "wiki_music",
+    "hooks_rank": {
+        "model_inc_file.php": 10,
+        "index_route_case_end.php": 10,
+        "post_submit_after.htm": 10,
+        "post_js.htm": 10,
+        "thread_message_before.htm": 10,
+        "lang_zh_cn_bbs.php": 10,
+        "lang_zh_tw_bbs.php": 10,
+        "lang_en_us_bbs.php": 10,
+        "thread_list_inc_start.htm": 10,
+        "thread_list_inc_subject_after.htm": 10,
+        "footer_js_after.htm": 10
+    },
+    "overwrites_rank": {},
+    "dependencies": {}
+}

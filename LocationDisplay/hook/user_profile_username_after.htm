@@ -1,0 +1,1 @@
+<?php if(!empty($uid) && !empty($_user['login_ip']) && class_exists('LocationDisplayService', false)) { echo LocationDisplayService::html($_user['login_ip'], 'profile'); } ?>

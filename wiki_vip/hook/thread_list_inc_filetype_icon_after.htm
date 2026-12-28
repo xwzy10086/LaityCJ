@@ -1,0 +1,8 @@
+<?php
+if (!empty($_thread['tid']) && class_exists('WikiVipService', false) && WikiVipService::viponlyActive()) {
+	$wv_only_f = WikiVipService::viponlyFlags($_thread['tid']);
+	if (!empty($wv_only_f['viponly']) || !empty($wv_only_f['viponlya'])) {
+		echo '<span class="badge ms-1" style="background:#fef3c7;color:#92400e;font-size:.65em;vertical-align:middle" title="'.esc_attr(lang('wiki_vip_only_badge')).'"><i class="ti ti-crown"></i> '.esc_html(lang('wiki_vip_only_badge')).'</span>';
+	}
+}
+?>

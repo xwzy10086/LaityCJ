@@ -1,0 +1,1184 @@
+/* laity_vanity v1.1.2
+   香槟金只用于靓号徽章本身（柔和香槟金渐变 + 深棕方块金色「靓」字 + 深棕文字）；
+   后台管理页与前台靓号中心页面为系统默认中性/蓝色系配色，
+   本文件对页面只做控件尺寸与布局优化，不改页面主题色。 */
+
+/* ---------- 靓号 / UID 徽章（全站统一香槟金，仅徽章本身） ---------- */
+.laity-vanity-display {
+	display: inline-flex !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 4px;
+	vertical-align: middle;
+}
+/* 帖子楼层：hook 位于用户名后、用户组标签前，用 flex order 把徽章排到
+   用户组/楼主等标签之后（JS 会再做一次 DOM 归位，双保险） */
+.laity-vanity-display--post { order: 3; }
+/* v1.0.17 按用户要求在 v1.0.16（高 17.85px/字号 10.5px/「靓」方块 13px）
+   基础上整体缩小 30%（×0.7）：高 12.5px、字号 7.5px（7.35px 微调到可读下限）、
+   「靓」方块 9px、圆角 4px、内边距同比收窄。全站一切 badgeHtml() 处统一，
+   商城卡片中央大字纯号码（.laity-vanity-number）不是徽章，保持原样。
+   颜色由艳金黄改为高级精致的香槟金/琥珀金：柔和金渐变 + 细金边框 +
+   深棕文字 + 深棕方块金色「靓」字，小而精致、不刺眼。 */
+.laity-vanity-badge {
+	--lv-gold-hi: #f8e9c0;
+	--lv-gold: #eed49e;
+	--lv-gold-lo: #e0bd78;
+	--lv-gold-border: #c9a35c;
+	--lv-gold-text: #5a4310;
+	display: inline-flex !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+	align-items: center;
+	gap: 0;
+	box-sizing: border-box;
+	height: 12.5px;
+	padding: 0 .6em 0 1.5px;
+	border-radius: 4px;
+	overflow: hidden;
+	border: 1px solid var(--lv-gold-border);
+	background: linear-gradient(180deg, var(--lv-gold-hi) 0%, var(--lv-gold) 52%, var(--lv-gold-lo) 100%);
+	box-shadow: inset 0 1px 0 rgba(255, 252, 240, .8), 0 1px 2px rgba(122, 90, 32, .18);
+	color: var(--lv-gold-text);
+	font-size: 7.5px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: .01em;
+	vertical-align: middle;
+	white-space: nowrap;
+}
+/* 稀有度只在香槟金范围内由浅到深（r4+ 另有柔和流光），不艳不刺眼 */
+.laity-vanity-r1 { --lv-gold-hi: #faf0d2; --lv-gold: #f3e2b3; --lv-gold-lo: #e8d096; --lv-gold-border: #d3b578; }
+.laity-vanity-r2 { --lv-gold-hi: #f8e9c0; --lv-gold: #eed49e; --lv-gold-lo: #e0bd78; --lv-gold-border: #c9a35c; }
+.laity-vanity-r3 { --lv-gold-hi: #f6e2ae; --lv-gold: #e9cb87; --lv-gold-lo: #d9ae5c; --lv-gold-border: #bf9448; }
+.laity-vanity-r4 { --lv-gold-hi: #f3d894; --lv-gold: #e3bc67; --lv-gold-lo: #cf9c3f; --lv-gold-border: #b4832f; --lv-gold-text: #4f3a0c; }
+.laity-vanity-r5 { --lv-gold-hi: #eec97c; --lv-gold: #dda94b; --lv-gold-lo: #c68a2b; --lv-gold-border: #a06d1f; --lv-gold-text: #453207; }
+/* 左侧深棕小方块内嵌于香槟金底，正好包裹金色「靓」字 */
+.laity-vanity-badge__liang {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	align-self: center;
+	min-width: 9px;
+	height: 9px;
+	padding: 0 .5px;
+	margin-inline-end: 3px;
+	border-radius: 2px;
+	background: linear-gradient(180deg, #3d2f16, #241a0a);
+	color: #f2d488;
+	font-size: 7px;
+	font-weight: 800;
+	line-height: 1;
+	box-shadow: inset 0 1px 0 rgba(255, 240, 200, .22);
+	flex: 0 0 auto;
+}
+.laity-vanity-badge__num {
+	display: inline-flex;
+	align-items: center;
+	font-variant-numeric: tabular-nums;
+	font-feature-settings: "tnum" 1;
+}
+/* 深色模式下香槟金略压深、边框转暗金，与深底协调且文字仍可读 */
+[data-bs-theme="dark"] .laity-vanity-badge {
+	--lv-gold-hi: #e6cb92;
+	--lv-gold: #d9b96f;
+	--lv-gold-lo: #c29e4e;
+	--lv-gold-border: #8f6d2c;
+	--lv-gold-text: #3d2c08;
+	box-shadow: inset 0 1px 0 rgba(255, 246, 220, .45), 0 1px 2px rgba(0, 0, 0, .35);
+}
+.laity-vanity-shine { position: relative; overflow: hidden; }
+.laity-vanity-shine::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(110deg, transparent 35%, rgba(255,250,230,.38) 50%, transparent 65%);
+	transform: translateX(-130%);
+	animation: laity-vanity-shine 3.6s ease-in-out infinite;
+	pointer-events: none;
+}
+@keyframes laity-vanity-shine {
+	0%, 60% { transform: translateX(-130%); }
+	88%, 100% { transform: translateX(130%); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.laity-vanity-shine::after { animation: none; display: none; }
+}
+
+/* ---------- 页面作用域：控件尺寸与布局（配色恢复系统默认） ---------- */
+.laity-vanity-page, .laity-vanity-admin {
+	--lv-h: 38px;
+	--lv-h-sm: 32px;
+	--lv-radius: .55rem;
+	/* 浅蓝选中底：与系统 primary 混合，深色模式下自动适配 */
+	--lv-primary-soft: color-mix(in srgb, var(--bs-primary) 12%, var(--bs-body-bg));
+	--lv-primary-border: color-mix(in srgb, var(--bs-primary) 38%, transparent);
+}
+
+.laity-vanity-page .form-control,
+.laity-vanity-page .form-select,
+.laity-vanity-admin .form-control,
+.laity-vanity-admin .form-select {
+	min-height: var(--lv-h);
+	padding: .42rem .75rem;
+	font-size: .875rem;
+	line-height: 1.35;
+	border-radius: var(--lv-radius);
+	min-width: 0;
+	background-color: var(--bs-body-bg);
+	color: var(--bs-body-color);
+}
+.laity-vanity-page textarea.form-control,
+.laity-vanity-admin textarea.form-control {
+	height: auto;
+	min-height: 76px;
+}
+.laity-vanity-page .form-control-sm,
+.laity-vanity-page .form-select-sm,
+.laity-vanity-admin .form-control-sm,
+.laity-vanity-admin .form-select-sm {
+	min-height: var(--lv-h-sm);
+	padding: .3rem .6rem;
+	font-size: .8125rem;
+	border-radius: .45rem;
+}
+.laity-vanity-page .form-control:focus,
+.laity-vanity-page .form-select:focus,
+.laity-vanity-admin .form-control:focus,
+.laity-vanity-admin .form-select:focus {
+	border-color: var(--bs-primary);
+	box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .22);
+}
+.laity-vanity-admin .form-control-color {
+	width: 46px;
+	flex: 0 0 46px;
+	padding: .3rem;
+	cursor: pointer;
+}
+.laity-vanity-page .form-label,
+.laity-vanity-admin .form-label { margin-bottom: .3rem; }
+.laity-vanity-admin .form-control:disabled,
+.laity-vanity-page .form-control:disabled {
+	background: var(--bs-tertiary-bg);
+	color: var(--bs-secondary-color);
+	opacity: .75;
+	cursor: not-allowed;
+}
+
+/* 按钮：同高、图标文字对齐、不换行不被挤压变形；配色用系统 btn-primary 等默认类 */
+.laity-vanity-page .btn,
+.laity-vanity-admin .btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .35rem;
+	min-height: var(--lv-h);
+	padding: .42rem .95rem;
+	font-size: .875rem;
+	line-height: 1.25;
+	white-space: nowrap;
+	flex-shrink: 0;
+	border-radius: var(--lv-radius);
+}
+.laity-vanity-page .btn-sm,
+.laity-vanity-admin .btn-sm {
+	min-height: var(--lv-h-sm);
+	padding: .3rem .75rem;
+	font-size: .8125rem;
+	border-radius: .45rem;
+}
+.laity-vanity-page .btn .ti,
+.laity-vanity-admin .btn .ti {
+	margin-inline-end: 0 !important;
+	font-size: 1.05em;
+	line-height: 1;
+	flex: 0 0 auto;
+}
+.laity-vanity-page .btn:disabled,
+.laity-vanity-admin .btn:disabled { opacity: .55; }
+
+/* ---------- 选中态：浅蓝底 + 深色字，文字清晰可见 ---------- */
+.laity-vanity-page .nav-pills,
+.laity-vanity-admin .nav-pills { gap: .35rem !important; }
+.laity-vanity-page .nav-pills .nav-link,
+.laity-vanity-admin .nav-pills .nav-link {
+	display: inline-flex;
+	align-items: center;
+	gap: .35rem;
+	min-height: var(--lv-h);
+	padding: .42rem .9rem;
+	font-size: .875rem;
+	line-height: 1.25;
+	white-space: nowrap;
+	color: var(--bs-body-color);
+	background: transparent;
+	border: 1px solid var(--bs-border-color);
+	border-radius: .55rem;
+}
+.laity-vanity-page .nav-pills .nav-link .ti,
+.laity-vanity-admin .nav-pills .nav-link .ti { margin-inline-end: 0 !important; }
+.laity-vanity-page .nav-pills .nav-link:hover,
+.laity-vanity-admin .nav-pills .nav-link:hover {
+	background: var(--bs-tertiary-bg);
+	border-color: var(--lv-primary-border);
+	color: var(--bs-body-color);
+}
+/* !important 必需：核心 admin.css / bootstrap-bbs.css 用 !important 设置选中
+   tab 文字色，曾与选中底同色导致蓝底蓝字遮字；这里浅蓝底 + 正文色双双压过核心规则 */
+.laity-vanity-page .nav-pills .nav-link.active,
+.laity-vanity-admin .nav-pills .nav-link.active {
+	background: var(--lv-primary-soft) !important;
+	color: var(--bs-body-color) !important;
+	border-color: var(--lv-primary-border);
+	font-weight: 700;
+}
+.laity-vanity-page .nav-pills .nav-link:focus-visible,
+.laity-vanity-admin .nav-pills .nav-link:focus-visible,
+.laity-vanity-page .btn:focus-visible,
+.laity-vanity-admin .btn:focus-visible {
+	outline: 2px solid rgba(var(--bs-primary-rgb), .65);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+.laity-vanity-page .form-check-input:checked,
+.laity-vanity-admin .form-check-input:checked {
+	background-color: var(--bs-primary);
+	border-color: var(--bs-primary);
+}
+.laity-vanity-page .form-check-input:focus,
+.laity-vanity-admin .form-check-input:focus {
+	border-color: var(--bs-primary);
+	box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .22);
+}
+/* 分页用 Xiuno X 官方选页（pagination-boxed），不覆盖官方样式 */
+/* 状态小标签（佩戴中/生效中）：浅蓝底深色字；危险状态保留语义红。
+   与徽章并排显示，尺寸同步徽章高 12.5px/字号 7.5px/圆角 4px（v1.0.17 缩小 30%） */
+.laity-vanity-state {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	height: 12.5px;
+	padding: 0 6px;
+	border-radius: 4px;
+	font-size: 7.5px;
+	font-weight: 700;
+	line-height: 1;
+	vertical-align: middle;
+	white-space: nowrap;
+	background: var(--bs-tertiary-bg);
+	color: var(--bs-secondary-color);
+	border: 1px solid var(--bs-border-color);
+}
+.laity-vanity-state--on {
+	background: color-mix(in srgb, var(--bs-primary) 12%, var(--bs-body-bg));
+	color: var(--bs-primary-text-emphasis, var(--bs-primary));
+	border: 1px solid color-mix(in srgb, var(--bs-primary) 38%, transparent);
+}
+.laity-vanity-state--danger {
+	background: color-mix(in srgb, var(--bs-danger) 12%, var(--bs-body-bg));
+	color: var(--bs-danger-text-emphasis, var(--bs-danger));
+	border: 1px solid color-mix(in srgb, var(--bs-danger) 38%, transparent);
+}
+
+/* ---------- 卡片与按钮区布局 ---------- */
+.laity-vanity-number {
+	font-size: 1.9rem;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	line-height: 1.15;
+	font-variant-numeric: tabular-nums;
+	word-break: break-all;
+	color: var(--bs-primary);
+}
+.laity-vanity-card {
+	background: var(--bs-body-bg);
+	border-color: var(--bs-border-color);
+	transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.laity-vanity-card:hover {
+	transform: translateY(-2px);
+	border-color: color-mix(in srgb, var(--bs-primary) 38%, transparent);
+	box-shadow: 0 .5rem 1rem rgba(0,0,0,.08);
+}
+[data-bs-theme="dark"] .laity-vanity-card:hover { box-shadow: 0 .5rem 1rem rgba(0,0,0,.45); }
+.laity-vanity-card--worn {
+	border-color: color-mix(in srgb, var(--bs-primary) 45%, transparent);
+	box-shadow: 0 0 0 1px rgba(var(--bs-primary-rgb), .25);
+	background: linear-gradient(180deg, color-mix(in srgb, var(--bs-primary) 8%, var(--bs-body-bg)), var(--bs-body-bg) 55%);
+}
+.laity-vanity-page .laity-vanity-card > .card-body {
+	display: flex;
+	flex-direction: column;
+}
+.laity-vanity-page .laity-vanity-card .laity-vanity-card__foot { margin-top: auto; }
+.laity-vanity-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.laity-vanity-actions form { flex: 0 0 auto; }
+.laity-vanity-actions .btn { min-width: 78px; }
+.laity-vanity-draw-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.laity-vanity-draw-actions form { flex: 0 1 auto; }
+.laity-vanity-draw-actions .btn { min-width: 132px; min-height: 42px; padding-inline: 1.2rem; }
+.laity-vanity-draw-result {
+	font-size: 2.2rem;
+	font-weight: 800;
+	letter-spacing: .12em;
+	color: var(--bs-primary);
+	min-height: 3rem;
+	font-variant-numeric: tabular-nums;
+}
+/* 排行榜名次：前三名浅蓝底方块，其余中性 */
+.laity-vanity-rank {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2rem;
+	min-height: 24px;
+	border-radius: 4px;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	color: var(--bs-secondary-color);
+	flex: 0 0 auto;
+}
+.laity-vanity-rank--top {
+	background: color-mix(in srgb, var(--bs-primary) 12%, var(--bs-body-bg));
+	border: 1px solid color-mix(in srgb, var(--bs-primary) 38%, transparent);
+	color: var(--bs-primary-text-emphasis, var(--bs-primary));
+}
+.laity-vanity-page .list-group-item,
+.laity-vanity-admin .list-group-item {
+	background: var(--bs-body-bg);
+	color: var(--bs-body-color);
+	border-color: var(--bs-border-color);
+}
+.laity-vanity-page .table > :not(caption) > * > *,
+.laity-vanity-admin .table > :not(caption) > * > * { border-color: var(--bs-border-color); }
+.laity-vanity-inline-form { display: flex; gap: .45rem; align-items: stretch; }
+.laity-vanity-inline-form .form-control { flex: 1 1 auto; min-width: 0; }
+.laity-vanity-inline-form .btn { flex: 0 0 auto; }
+.laity-vanity-filter .form-control,
+.laity-vanity-filter .form-select { width: 100%; }
+.laity-vanity-price-range { display: flex; gap: .45rem; }
+.laity-vanity-price-range .form-control { flex: 1 1 0; min-width: 0; }
+.laity-vanity-admin .laity-vanity-row-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.laity-vanity-admin .laity-vanity-row-form .form-control,
+.laity-vanity-admin .laity-vanity-row-form .form-select { flex: 1 1 auto; min-width: 0; width: auto; }
+.laity-vanity-admin .laity-vanity-row-form .btn { flex: 0 0 auto; }
+.laity-vanity-admin td .laity-vanity-row-form { min-width: 300px; }
+.laity-vanity-admin .laity-vanity-control-row { display: flex; gap: .45rem; }
+.laity-vanity-admin .laity-vanity-control-row > * { flex: 1 1 0; min-width: 0; }
+.laity-vanity-admin .laity-vanity-control-row > .form-control-color { flex: 0 0 46px; }
+
+/* ---------- 移动端 ---------- */
+@media (max-width: 575.98px) {
+	.laity-vanity-page .nav-pills,
+	.laity-vanity-admin .nav-pills {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: .4rem !important;
+	}
+	.laity-vanity-page .nav-pills .nav-item,
+	.laity-vanity-admin .nav-pills .nav-item { min-width: 0; }
+	.laity-vanity-page .nav-pills .nav-link,
+	.laity-vanity-admin .nav-pills .nav-link {
+		width: 100%;
+		justify-content: center;
+		padding: .4rem .35rem;
+		font-size: .8125rem;
+	}
+	.laity-vanity-number { font-size: 1.55rem; }
+	.laity-vanity-draw-actions form { flex: 1 1 140px; }
+	.laity-vanity-draw-actions .btn { width: 100%; min-width: 0; }
+	.laity-vanity-actions form { flex: 1 1 calc(50% - .25rem); }
+	.laity-vanity-actions .btn { width: 100%; min-width: 0; }
+	.laity-vanity-admin .laity-vanity-control-row { flex-wrap: wrap; }
+	.laity-vanity-admin .laity-vanity-control-row > * { flex: 1 1 calc(50% - .25rem); }
+	.laity-vanity-admin .laity-vanity-control-row > .form-control-color { flex: 0 0 46px; }
+}
+
+/* ---------- v1.0.11 后台排版统一（仅布局，不改配色方向） ---------- */
+.laity-vanity-admin > .card-body { padding: 1rem 1.1rem 1.2rem; }
+.lv-admin-head {
+	display: flex; align-items: center; justify-content: space-between;
+	flex-wrap: wrap; gap: .6rem; margin-bottom: .9rem;
+	padding-bottom: .8rem; border-bottom: 1px solid var(--bs-border-color);
+}
+.lv-admin-head h5 { font-size: 1.05rem; }
+.lv-admin-tabs { margin-bottom: 1rem; padding-bottom: .8rem; border-bottom: 1px solid var(--bs-border-color); }
+.lv-admin-section {
+	border: 1px solid var(--bs-border-color); border-radius: .7rem;
+	padding: .9rem 1rem 1rem; margin-bottom: 1rem; background: var(--bs-body-bg);
+}
+.lv-admin-section-title { font-weight: 700; font-size: .95rem; margin: 0 0 .7rem; }
+.lv-admin-desc { font-size: .8125rem; color: var(--bs-secondary-color); line-height: 1.6; }
+.lv-admin-foot { display: flex; justify-content: flex-end; gap: .5rem; }
+.lv-admin-switch {
+	display: flex; align-items: center; gap: .45rem; height: 100%;
+	border: 1px solid var(--bs-border-color); border-radius: .55rem;
+	padding: .45rem .6rem .45rem 2.6rem; margin: 0; font-size: .875rem;
+}
+.lv-admin-switch .form-check-input { margin-left: -2rem; flex: 0 0 auto; }
+.lv-admin-switch .form-check-label { line-height: 1.3; cursor: pointer; }
+.laity-vanity-admin .form-label { font-weight: 600; color: var(--bs-secondary-color); }
+.lv-admin-filter {
+	background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color);
+	border-radius: .7rem; padding: .8rem; margin: 0 0 1rem; align-items: end;
+}
+.lv-admin-table-wrap {
+	border: 1px solid var(--bs-border-color); border-radius: .7rem;
+	overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: .5rem;
+}
+.lv-admin-table { margin: 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.lv-admin-table thead th {
+	white-space: nowrap; font-size: .78rem; font-weight: 700;
+	color: var(--bs-secondary-color); background: var(--bs-tertiary-bg);
+	border-bottom: 1px solid var(--bs-border-color); padding: .55rem .7rem;
+}
+.lv-admin-table tbody td { padding: .55rem .7rem; vertical-align: middle; }
+.lv-admin-table tbody tr:last-child td { border-bottom: 0; }
+.lv-admin-empty { padding: 2.2rem 1rem !important; }
+.lv-admin-stat .card-body { padding: .9rem .5rem; }
+.lv-admin-ops { min-width: 150px; }
+.lv-admin-ops > form, .lv-admin-ops > details { margin-bottom: .35rem; }
+.lv-admin-ops > form:last-child { margin-bottom: 0; }
+.lv-admin-edit { min-width: 260px; }
+.lv-admin-edit > summary { list-style: none; cursor: pointer; }
+.lv-admin-edit > summary::-webkit-details-marker { display: none; }
+.lv-admin-edit form {
+	border: 1px solid var(--bs-border-color); border-radius: .55rem;
+	padding: .7rem; background: var(--bs-tertiary-bg);
+}
+.laity-vanity-page .lv-admin-edit { min-width: 240px; }
+.laity-vanity-page .lv-admin-edit > summary { list-style: none; cursor: pointer; }
+.laity-vanity-page .lv-admin-edit > summary::-webkit-details-marker { display: none; }
+.laity-vanity-page .lv-admin-edit form {
+	border: 1px solid var(--bs-border-color); border-radius: .55rem;
+	padding: .7rem; background: var(--bs-tertiary-bg);
+}
+@media (max-width: 767.98px) {
+	.laity-vanity-admin > .card-body { padding: .8rem .7rem 1rem; }
+	.lv-admin-section { padding: .75rem .7rem .85rem; }
+	.lv-admin-head .laity-vanity-row-form { width: 100%; }
+	.lv-admin-head .laity-vanity-row-form .btn { flex: 1 1 auto; }
+	.lv-admin-foot .btn { width: 100%; }
+	.lv-admin-edit { min-width: 220px; }
+	.laity-vanity-admin td .laity-vanity-row-form { min-width: 240px; }
+}
+@media (max-width: 575.98px) {
+	/* 后台 tab 变多（8 个）：手机端 4 列两行整齐排列 */
+	.laity-vanity-admin .nav-pills { grid-template-columns: repeat(4, 1fr); }
+	.laity-vanity-admin .nav-pills .nav-link { font-size: .75rem; padding: .4rem .15rem; }
+	.lv-admin-switch { padding: .4rem .45rem .4rem 2.4rem; font-size: .8125rem; }
+}
+/* v1.0.14 无刷新：内容区局部加载状态与抽号结果弹窗 */
+.laity-vanity-loading { opacity: .55; pointer-events: none; transition: opacity .15s ease; }
+.laity-vanity-result-mask {
+	position: fixed; inset: 0; z-index: 1080; display: flex;
+	align-items: center; justify-content: center; padding: 1rem;
+	background: rgba(0, 0, 0, .45);
+}
+.laity-vanity-result-box {
+	width: 100%; max-width: 360px; max-height: 85vh; overflow: auto;
+	padding: 1.25rem; text-align: center;
+}
+.laity-vanity-result-line { font-size: 1.35rem; padding: .2rem 0; }
+
+/* ---------- v1.1.1「我的靓号」页：展示方式 / 上架竞拍 / 我上架的竞拍 ---------- */
+.lv-mine-display {
+	border: 1px solid var(--bs-border-color); border-radius: .7rem;
+	background: var(--bs-tertiary-bg); padding: .8rem; margin-inline: 0;
+}
+.lv-sell > summary { list-style: none; cursor: pointer; }
+.lv-sell > summary::-webkit-details-marker { display: none; }
+.lv-sell[open] > summary { border-color: var(--bs-primary); color: var(--bs-primary); background: var(--lv-primary-soft); }
+.laity-vanity-page .lv-sell-panel {
+	border: 1px solid var(--bs-border-color); border-radius: .7rem;
+	background: var(--bs-tertiary-bg); padding: .8rem; margin-inline: 0;
+}
+.lv-sell-title { font-weight: 700; font-size: .9rem; }
+.laity-vanity-page .lv-sell-panel .form-label { font-weight: 600; color: var(--bs-secondary-color); }
+.laity-vanity-page .lv-sell-panel .input-group-text {
+	min-height: var(--lv-h); padding: .42rem .6rem; font-size: .8125rem;
+	background: var(--bs-body-bg); color: var(--bs-secondary-color);
+	border-color: var(--bs-border-color); border-radius: 0 var(--lv-radius) var(--lv-radius) 0;
+}
+.laity-vanity-page .lv-sell-panel .input-group .form-control { border-radius: var(--lv-radius) 0 0 var(--lv-radius); }
+.laity-vanity-page .lv-sell-panel .form-text { font-size: .75rem; margin-top: .25rem; }
+.lv-sell-note {
+	font-size: .8125rem; line-height: 1.6; color: var(--bs-secondary-color);
+	border: 1px dashed var(--bs-border-color); border-radius: .55rem;
+	background: var(--bs-body-bg); padding: .55rem .7rem;
+}
+.lv-my-auction__number { font-size: 1.6rem; }
+.lv-auction-status {
+	display: inline-flex; align-items: center; flex: 0 0 auto;
+	padding: .22rem .6rem; border-radius: 999px;
+	font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap;
+	background: var(--bs-tertiary-bg); color: var(--bs-secondary-color);
+	border: 1px solid var(--bs-border-color);
+}
+.lv-auction-status--active {
+	background: color-mix(in srgb, var(--bs-primary) 12%, var(--bs-body-bg));
+	color: var(--bs-primary-text-emphasis, var(--bs-primary));
+	border-color: color-mix(in srgb, var(--bs-primary) 38%, transparent);
+}
+.lv-auction-status--settling {
+	background: color-mix(in srgb, var(--bs-warning) 16%, var(--bs-body-bg));
+	color: var(--bs-warning-text-emphasis, #997404);
+	border-color: color-mix(in srgb, var(--bs-warning) 45%, transparent);
+}
+.lv-auction-status--sold {
+	background: color-mix(in srgb, var(--bs-success) 14%, var(--bs-body-bg));
+	color: var(--bs-success-text-emphasis, var(--bs-success));
+	border-color: color-mix(in srgb, var(--bs-success) 40%, transparent);
+}
+.lv-price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; margin-bottom: .7rem; }
+.lv-price-grid__item {
+	border: 1px solid var(--bs-border-color); border-radius: .55rem;
+	background: var(--bs-tertiary-bg); padding: .45rem .6rem; min-width: 0;
+	display: flex; flex-direction: column; gap: .1rem;
+}
+.lv-price-grid__item span { font-size: .75rem; color: var(--bs-secondary-color); }
+.lv-price-grid__item strong { font-size: .95rem; font-variant-numeric: tabular-nums; }
+.lv-price-grid__item--current {
+	grid-column: 1 / -1;
+	background: var(--lv-primary-soft); border-color: var(--lv-primary-border);
+}
+.lv-price-grid__item--current strong { font-size: 1.2rem; color: var(--bs-primary); }
+.lv-price-grid__item--current strong small { font-size: .75rem; font-weight: 600; }
+.lv-price-grid__item em { font-style: normal; font-size: .75rem; color: var(--bs-secondary-color); }
+.lv-my-auction__meta li { padding: .18rem 0; }
+.lv-auction-countdown {
+	display: inline-flex; align-items: center; padding: .14rem .5rem;
+	border-radius: 999px; font-size: .75rem; font-weight: 700; white-space: nowrap;
+	background: color-mix(in srgb, var(--bs-primary) 12%, var(--bs-body-bg));
+	color: var(--bs-primary-text-emphasis, var(--bs-primary));
+	border: 1px solid color-mix(in srgb, var(--bs-primary) 38%, transparent);
+	font-variant-numeric: tabular-nums;
+}
+.lv-auction-countdown:empty { display: none; }
+.laity-vanity-page .lv-my-auction__edit { min-width: 0; }
+@media (max-width: 575.98px) {
+	.lv-mine-display { padding: .7rem; }
+	.laity-vanity-page .lv-sell-panel { padding: .7rem; }
+	.lv-my-auction__number { font-size: 1.4rem; }
+	.laity-vanity-page .lv-sell-panel .input-group-text { padding-inline: .45rem; }
+}
+
+/* ---------- v1.1.2 竞拍大厅最高出价人（头像+用户名） ---------- */
+.lv-auction-leader { min-width: 0; }
+.lv-auction-leader__link { min-width: 0; }
+.lv-auction-leader__name { min-width: 0; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-auction-leader__avatar { width: 24px; height: 24px; object-fit: cover; flex: 0 0 auto; }
+.lv-auction-leader [hidden] { display: none !important; }
+@media (max-width: 575.98px) {
+	.lv-auction-leader__name { max-width: 8rem; }
+}
+.laity-vanity-rank-owner { min-width: 0; }
+.laity-vanity-rank-name { display: inline-block; vertical-align: middle; max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.laity-vanity-rank-owner a { min-width: 0; }
+.laity-vanity-my-rank { flex-wrap: wrap; }
+@media (max-width: 575.98px) {
+  .laity-vanity-rank-owner { order: 2; flex-shrink: 0; }
+  .laity-vanity-rank-row .small { order: 3; width: 100%; padding-left: 2.5rem; }
+  .laity-vanity-rank-name { max-width: 5.5rem; }
+}
+.laity-vanity-state--rank {
+  background: color-mix(in srgb, var(--bs-warning) 18%, var(--bs-body-bg));
+  color: var(--bs-warning-text-emphasis, #997404);
+  border: 1px solid color-mix(in srgb, var(--bs-warning) 45%, transparent);
+}
+.laity-vanity-rank-row .small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.laity-vanity-rank-owner { flex-shrink: 0; }
+
+/* ---------- 最近抽中跑马灯（v1.2.0） ---------- */
+.lv-draw-ticker {
+	display: flex; align-items: center; gap: .6rem;
+	border: 1px solid var(--bs-border-color, #dee2e6);
+	border-radius: .65rem; padding: .42rem .7rem; margin-bottom: 1rem;
+	background: var(--bs-body-bg, #fff); overflow: hidden;
+}
+.lv-draw-ticker__label { flex: 0 0 auto; font-weight: 700; font-size: .85rem; white-space: nowrap; }
+.lv-draw-ticker__empty { font-size: .85rem; color: var(--bs-secondary-color, #6c757d); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-draw-ticker__viewport {
+	flex: 1 1 auto; min-width: 0; overflow: hidden;
+	-webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+	mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+.lv-draw-ticker.is-static .lv-draw-ticker__viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+.lv-draw-ticker__track { display: flex; width: max-content; will-change: transform; }
+.lv-draw-ticker__track.is-running { animation: lv-draw-ticker-scroll linear infinite; }
+.lv-draw-ticker:hover .lv-draw-ticker__track.is-running { animation-play-state: paused; }
+@keyframes lv-draw-ticker-scroll {
+	to { transform: translateX(calc(-1 * var(--lv-ticker-shift, 0px))); }
+}
+.lv-draw-ticker__group { display: flex; align-items: center; gap: 1.75rem; padding-right: 1.75rem; flex: 0 0 auto; box-sizing: border-box; }
+.lv-draw-ticker__item {
+	display: inline-flex; align-items: center; gap: .35rem;
+	white-space: nowrap; text-decoration: none; color: inherit; font-size: .85rem;
+}
+.lv-draw-ticker__item:hover .lv-draw-ticker__name { text-decoration: underline; }
+.lv-draw-ticker__name { max-width: 6rem; overflow: hidden; text-overflow: ellipsis; }
+.lv-draw-ticker__avatar { width: 20px; height: 20px; object-fit: cover; }
+.lv-draw-ticker__item .avatar-xs, .lv-draw-ticker__item img { flex: 0 0 auto; }
+@media (prefers-reduced-motion: reduce) {
+	.lv-draw-ticker__track.is-running { animation: none; }
+}
+
+/* ---------- 自定义大奖抽取（v1.3.0） ---------- */
+.lv-prize-card {
+	text-align: center; border-radius: .85rem; padding: 1rem .9rem .95rem; margin-bottom: 1rem;
+	border: 1px solid #e3c878;
+	background: linear-gradient(180deg, #fff8e1, #fdf3d7);
+	color: #4a3808;
+}
+[data-bs-theme="dark"] .lv-prize-card { background: linear-gradient(180deg, #3a2f14, #2e260f); color: #f3e2ae; border-color: #8a6d2f; }
+.lv-prize-card__head { display: flex; align-items: center; justify-content: center; gap: .5rem; flex-wrap: wrap; }
+.lv-prize-card__title { font-weight: 800; font-size: 1.02rem; }
+.lv-prize-card__round {
+	font-size: .72rem; font-weight: 700; padding: .08rem .45rem; border-radius: 999px;
+	background: #4a3808; color: #ffe9a8;
+}
+.lv-prize-card__number {
+	font-size: clamp(1.9rem, 8vw, 2.6rem); font-weight: 800; letter-spacing: .12em; line-height: 1.15;
+	color: #8a5a00; font-variant-numeric: tabular-nums; word-break: break-all;
+}
+[data-bs-theme="dark"] .lv-prize-card__number { color: #ffd970; }
+.lv-prize-card__number.is-rolling { opacity: .75; }
+.lv-prize-card__meta {
+	display: flex; justify-content: center; flex-wrap: wrap; gap: .35rem 1rem;
+	font-size: .85rem; margin-bottom: .3rem;
+}
+.lv-prize-card__time { margin-bottom: .65rem; }
+.lv-prize-card__action { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.lv-prize-card__btn { min-width: 9.5rem; font-weight: 700; }
+.lv-prize-card__won { font-weight: 800; color: #198754; font-size: 1rem; }
+.lv-prize-card .text-body-secondary { color: inherit !important; opacity: .72; }
+.lv-draw-ticker__prize {
+	display: inline-flex; align-items: center; gap: .15rem; font-size: .72rem; font-weight: 800;
+	padding: .05rem .4rem; border-radius: 999px; background: #f6d365; color: #5c4300;
+}
+@media (prefers-reduced-motion: reduce) {
+	.lv-prize-card__number.is-rolling { opacity: 1; }
+}
+
+/* ---------- v1.3.1 大奖独立页 + 后台全面优化（只布局，不改配色体系） ---------- */
+/* 输入组 % 后缀与输入框同高对齐；datetime/color 控件同高 */
+.laity-vanity-admin .input-group-text { min-height: var(--lv-h); display: inline-flex; align-items: center; }
+.laity-vanity-admin input[type="datetime-local"].form-control { min-height: var(--lv-h); }
+.laity-vanity-admin .form-control-color.form-control-sm { height: var(--lv-h-sm); min-height: var(--lv-h-sm); }
+/* 长用户名/总览值省略不撑表；用户格限宽 */
+.lv-admin-ellipsis { display: inline-block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.lv-admin-user-cell { max-width: 220px; }
+.lv-admin-wrap { overflow-wrap: anywhere; word-break: break-word; min-width: 120px; }
+/* 统计卡大数字不溢出 */
+.lv-admin-stat .fs-4, .lv-admin-stat .fs-5 { overflow-wrap: anywhere; line-height: 1.25; }
+/* 操作列按钮整齐：flex 换行、最小宽一致 */
+.laity-vanity-admin .lv-admin-ops { display: flex; flex-wrap: wrap; gap: .35rem; align-items: flex-start; }
+.laity-vanity-admin .lv-admin-ops > form, .laity-vanity-admin .lv-admin-ops > details { margin-bottom: 0; }
+.laity-vanity-admin .lv-admin-ops .btn { min-width: 64px; }
+/* 库存行内编辑表单：价格框定宽，不再把操作列撑到 300px+ */
+.laity-vanity-admin td .laity-vanity-row-form { min-width: 250px; }
+.laity-vanity-admin td .laity-vanity-row-form input[name="price"] { flex: 0 1 92px; }
+.laity-vanity-admin td .laity-vanity-row-form input[name="to_uid"] { flex: 0 1 96px; }
+.laity-vanity-admin td .laity-vanity-row-form input[name="reason"] { flex: 1 1 90px; }
+/* 开关长标签不挤压 */
+.lv-admin-switch { min-height: var(--lv-h); }
+.lv-admin-switch .form-check-label { overflow-wrap: anywhere; }
+/* 审计日志 grid 列表：时间/用户/动作定宽，详情自适应换行（参考赞助防挤压） */
+.lv-admin-log-list { border: 1px solid var(--bs-border-color); border-radius: .7rem; overflow: hidden; margin-bottom: .5rem; }
+.lv-admin-log-row { display: grid; grid-template-columns: 104px 132px 118px 118px minmax(0, 1fr); gap: .6rem; align-items: center; padding: .55rem .8rem; border-bottom: 1px solid var(--bs-border-color); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.lv-admin-log-row:last-child { border-bottom: 0; }
+.lv-admin-log-row--head { background: var(--bs-tertiary-bg); font-size: .78rem; font-weight: 700; color: var(--bs-secondary-color); white-space: nowrap; }
+.lv-admin-log-time, .lv-admin-log-who, .lv-admin-log-num { white-space: nowrap; }
+.lv-admin-log-action { height: auto; min-height: 20px; padding: 2px 8px; font-size: .75rem; white-space: normal; text-align: center; }
+.lv-admin-log-detail { overflow-wrap: anywhere; word-break: break-word; line-height: 1.5; }
+/* 大奖卡未开启态：入口常显但弱化 */
+.lv-prize-card--off { opacity: .92; }
+.lv-prize-card__number--off { letter-spacing: .3em; opacity: .45; }
+@media (max-width: 767.98px) {
+	.lv-admin-table { font-size: .8125rem; }
+	.lv-admin-table tbody td { padding: .45rem .5rem; }
+	.lv-admin-table thead th { padding: .45rem .5rem; }
+	.lv-admin-ellipsis { max-width: 120px; }
+	.lv-admin-user-cell { max-width: 160px; }
+	.laity-vanity-admin td .laity-vanity-row-form { min-width: 210px; }
+	.lv-admin-edit { min-width: 200px; }
+	/* 日志手机卡片式：第一行时间+用户+金额，第二行动作+详情 */
+	.lv-admin-log-row { grid-template-columns: 1fr auto; grid-template-areas: "time num" "who who" "action detail"; row-gap: .3rem; padding: .65rem .7rem; }
+	.lv-admin-log-row--head { display: none; }
+	.lv-admin-log-time { grid-area: time; }
+	.lv-admin-log-time .d-block { display: inline !important; margin-left: .4rem; }
+	.lv-admin-log-num { grid-area: num; text-align: right; }
+	.lv-admin-log-num .d-block { display: inline !important; margin-left: .4rem; }
+	.lv-admin-log-who { grid-area: who; }
+	.lv-admin-log-who .d-block { display: inline !important; margin-left: .4rem; }
+	.lv-admin-log-row > span:nth-child(3) { grid-area: action; align-self: start; }
+	.lv-admin-log-detail { grid-area: detail; }
+}
+
+/* ---------- v1.3.2 审计日志页：筛选/分组卡片/语义配色 ---------- */
+.lv-log-filter .form-control, .lv-log-filter .form-select, .lv-log-filter .btn { min-height: var(--lv-h, 38px); }
+.lv-log-filter__btns { display: flex; gap: .45rem; flex-wrap: wrap; }
+.lv-log-filter__btns .btn { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+.lv-log-legend { display: flex; flex-wrap: wrap; gap: .35rem .9rem; align-items: center; font-size: .78rem; color: var(--bs-secondary-color); }
+.lv-log-legend__item { display: inline-flex; align-items: center; gap: .32rem; }
+.lv-log-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.08); }
+.lv-log-total { margin-left: auto; font-weight: 600; color: var(--bs-body-color); font-variant-numeric: tabular-nums; }
+.lv-log-day { font-size: .8rem; font-weight: 700; color: var(--bs-secondary-color); margin: 1rem 0 .45rem; display: flex; align-items: center; gap: .6rem; }
+.lv-log-day::after { content: ""; flex: 1; border-top: 1px solid var(--bs-border-color); }
+.lv-log-day:first-child { margin-top: .2rem; }
+.lv-log-card { display: flex; gap: .8rem; align-items: flex-start; padding: .65rem .8rem; margin-bottom: .45rem;
+	border: 1px solid var(--bs-border-color); border-radius: .7rem; background: var(--bs-body-bg); font-variant-numeric: tabular-nums; }
+.lv-log-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .3rem; margin-top: .1rem;
+	padding: .22rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 600; line-height: 1.35;
+	max-width: 152px; white-space: normal; text-align: center; border: 1px solid transparent; }
+.lv-log-main { flex: 1 1 auto; min-width: 0; }
+.lv-log-line { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem; font-size: .9rem; line-height: 1.45; }
+.lv-log-who { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-log-act { color: var(--bs-secondary-color); }
+.lv-log-badge { display: inline-flex; max-width: 100%; }
+.lv-log-amount { font-weight: 700; white-space: nowrap; }
+.lv-log-amount.is-plus { color: #1e7e4f; }
+.lv-log-amount.is-minus { color: #c2413a; }
+.lv-log-sub { display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin-top: .18rem; font-size: .8rem; color: var(--bs-secondary-color); line-height: 1.5; }
+.lv-log-who2 { display: inline-block; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.lv-log-detail { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+.lv-log-time { flex: 0 0 auto; text-align: right; margin-left: auto; }
+.lv-log-rel { display: block; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.lv-log-abs { display: block; font-size: .72rem; color: var(--bs-secondary-color); white-space: nowrap; margin-top: .1rem; }
+.lv-log-empty { text-align: center; padding: 2.6rem 1rem; border: 1px dashed var(--bs-border-color); border-radius: .7rem; }
+.lv-log-empty .ti { font-size: 2rem; color: var(--bs-secondary-color); opacity: .55; display: block; margin-bottom: .5rem; }
+/* 动作语义色：浅底深字柔和高级 */
+.lv-log-tone-gold   { background: #faf0d2; color: #7a5a08; border-color: #ecd9a0; }
+.lv-log-tone-green  { background: #dcf2e4; color: #17663f; border-color: #a9dcc0; }
+.lv-log-tone-blue   { background: #dbeafe; color: #1d4f91; border-color: #aecdf5; }
+.lv-log-tone-violet { background: #e9e2fb; color: #53349e; border-color: #c9b8f2; }
+.lv-log-tone-teal   { background: #d7f0ee; color: #0f5f5c; border-color: #a3d9d5; }
+.lv-log-tone-red    { background: #fbe3e1; color: #93332c; border-color: #f0b8b3; }
+.lv-log-tone-orange { background: #fdeeda; color: #8a5510; border-color: #f3cf9e; }
+.lv-log-tone-indigo { background: #e0e4fb; color: #35449c; border-color: #b6bef0; }
+.lv-log-tone-gray   { background: #eceff3; color: #4b5563; border-color: #d3dae2; }
+[data-bs-theme="dark"] .lv-log-tone-gold   { background: #3d3312; color: #f0d48a; border-color: #6b5a1e; }
+[data-bs-theme="dark"] .lv-log-tone-green  { background: #123324; color: #8fd8ae; border-color: #1f5c3d; }
+[data-bs-theme="dark"] .lv-log-tone-blue   { background: #16283f; color: #9cc4f5; border-color: #274a73; }
+[data-bs-theme="dark"] .lv-log-tone-violet { background: #2a2145; color: #c4b0f2; border-color: #4a3a7d; }
+[data-bs-theme="dark"] .lv-log-tone-teal   { background: #10302f; color: #8fd3cf; border-color: #1d5754; }
+[data-bs-theme="dark"] .lv-log-tone-red    { background: #3a1d1b; color: #f2aaa4; border-color: #6e3530; }
+[data-bs-theme="dark"] .lv-log-tone-orange { background: #3a2a12; color: #f0c48a; border-color: #6e501f; }
+[data-bs-theme="dark"] .lv-log-tone-indigo { background: #1f2447; color: #aeb8f2; border-color: #39427d; }
+[data-bs-theme="dark"] .lv-log-tone-gray   { background: #2a2f36; color: #c3ccd6; border-color: #454e59; }
+[data-bs-theme="dark"] .lv-log-amount.is-plus { color: #6fd598; }
+[data-bs-theme="dark"] .lv-log-amount.is-minus { color: #f08a82; }
+/* 日志页加载细进度条（不闪屏） */
+.lv-log-progress { position: sticky; top: 0; height: 3px; margin: -1px 0 0; border-radius: 3px; overflow: hidden; background: rgba(13,110,253,.15); z-index: 5; }
+.lv-log-progress::before { content: ""; display: block; height: 100%; width: 40%; border-radius: 3px;
+	background: var(--bs-primary, #0d6efd); animation: lv-log-slide 1s ease-in-out infinite; }
+@keyframes lv-log-slide { 0% { transform: translateX(-110%);} 100% { transform: translateX(280%);} }
+@media (max-width: 767.98px) {
+	.lv-log-card { flex-wrap: wrap; gap: .45rem .6rem; padding: .6rem .65rem; }
+	.lv-log-chip { max-width: 46vw; }
+	.lv-log-time { order: 2; }
+	.lv-log-main { order: 3; flex-basis: 100%; }
+	.lv-log-who { max-width: 44vw; }
+	.lv-log-total { margin-left: 0; width: 100%; }
+	.lv-log-filter__btns .btn { flex: 1 1 30%; }
+}
+
+/* ---------- v1.3.3 大奖中奖人 + 抽奖人员 + 历届中奖人 ---------- */
+.lv-prize-people { margin: -.35rem 0 1rem; }
+.lv-prize-winner {
+	display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .4rem .65rem;
+	border: 1px solid #e3c878; border-radius: .75rem; padding: .6rem .8rem; margin-bottom: .7rem;
+	background: linear-gradient(180deg, #fff3cf, #ffe9a8); color: #4a3808; text-align: center;
+}
+[data-bs-theme="dark"] .lv-prize-winner { background: linear-gradient(180deg, #4a3a12, #3a2f14); color: #f3e2ae; border-color: #8a6d2f; }
+.lv-prize-winner--waiting { background: var(--bs-body-bg, #fff); border-color: var(--bs-border-color, #dee2e6); color: inherit; }
+.lv-prize-winner__label { font-weight: 800; font-size: .85rem; white-space: nowrap; }
+.lv-prize-winner__waiting-text { font-size: .88rem; color: var(--bs-secondary-color, #6c757d); }
+.lv-prize-winner__user, .lv-prize-history__user {
+	display: inline-flex; align-items: center; gap: .4rem; min-width: 0;
+	color: inherit; text-decoration: none; font-size: .95rem;
+}
+.lv-prize-winner__user:hover .lv-prize-people__name, .lv-prize-history__user:hover .lv-prize-people__name { text-decoration: underline; }
+.lv-prize-winner__meta { font-size: .78rem; opacity: .75; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lv-prize-people__head { display: flex; align-items: center; gap: .6rem; margin: .2rem 0 .5rem; }
+.lv-prize-people__head--past { margin-top: .85rem; }
+.lv-prize-people__title { font-weight: 700; font-size: .92rem; white-space: nowrap; }
+.lv-prize-people__total { font-size: .8rem; color: var(--bs-secondary-color, #6c757d); font-variant-numeric: tabular-nums; }
+.lv-prize-people__empty {
+	border: 1px dashed var(--bs-border-color, #dee2e6); border-radius: .65rem;
+	padding: .7rem; text-align: center; font-size: .85rem; color: var(--bs-secondary-color, #6c757d);
+}
+.lv-prize-people__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: .45rem; }
+.lv-prize-person {
+	display: flex; align-items: center; gap: .45rem; min-width: 0;
+	border: 1px solid var(--bs-border-color, #dee2e6); border-radius: .65rem;
+	padding: .42rem .55rem; color: inherit; text-decoration: none; background: var(--bs-body-bg, #fff);
+}
+.lv-prize-person:hover { border-color: #d9b64f; }
+.lv-prize-person--win { border-color: #e3c878; background: linear-gradient(180deg, #fff8e1, #fdf3d7); color: #4a3808; }
+[data-bs-theme="dark"] .lv-prize-person--win { background: linear-gradient(180deg, #3a2f14, #2e260f); color: #f3e2ae; }
+.lv-prize-person--me { box-shadow: inset 0 0 0 1.5px var(--bs-primary, #0d6efd); }
+.lv-prize-person__main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.lv-prize-person__name-row { display: inline-flex; align-items: center; gap: .3rem; min-width: 0; font-size: .86rem; }
+.lv-prize-people__name { max-width: 7.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-prize-person__me {
+	flex: 0 0 auto; font-size: .66rem; font-weight: 700; line-height: 1.4;
+	padding: 0 .32rem; border-radius: 999px; background: var(--bs-primary, #0d6efd); color: #fff;
+}
+.lv-prize-person__time { font-size: .72rem; color: var(--bs-secondary-color, #6c757d); white-space: nowrap; }
+.lv-prize-person--win .lv-prize-person__time { color: inherit; opacity: .7; }
+.lv-prize-person__result {
+	flex: 0 0 auto; display: inline-flex; align-items: center; gap: .15rem;
+	font-size: .7rem; font-weight: 700; padding: .08rem .42rem; border-radius: 999px;
+	background: var(--bs-tertiary-bg, #e9ecef); color: var(--bs-secondary-color, #6c757d); white-space: nowrap;
+}
+.lv-prize-person__result--win { background: #f6d365; color: #5c4300; }
+.lv-prize-people__avatar { object-fit: cover; flex: 0 0 auto; }
+.lv-prize-person .avatar-sm, .lv-prize-history__row .avatar-xs, .lv-prize-winner .avatar-sm { flex: 0 0 auto; }
+.lv-prize-history { border: 1px solid var(--bs-border-color, #dee2e6); border-radius: .65rem; overflow: hidden; }
+.lv-prize-history__row {
+	display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .6rem;
+	padding: .45rem .65rem; font-size: .86rem; border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+}
+.lv-prize-history__row:last-child { border-bottom: 0; }
+.lv-prize-history__round {
+	flex: 0 0 auto; font-size: .7rem; font-weight: 700; padding: .08rem .42rem; border-radius: 999px;
+	background: #4a3808; color: #ffe9a8; white-space: nowrap;
+}
+.lv-prize-history__time { margin-left: auto; font-size: .75rem; color: var(--bs-secondary-color, #6c757d); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* 后台参与记录中奖行醒目 */
+.lv-admin-prize-winner-row > td { background: #fff6d9 !important; }
+[data-bs-theme="dark"] .lv-admin-prize-winner-row > td { background: #3a2f14 !important; }
+@media (max-width: 575.98px) {
+	.lv-prize-people__grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+	.lv-prize-people__name { max-width: 5.6rem; }
+	.lv-prize-winner { padding: .55rem .6rem; }
+	.lv-prize-history__time { margin-left: 0; }
+}
+
+/* ---------- v1.3.4 大奖中奖/未中奖展示优化 ---------- */
+/* 中奖人卡：香槟金渐变边框 + 微光 + 皇冠 + 头像金圈角标 */
+.lv-prize-winner {
+	position: relative; overflow: hidden; isolation: isolate;
+	gap: .45rem .8rem; padding: .75rem 1rem;
+	border: 1.5px solid transparent; border-radius: .85rem;
+	background:
+		linear-gradient(180deg, #fff6d9, #ffeeb8) padding-box,
+		linear-gradient(120deg, #b8860b, #f6d365 35%, #fff3cf 55%, #d9a92f 80%, #b8860b) border-box;
+	box-shadow: 0 4px 18px rgba(217, 169, 47, .28), inset 0 1px 0 rgba(255,255,255,.75);
+}
+.lv-prize-winner::after {
+	content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+	background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 48%, transparent 62%);
+	background-size: 250% 100%; background-position: 120% 0;
+	animation: lv-prize-shine 3.6s ease-in-out infinite;
+}
+@keyframes lv-prize-shine { 0%, 55% { background-position: 120% 0; } 90%, 100% { background-position: -60% 0; } }
+[data-bs-theme="dark"] .lv-prize-winner {
+	background:
+		linear-gradient(180deg, #4a3a12, #3a2f14) padding-box,
+		linear-gradient(120deg, #8a6d2f, #d9a92f 40%, #ffe9a8 58%, #8a6d2f) border-box;
+	box-shadow: 0 4px 18px rgba(0,0,0,.45);
+}
+.lv-prize-winner--waiting {
+	background: var(--bs-body-bg, #fff); border: 1px dashed var(--bs-border-color, #dee2e6);
+	box-shadow: none; padding: .6rem .8rem;
+}
+.lv-prize-winner--waiting::after { content: none; animation: none; }
+.lv-prize-winner__spark { position: absolute; top: .45rem; color: #d9a92f; opacity: .75; font-size: .95rem; pointer-events: none; }
+.lv-prize-winner__spark--l { left: .6rem; }
+.lv-prize-winner__spark--r { right: .6rem; }
+.lv-prize-winner__crown {
+	flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%;
+	display: inline-flex; align-items: center; justify-content: center;
+	background: linear-gradient(180deg, #f6d365, #e0aa2e); color: #5c4300; font-size: 1.15rem;
+	box-shadow: 0 2px 8px rgba(217,169,47,.5), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.lv-prize-winner__avatarwrap { position: relative; flex: 0 0 auto; display: inline-flex; }
+.lv-prize-winner__avatarwrap .avatar-md, .lv-prize-winner__avatarwrap img {
+	border-radius: 50%; box-shadow: 0 0 0 2.5px #f6d365, 0 0 0 4.5px rgba(217,169,47,.45);
+}
+.lv-prize-winner__corner {
+	position: absolute; right: -14px; bottom: -7px; z-index: 1;
+	display: inline-flex; align-items: center; gap: .1rem;
+	font-size: .62rem; font-weight: 800; line-height: 1.5; padding: 0 .38rem;
+	border-radius: 999px; background: linear-gradient(180deg, #f6d365, #e8b93c); color: #5c4300;
+	box-shadow: 0 1px 5px rgba(92,67,0,.35); white-space: nowrap;
+}
+.lv-prize-winner__who { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.3; min-width: 0; }
+.lv-prize-winner__name { font-size: 1.02rem; max-width: 10rem; }
+.lv-prize-winner__congrats { font-size: .8rem; font-weight: 700; color: #8a5a00; white-space: nowrap; }
+[data-bs-theme="dark"] .lv-prize-winner__congrats { color: #ffd970; }
+.lv-prize-winner__prize { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; justify-content: center; }
+.lv-prize-winner__number {
+	font-size: clamp(1.45rem, 5.5vw, 1.9rem); font-weight: 800; letter-spacing: .1em; line-height: 1.1;
+	color: #8a5a00; font-variant-numeric: tabular-nums; word-break: break-all;
+}
+[data-bs-theme="dark"] .lv-prize-winner__number { color: #ffd970; }
+.lv-prize-winner__meta { flex-basis: 100%; }
+/* 参与墙：间距/对齐微调，未中头像保持清晰 */
+.lv-prize-people__grid { gap: .5rem; }
+.lv-prize-person { padding: .48rem .6rem; border-radius: .7rem; transition: border-color .15s ease, box-shadow .15s ease; }
+.lv-prize-person__avatarwrap { flex: 0 0 auto; display: inline-flex; }
+.lv-prize-person--miss .lv-prize-person__avatarwrap img,
+.lv-prize-person--miss .lv-prize-person__avatarwrap .avatar-sm { filter: none; opacity: 1; }
+.lv-prize-person--win { border: 1.5px solid #e3c878; box-shadow: 0 2px 10px rgba(217,169,47,.22); }
+.lv-prize-person--win .lv-prize-person__avatarwrap .avatar-sm,
+.lv-prize-person--win .lv-prize-person__avatarwrap img {
+	border-radius: 50%; box-shadow: 0 0 0 2px #f6d365, 0 0 0 3.5px rgba(217,169,47,.4);
+}
+.lv-prize-person--me { border-color: var(--bs-primary, #0d6efd); box-shadow: inset 0 0 0 1.5px var(--bs-primary, #0d6efd); background: color-mix(in srgb, var(--bs-primary, #0d6efd) 6%, var(--bs-body-bg, #fff)); }
+.lv-prize-person--me-win { border-color: #d9a92f; box-shadow: inset 0 0 0 1.5px #d9a92f, 0 2px 12px rgba(217,169,47,.35); }
+.lv-prize-person__result { font-size: .7rem; padding: .12rem .5rem; }
+.lv-prize-person__result--win { background: linear-gradient(180deg, #f9dc7e, #f0c94e); color: #5c4300; box-shadow: inset 0 1px 0 rgba(255,255,255,.7); }
+.lv-prize-person__result--miss { background: var(--bs-tertiary-bg, #eef0f2); color: var(--bs-secondary-color, #6c757d); font-weight: 600; }
+.lv-prize-person__result .ti { font-size: .8rem; }
+[data-bs-theme="dark"] .lv-prize-person__result--miss { background: rgba(255,255,255,.09); }
+/* 历届中奖金色点缀统一 */
+.lv-prize-history__row { background: linear-gradient(90deg, rgba(246,211,101,.14), transparent 55%); }
+.lv-prize-history__crown { flex: 0 0 auto; color: #d9a92f; font-size: .95rem; }
+[data-bs-theme="dark"] .lv-prize-history__row { background: linear-gradient(90deg, rgba(246,211,101,.1), transparent 55%); }
+/* 自己结果反馈 */
+.lv-prize-card__won { color: #8a5a00; font-size: 1.05rem; }
+[data-bs-theme="dark"] .lv-prize-card__won { color: #ffd970; }
+.lv-prize-card__miss { font-weight: 700; font-size: .95rem; opacity: .85; }
+.lv-prize-card__miss-hint { font-size: .82rem; opacity: .68; margin-top: -.25rem; }
+/* 中奖庆祝撒花（JS DOM 构建，轻量） */
+.lv-prize-card { position: relative; overflow: hidden; }
+.lv-prize-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.lv-prize-confetti__piece {
+	position: absolute; top: -12px; width: 7px; height: 11px; border-radius: 2px; opacity: 0;
+	animation: lv-prize-fall 2.4s ease-in forwards;
+}
+@keyframes lv-prize-fall {
+	0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+	85% { opacity: 1; }
+	100% { transform: translateY(340px) rotate(560deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.lv-prize-winner::after { animation: none; }
+	.lv-prize-confetti { display: none; }
+	.lv-prize-person { transition: none; }
+}
+@media (max-width: 575.98px) {
+	.lv-prize-winner { padding: .65rem .6rem; gap: .4rem .6rem; }
+	.lv-prize-winner__crown { width: 32px; height: 32px; font-size: 1rem; }
+	.lv-prize-winner__name { max-width: 7rem; }
+	.lv-prize-winner__congrats { white-space: normal; }
+	.lv-prize-people__grid { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: .42rem; }
+}
+/* 后台参与记录结果胶囊与前台一致 */
+.lv-admin-prize-result {
+	display: inline-flex; align-items: center; gap: .18rem; white-space: nowrap;
+	font-size: .75rem; font-weight: 700; padding: .14rem .55rem; border-radius: 999px;
+}
+.lv-admin-prize-result--win { background: linear-gradient(180deg, #f9dc7e, #f0c94e); color: #5c4300; }
+.lv-admin-prize-result--miss { background: var(--bs-tertiary-bg, #eef0f2); color: var(--bs-secondary-color, #6c757d); font-weight: 600; }
+[data-bs-theme="dark"] .lv-admin-prize-result--miss { background: rgba(255,255,255,.09); }
+/* v1.3.4 手机修正：结果胶囊下移，避免挤掉用户名/时间；角标不压文案 */
+.lv-prize-winner__corner { right: -8px; }
+.lv-prize-winner__who { padding-left: .3rem; }
+@media (max-width: 575.98px) {
+	.lv-prize-person { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .45rem; row-gap: .28rem; align-items: center; }
+	.lv-prize-person__result { grid-column: 2; justify-self: start; }
+	.lv-prize-people__name { max-width: 6.2rem; }
+	.lv-prize-winner__name { max-width: 7rem; }
+}
+
+/* ---------- v1.3.5 我的记录：统计卡/类型胶囊/分组卡片 ---------- */
+.lv-rec-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-bottom: .8rem; }
+.lv-rec-stat { border: 1px solid var(--bs-border-color); border-radius: .7rem; padding: .55rem .7rem; min-width: 0; background: var(--bs-body-bg); }
+.lv-rec-stat--win { border-color: #e3c878; background: linear-gradient(180deg, #fff8e1, #fff3cf); }
+[data-bs-theme="dark"] .lv-rec-stat--win { border-color: #8a6d2f; background: linear-gradient(180deg, #3a2f14, #332a12); }
+.lv-rec-stat__label { display: flex; align-items: center; gap: .3rem; font-size: .78rem; color: var(--bs-secondary-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-rec-stat__num { display: block; margin-top: .15rem; font-size: 1.15rem; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.lv-rec-stat__num small { font-size: .72rem; font-weight: 600; color: var(--bs-secondary-color); margin-left: .25rem; }
+.lv-rec-stat__num.is-spend { color: #c2413a; }
+.lv-rec-stat__num.is-income { color: #1e7e4f; }
+.lv-rec-stat__num.is-win { color: #8a6508; }
+[data-bs-theme="dark"] .lv-rec-stat__num.is-spend { color: #f08a82; }
+[data-bs-theme="dark"] .lv-rec-stat__num.is-income { color: #6fd598; }
+[data-bs-theme="dark"] .lv-rec-stat__num.is-win { color: #f0d48a; }
+.lv-rec-cats { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .7rem; }
+.lv-rec-cat { display: inline-flex; align-items: center; gap: .32rem; padding: .32rem .7rem; border-radius: 999px;
+	border: 1px solid var(--bs-border-color); color: var(--bs-body-color); text-decoration: none; font-size: .85rem; line-height: 1.3; }
+.lv-rec-cat:hover { border-color: var(--bs-primary); color: var(--bs-primary); }
+.lv-rec-cat.is-active { background: rgba(13,110,253,.14); border-color: var(--bs-primary); color: var(--bs-body-color); font-weight: 700; }
+.lv-rec-filter .form-control, .lv-rec-filter .form-select, .lv-rec-filter .btn { min-height: var(--lv-h, 38px); }
+.lv-rec-filter__btns .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; }
+.lv-rec-total { display: flex; align-items: flex-end; justify-content: flex-end; font-size: .82rem; font-weight: 600; color: var(--bs-secondary-color); font-variant-numeric: tabular-nums; padding-bottom: .45rem; }
+.lv-rec-card { display: flex; gap: .8rem; align-items: flex-start; padding: .65rem .8rem; margin-bottom: .45rem;
+	border: 1px solid var(--bs-border-color); border-radius: .7rem; background: var(--bs-body-bg); font-variant-numeric: tabular-nums; }
+.lv-rec-card.is-won { border-color: #e3c878; background: linear-gradient(180deg, #fff8e1, #fff3cf); }
+[data-bs-theme="dark"] .lv-rec-card.is-won { border-color: #8a6d2f; background: linear-gradient(180deg, #3a2f14, #332a12); }
+.lv-rec-card.is-refunded { opacity: .82; }
+.lv-rec-main { flex: 1 1 auto; min-width: 0; }
+.lv-rec-line { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem; min-height: 1.45rem; }
+.lv-rec-round { font-size: .78rem; color: var(--bs-secondary-color); white-space: nowrap; }
+.lv-rec-status { font-size: .72rem; font-weight: 600; padding: .12rem .5rem; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+.lv-rec-status--pending { background: #fdeeda; color: #8a5510; border-color: #f3cf9e; }
+.lv-rec-status--failed { background: #fbe3e1; color: #93332c; border-color: #f0b8b3; }
+.lv-rec-status--refunded { background: #fdeeda; color: #8a5510; border-color: #f3cf9e; }
+[data-bs-theme="dark"] .lv-rec-status--pending, [data-bs-theme="dark"] .lv-rec-status--refunded { background: #3a2a12; color: #f0c48a; border-color: #6e501f; }
+[data-bs-theme="dark"] .lv-rec-status--failed { background: #3a1d1b; color: #f2aaa4; border-color: #6e3530; }
+.lv-rec-sub { margin-top: .18rem; font-size: .78rem; color: var(--bs-secondary-color); overflow-wrap: anywhere; word-break: break-word; }
+.lv-rec-side { flex: 0 0 auto; text-align: right; margin-left: auto; }
+.lv-rec-amount { display: block; font-size: 1rem; font-weight: 800; white-space: nowrap; }
+.lv-rec-amount small { font-size: .72rem; font-weight: 600; color: var(--bs-secondary-color); margin-left: .25rem; }
+.lv-rec-amount.is-plus { color: #1e7e4f; }
+.lv-rec-amount.is-minus { color: #c2413a; }
+.lv-rec-amount.is-free, .lv-rec-amount.is-refunded { color: var(--bs-secondary-color); }
+.lv-rec-amount.is-refunded { text-decoration: line-through; }
+[data-bs-theme="dark"] .lv-rec-amount.is-plus { color: #6fd598; }
+[data-bs-theme="dark"] .lv-rec-amount.is-minus { color: #f08a82; }
+.lv-rec-rel { display: block; font-size: .82rem; font-weight: 600; white-space: nowrap; margin-top: .1rem; }
+.lv-rec-abs { display: block; font-size: .72rem; color: var(--bs-secondary-color); white-space: nowrap; margin-top: .08rem; }
+.lv-rec-empty .btn { margin: 0 .2rem; }
+@media (max-width: 767.98px) {
+	.lv-rec-stats { grid-template-columns: repeat(2, 1fr); }
+	.lv-rec-card { flex-wrap: wrap; gap: .45rem .6rem; padding: .6rem .65rem; }
+	.lv-rec-side { order: 2; }
+	.lv-rec-main { order: 3; flex-basis: 100%; }
+	.lv-rec-total { justify-content: flex-start; padding-bottom: 0; }
+	.lv-rec-stat__num { font-size: 1.05rem; }
+}
+
+/* ===== v1.4.0 大奖轮次管理 / 付费追加 ===== */
+.lv-time-presets { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .35rem; }
+.lv-time-presets .btn { padding: .1rem .45rem; font-size: .72rem; border-radius: 999px; }
+.lv-prize-round { border: 1px solid var(--bs-border-color, #dee2e6); border-radius: .75rem; padding: .8rem .9rem; margin-bottom: .7rem; background: var(--bs-body-bg, #fff); }
+.lv-prize-round.is-current { border-color: rgba(13, 110, 253, .55); box-shadow: 0 0 0 2px rgba(13, 110, 253, .14); }
+.lv-prize-round.is-won { border-color: rgba(201, 162, 39, .55); background: linear-gradient(180deg, rgba(255, 243, 205, .35), transparent 55%); }
+.lv-prize-round__head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.lv-prize-round__title { font-weight: 600; min-width: 0; }
+.lv-prize-round__current { font-size: .7rem; font-weight: 700; color: #fff; background: #0d6efd; border-radius: 999px; padding: .08rem .5rem; }
+.lv-prize-round__status { margin-left: auto; font-size: .72rem; font-weight: 700; border-radius: 999px; padding: .14rem .6rem; white-space: nowrap; }
+.lv-prize-round__status--running { background: #d1e7dd; color: #0a3622; }
+.lv-prize-round__status--not_started { background: #cfe2ff; color: #052c65; }
+.lv-prize-round__status--ended, .lv-prize-round__status--disabled { background: #e9ecef; color: #495057; }
+.lv-prize-round__status--won { background: linear-gradient(90deg, #f6d365, #d4a017); color: #4a3200; }
+.lv-prize-round__meta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .5rem 0; font-size: .82rem; color: var(--bs-secondary-color, #6c757d); }
+.lv-prize-round__meta .ti { margin-right: .25rem; }
+.lv-prize-round__extend { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; padding-top: .55rem; border-top: 1px dashed var(--bs-border-color, #dee2e6); }
+.lv-prize-round__quick { display: flex; flex-wrap: wrap; gap: .35rem; }
+.lv-prize-round__custom { display: flex; gap: .35rem; align-items: center; }
+.lv-prize-round__custom input[type="datetime-local"] { width: auto; }
+.lv-prize-round__edit { margin-top: .55rem; }
+.lv-prize-round__edit > summary { cursor: pointer; font-size: .85rem; font-weight: 600; color: #0d6efd; list-style: none; }
+.lv-prize-round__edit > summary::-webkit-details-marker { display: none; }
+.lv-prize-extra-badge { font-size: .65rem; font-weight: 700; color: #664d03; background: #fff3cd; border: 1px solid #ffecb5; border-radius: 999px; padding: .02rem .4rem; white-space: nowrap; vertical-align: middle; }
+.lv-prize-card__extended { display: inline-block; margin-left: .5rem; color: #0a58ca; font-weight: 600; }
+html[data-bs-theme="dark"] .lv-prize-round__status--running { background: #0f5132; color: #d1e7dd; }
+html[data-bs-theme="dark"] .lv-prize-round__status--not_started { background: #084298; color: #cfe2ff; }
+html[data-bs-theme="dark"] .lv-prize-round__status--ended, html[data-bs-theme="dark"] .lv-prize-round__status--disabled { background: #343a40; color: #ced4da; }
+html[data-bs-theme="dark"] .lv-prize-extra-badge { background: #664d03; color: #ffecb5; border-color: #997404; }
+@media (max-width: 575.98px) {
+	.lv-prize-round { padding: .7rem; }
+	.lv-prize-round__status { margin-left: 0; }
+	.lv-prize-round__extend { flex-direction: column; align-items: stretch; }
+	.lv-prize-round__quick .btn { flex: 1 1 40%; }
+	.lv-prize-round__custom input[type="datetime-local"] { flex: 1 1 auto; min-width: 0; }
+	.lv-prize-card__extended { display: block; margin-left: 0; margin-top: .25rem; }
+}
+
+/* ===== v1.4.1 后台大奖页整合：三子 tab / 当前轮主卡分组 / 历史折叠行 ===== */
+.lv-prize-subtabs { margin-bottom: .9rem; }
+.lv-prize-subtabs .nav-link { border: 1px solid var(--bs-border-color, #dee2e6); color: var(--bs-body-color); background: var(--bs-body-bg, #fff); font-size: .9rem; padding: .42rem .85rem; }
+.lv-prize-subtabs .nav-link:hover { border-color: rgba(13,110,253,.5); color: var(--bs-body-color); }
+.lv-prize-subtabs .nav-link.active { background: rgba(13,110,253,.14) !important; border-color: rgba(13,110,253,.55); color: var(--bs-body-color) !important; font-weight: 700; }
+.lv-prize-subtabs__count { display: inline-block; min-width: 1.25rem; padding: 0 .32rem; border-radius: 999px; background: var(--bs-tertiary-bg, #e9ecef); color: var(--bs-secondary-color, #6c757d); font-size: .72rem; font-weight: 700; text-align: center; vertical-align: 1px; }
+.lv-prize-subtabs .nav-link.active .lv-prize-subtabs__count { background: rgba(13,110,253,.2); color: var(--bs-body-color); }
+.lv-prize-current__head { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.lv-prize-current__head .lv-prize-round__status { margin-left: auto; }
+.lv-prize-current__summary { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; margin: .55rem 0 .3rem; font-size: .86rem; color: var(--bs-secondary-color, #6c757d); font-variant-numeric: tabular-nums; }
+.lv-prize-current__summary .ti { margin-right: .28rem; }
+.lv-prize-group { margin-top: .95rem; padding-top: .8rem; border-top: 1px solid var(--bs-border-color, #dee2e6); }
+.lv-prize-group__title { font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--bs-secondary-color, #6c757d); margin-bottom: .55rem; }
+.lv-prize-current__foot { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--bs-border-color, #dee2e6); }
+.lv-prize-round--fold { padding: 0; margin-bottom: .55rem; }
+.lv-prize-round__summary { display: block; padding: .65rem .9rem; cursor: pointer; list-style: none; }
+.lv-prize-round__summary::-webkit-details-marker { display: none; }
+.lv-prize-round__summary .lv-prize-round__head { display: flex; }
+.lv-prize-round__summary .lv-prize-round__meta { display: flex; margin: .35rem 0 0; }
+.lv-prize-round__summary:hover { background: rgba(13,110,253,.04); border-radius: .75rem; }
+.lv-prize-round--fold[open] > .lv-prize-round__summary { border-bottom: 1px solid var(--bs-border-color, #dee2e6); border-radius: .75rem .75rem 0 0; }
+.lv-prize-round--fold > .lv-prize-round__extend, .lv-prize-round--fold > .lv-prize-round__edit, .lv-prize-round--fold > .small { margin-left: .9rem; margin-right: .9rem; }
+.lv-prize-round--fold > .small { padding: .6rem 0; }
+.lv-prize-round--fold > .lv-prize-round__edit { margin-bottom: .8rem; }
+@media (max-width: 575.98px) {
+	.lv-prize-subtabs .nav-item { flex: 1 1 0; }
+	.lv-prize-subtabs .nav-link { width: 100%; text-align: center; padding: .42rem .15rem; font-size: .8rem; white-space: nowrap; }
+	.lv-prize-subtabs .nav-link .ti { margin-right: .15rem !important; }
+	.lv-prize-current__foot .btn { flex: 1 1 auto; }
+	.lv-prize-round__summary { padding: .6rem .7rem; }
+	.lv-prize-round--fold > .lv-prize-round__extend, .lv-prize-round--fold > .lv-prize-round__edit, .lv-prize-round--fold > .small { margin-left: .7rem; margin-right: .7rem; }
+}
+
+/* ---------- v1.4.2 大奖卡说明文案与排版微调（只间距/分组，不改配色/号码/按钮） ---------- */
+.lv-prize-card { padding: .85rem .9rem .8rem; }
+.lv-prize-card__meta { gap: .2rem .9rem; line-height: 1.55; margin-bottom: .2rem; }
+.lv-prize-card__meta-break { flex-basis: 100%; height: 0; }
+.lv-prize-card__time { margin-bottom: .5rem; line-height: 1.55; }
+.lv-prize-card__action { gap: .42rem; }
+.lv-prize-card__miss-hint { margin-top: -.12rem; line-height: 1.5; }
+
+/* ---------- v1.4.4 后台库存勾选批量删除 ---------- */
+.lv-batch-bar {
+	display: flex; align-items: center; flex-wrap: wrap; gap: .5rem;
+	border: 1px solid rgba(var(--bs-danger-rgb), .35); background: rgba(var(--bs-danger-rgb), .06);
+	border-radius: .7rem; padding: .55rem .8rem; margin: 0 0 .7rem;
+}
+.lv-batch-bar[hidden] { display: none; }
+.lv-batch-bar__text { font-size: .875rem; font-weight: 600; margin-right: auto; }
+.lv-admin-table .lv-check-col { width: 2.2rem; text-align: center; }
+.lv-admin-table .lv-check-col .form-check-input { width: 1.05rem; height: 1.05rem; margin: 0; cursor: pointer; vertical-align: middle; }
+.lv-admin-table tr.lv-row-checked td { background: rgba(var(--bs-primary-rgb), .06); }
+.lv-admin-table .lv-cell-ellipsis { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 575.98px) {
+	.lv-batch-bar .btn { flex: 1 1 auto; }
+	.lv-batch-bar__text { flex-basis: 100%; margin-right: 0; }
+	.lv-admin-table .lv-cell-ellipsis { max-width: 7rem; }
+}
+
+/* v1.5.0 后台瘦身：折叠设置组 + 紧凑搜索工具条 */
+.lv-admin-tabs .nav-link { white-space: nowrap; }
+details.lv-fold { padding: 0; }
+details.lv-fold > summary.lv-fold__head {
+	display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+	list-style: none; cursor: pointer; margin: 0; padding: .8rem 1rem;
+}
+details.lv-fold > summary::-webkit-details-marker { display: none; }
+details.lv-fold > summary:hover { color: var(--bs-primary); }
+.lv-fold__chev { transition: transform .18s ease; color: var(--bs-secondary-color); flex: 0 0 auto; }
+details.lv-fold[open] > summary .lv-fold__chev { transform: rotate(180deg); }
+details.lv-fold > .lv-fold__body { padding: 0 1rem 1rem; }
+details.lv-fold > .lv-fold__body > .row:last-child,
+details.lv-fold > .lv-fold__body > .row.mb-3:last-child { margin-bottom: 0 !important; }
+.lv-tool { padding: .65rem .8rem; }
+.lv-tool__row, .lv-tool__more {
+	display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+}
+.lv-tool__more { margin-top: .5rem; }
+.lv-tool__more[hidden] { display: none; }
+.lv-tool__grow { flex: 1 1 180px; min-width: 140px; }
+.lv-tool__sel { flex: 0 1 170px; min-width: 120px; }
+.lv-tool__sel-sm { flex: 0 1 110px; min-width: 90px; }
+.lv-tool .btn { white-space: nowrap; }
+.lv-tool > .small { margin-top: .45rem; }
+.lv-log-filter .lv-log-filter__btns { display: flex; gap: .5rem; flex-wrap: wrap; }
+@media (max-width: 767.98px) {
+	details.lv-fold > summary.lv-fold__head { padding: .7rem .8rem; }
+	details.lv-fold > .lv-fold__body { padding: 0 .8rem .85rem; }
+	.lv-tool__grow { flex-basis: 100%; }
+	.lv-tool__sel, .lv-tool__sel-sm { flex: 1 1 42%; }
+	.lv-tool .btn { flex: 1 1 auto; }
+	.lv-log-filter .lv-log-filter__btns { flex: 1 1 100%; }
+	.lv-log-filter .lv-log-filter__btns .btn { flex: 1 1 auto; }
+}
+@media (max-width: 575.98px) {
+	/* 后台 tab 9 个：手机端 3 列三行，图标+文字不挤 */
+	.laity-vanity-admin .lv-admin-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+	.laity-vanity-admin .lv-admin-tabs .nav-link { text-align: center; }
+}

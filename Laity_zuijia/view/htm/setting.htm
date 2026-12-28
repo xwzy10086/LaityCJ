@@ -1,0 +1,133 @@
+<?php include _include(ADMIN_PATH . 'view/htm/header.inc.htm');?>
+<div class="container">
+  <div class="x-card card">
+    <div class="card-body">
+      <h3 class="card-title"><i class="ti ti-medal"></i> <?php echo lang('ai_br_setting_title');?></h3>
+      <p class="text-muted mb-4"><?php echo lang('ai_br_setting_desc');?></p>
+
+      <form method="post" id="ai_br_setting_form" action="<?php echo esc_attr(admin_plugin_setting_url('Laity_zuijia'));?>">
+        <?php echo CsrfService::input();?>
+
+        <div class="mb-3">
+          <label class="form-label"><?php echo lang('ai_br_enabled');?></label>
+          <label class="form-check form-switch">
+            <input type="checkbox" class="form-check-input" name="enabled" value="1" <?php if (!empty($ai_br_settings['enabled'])) echo 'checked';?>>
+            <span class="form-check-label"><?php echo lang('ai_br_enabled_help');?></span>
+          </label>
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <label class="form-label mb-0"><i class="ti ti-users"></i> <?php echo lang('ai_br_permission_groups');?></label>
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-muted small" id="ai_br_group_count"></span>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="ai_br_group_all">
+                <i class="ti ti-checks"></i> <?php echo lang('ai_br_select_all');?>
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="ai_br_group_none">
+                <i class="ti ti-trash"></i> <?php echo lang('ai_br_clear');?>
+              </button>
+            </div>
+          </div>
+          <div class="form-hint mb-3"><?php echo lang('ai_br_permission_groups_help');?></div>
+          <div class="ai-br-group-panel">
+            <div class="row g-2">
+              <?php foreach ($ai_br_groups as $_group): $_gid = intval($_group['gid']); ?>
+              <div class="col-12 col-sm-6 col-xl-4">
+                <label class="ai-br-group-item">
+                  <input class="form-check-input ai-br-group-check" type="checkbox" name="allowed_gids[]" value="<?php echo $_gid;?>" <?php if (in_array($_gid, $ai_br_selected_gids, true)) echo 'checked';?>>
+                  <span class="ai-br-group-name"><?php echo esc_html($_group['name'] ?? '');?></span>
+                </label>
+              </div>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="ai_br_reward_type"><?php echo lang('ai_br_reward_type');?></label>
+            <select class="form-select" id="ai_br_reward_type" name="reward_type">
+              <option value="credits" <?php if (($ai_br_settings['reward_type'] ?? 'credits') === 'credits') echo 'selected';?>><?php echo lang('ai_br_credits');?></option>
+              <option value="golds" <?php if (($ai_br_settings['reward_type'] ?? '') === 'golds') echo 'selected';?>><?php echo lang('ai_br_golds');?></option>
+              <option value="rmbs" <?php if (($ai_br_settings['reward_type'] ?? '') === 'rmbs') echo 'selected';?>><?php echo lang('ai_br_rmbs');?></option>
+            </select>
+            <div class="form-hint"><?php echo lang('ai_br_reward_type_help');?></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ai_br_reward_amount"><?php echo lang('ai_br_reward_amount');?></label>
+            <input type="number" class="form-control" id="ai_br_reward_amount" name="reward_amount" min="0" max="1000000" step="1" value="<?php echo esc_attr(intval($ai_br_settings['reward_amount'] ?? 10));?>">
+            <div class="form-hint"><?php echo lang('ai_br_reward_amount_help');?></div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary" id="ai_br_save_btn"><i class="ti ti-device-floppy"></i> <?php echo lang('submit');?></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+    var checks = Array.from(document.querySelectorAll('.ai-br-group-check'));
+    var count = document.getElementById('ai_br_group_count');
+    var all = document.getElementById('ai_br_group_all');
+    var none = document.getElementById('ai_br_group_none');
+    var selectedText = <?php echo json_encode(lang('ai_br_selected_count'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);?>;
+    function updateCount() {
+        if (!count) return;
+        var selected = checks.filter(function (el) { return el.checked; }).length;
+        count.textContent = selected + ' / ' + checks.length + ' ' + selectedText;
+    }
+    if (all) all.addEventListener('click', function () { checks.forEach(function (el) { el.checked = true; }); updateCount(); });
+    if (none) none.addEventListener('click', function () { checks.forEach(function (el) { el.checked = false; }); updateCount(); });
+    checks.forEach(function (el) { el.addEventListener('change', updateCount); });
+    updateCount();
+
+    function toast(msg, type) {
+        if (typeof window.showToast === 'function') { window.showToast(msg, type); return; }
+        if (window.XN && typeof window.XN.toast === 'function') { window.XN.toast(msg, type); return; }
+        var el = document.createElement('div');
+        el.className = 'alert alert-' + (type === 'success' ? 'success' : 'danger') + ' position-fixed top-0 start-50 translate-middle-x mt-3 shadow';
+        el.style.zIndex = '2000';
+        el.textContent = msg;
+        document.body.appendChild(el);
+        setTimeout(function () { el.remove(); }, 2600);
+    }
+    var form = document.getElementById('ai_br_setting_form');
+    var saveBtn = document.getElementById('ai_br_save_btn');
+    var savingText = <?php echo json_encode(lang('ai_br_saving'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);?>;
+    var networkText = <?php echo json_encode(lang('ai_br_network_error'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);?>;
+    if (form) form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (saveBtn && saveBtn.disabled) return;
+        var originalNodes = saveBtn ? Array.from(saveBtn.childNodes) : [];
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            var spinner = document.createElement('span');
+            spinner.className = 'spinner-border spinner-border-sm me-1';
+            spinner.setAttribute('role', 'status');
+            spinner.setAttribute('aria-hidden', 'true');
+            saveBtn.replaceChildren(spinner, document.createTextNode(savingText));
+        }
+        fetch(form.getAttribute('action'), {
+            method: 'POST',
+            body: new FormData(form),
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            if (res && parseInt(res.code, 10) === 0) {
+                toast(res.message || '', 'success');
+            } else {
+                toast((res && res.message) || networkText, 'danger');
+            }
+        }).catch(function () {
+            toast(networkText, 'danger');
+        }).finally(function () {
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.replaceChildren.apply(saveBtn, originalNodes); }
+        });
+    });
+})();
+</script>
+<?php include _include(ADMIN_PATH . 'view/htm/footer.inc.htm');?>

@@ -1,0 +1,113 @@
+<?php include _include(APP_PATH.'admin/view/htm/header.inc.htm');?>
+<?php $lus_i18n = array(
+	'confirm' => lang('laity_uidstart_confirm'),
+	'applying' => lang('laity_uidstart_applying'),
+	'network' => lang('laity_uidstart_network'),
+	'searching' => lang('laity_uidstart_searching'),
+	'suggest_empty' => lang('laity_uidstart_suggest_empty'),
+	'selected' => lang('laity_uidstart_selected'),
+	'clear' => lang('laity_uidstart_clear'),
+	'checking' => lang('laity_uidstart_checking'),
+	'cancel' => lang('laity_uidstart_cancel'),
+	'confirm_title' => lang('laity_uidstart_confirm_title'),
+	'confirm_body' => lang('laity_uidstart_confirm_body'),
+	'confirm_impact' => lang('laity_uidstart_confirm_impact'),
+	'confirm_relogin' => lang('laity_uidstart_confirm_relogin'),
+	'confirm_type' => lang('laity_uidstart_confirm_type'),
+	'confirm_btn' => lang('laity_uidstart_confirm_btn'),
+	'changing' => lang('laity_uidstart_changing'),
+	'apply_title' => lang('laity_uidstart_apply_confirm_title'),
+	'apply_btn' => lang('laity_uidstart_apply'),
+	'change_btn' => lang('laity_uidstart_change_btn'),
+); ?>
+
+<div class="laity-uidstart-admin" data-uidstart-container
+	data-i18n="<?php echo esc_attr(json_encode($lus_i18n, JSON_UNESCAPED_UNICODE));?>">
+	<div class="lus-head">
+		<span class="lus-title-icon"><i class="ti ti-user-plus"></i></span>
+		<div>
+			<h5 class="fw-bold mb-0"><?php echo esc_html(lang('laity_uidstart_title'));?></h5>
+			<div class="small text-body-secondary"><?php echo esc_html(lang('laity_uidstart_brief'));?></div>
+		</div>
+	</div>
+
+	<div class="row g-3 mb-3">
+		<div class="col-6">
+			<div class="card lus-stat"><div class="card-body">
+				<div class="small text-body-secondary"><?php echo esc_html(lang('laity_uidstart_max_uid'));?></div>
+				<div class="fs-4 fw-bold" data-uidstart-max><?php echo intval($lus_max_uid);?></div>
+			</div></div>
+		</div>
+		<div class="col-6">
+			<div class="card lus-stat"><div class="card-body">
+				<div class="small text-body-secondary"><?php echo esc_html(lang('laity_uidstart_next_uid'));?></div>
+				<div class="fs-4 fw-bold text-success" data-uidstart-next><?php echo intval($lus_next_uid);?></div>
+			</div></div>
+		</div>
+	</div>
+
+	<div class="card mb-3"><div class="card-body">
+		<form method="post" data-uidstart-form>
+			<?php echo CsrfService::input();?>
+			<label class="form-label fw-bold" for="laity-uidstart-target"><?php echo esc_html(lang('laity_uidstart_target'));?></label>
+			<div class="lus-form-row">
+				<input class="form-control lus-input" id="laity-uidstart-target" name="target_uid" type="number" inputmode="numeric" min="<?php echo intval($lus_max_uid) + 1;?>" step="1" value="<?php echo intval($lus_default_target);?>" required>
+				<button class="btn btn-primary" type="submit" data-uidstart-submit><?php echo esc_html(lang('laity_uidstart_apply'));?></button>
+			</div>
+			<div class="form-text"><?php echo esc_html(lang('laity_uidstart_target_hint'));?></div>
+			<div class="alert d-none mt-3 mb-0 py-2" role="alert" data-uidstart-msg></div>
+			<?php if($lus_last_target > 0) { ?>
+			<div class="small text-body-secondary mt-2"><?php echo esc_html(lang('laity_uidstart_last', array('n' => $lus_last_target, 'time' => date('Y-m-d H:i', $lus_last_time))));?></div>
+			<?php } ?>
+		</form>
+	</div></div>
+
+	<div class="card mb-3"><div class="card-body">
+		<form method="post" data-uidchange-form autocomplete="off">
+			<?php echo CsrfService::input();?>
+			<div class="fw-bold"><?php echo esc_html(lang('laity_uidstart_change_title'));?></div>
+			<div class="small text-body-secondary mb-3"><?php echo esc_html(lang('laity_uidstart_change_brief'));?></div>
+			<label class="form-label fw-bold" for="laity-uidchange-search"><?php echo esc_html(lang('laity_uidstart_search_label'));?></label>
+			<div class="lus-search-wrap">
+				<input class="form-control" id="laity-uidchange-search" type="text" placeholder="<?php echo esc_attr(lang('laity_uidstart_search_ph'));?>" data-uidchange-search>
+				<div class="lus-suggest d-none" data-uidchange-suggest></div>
+			</div>
+			<div class="form-text"><?php echo esc_html(lang('laity_uidstart_search_hint'));?></div>
+			<div class="lus-selected d-none mt-2" data-uidchange-selected></div>
+			<input type="hidden" name="old_uid" data-uidchange-old>
+			<label class="form-label fw-bold mt-3" for="laity-uidchange-new"><?php echo esc_html(lang('laity_uidstart_new_uid'));?></label>
+			<div class="lus-form-row">
+				<input class="form-control lus-input" id="laity-uidchange-new" name="new_uid" type="number" inputmode="numeric" min="2" step="1" required>
+				<button class="btn btn-danger" type="submit" data-uidchange-submit><?php echo esc_html(lang('laity_uidstart_change_btn'));?></button>
+			</div>
+			<div class="form-text"><?php echo esc_html(lang('laity_uidstart_new_uid_hint'));?></div>
+			<div class="alert d-none mt-3 mb-0 py-2" role="alert" data-uidchange-msg></div>
+			<?php if(!empty($lus_last_change)) { ?>
+			<div class="small text-body-secondary mt-2"><?php echo esc_html(lang('laity_uidstart_last_change', array('username' => $lus_last_change['username'], 'old' => intval($lus_last_change['old']), 'new' => intval($lus_last_change['new']), 'time' => date('Y-m-d H:i', intval($lus_last_change['time'])))));?></div>
+			<?php } ?>
+		</form>
+	</div></div>
+
+	<div class="card"><div class="card-body">
+		<div class="fw-bold mb-2"><?php echo esc_html(lang('laity_uidstart_note_title'));?></div>
+		<ul class="lus-notes mb-0">
+			<li><?php echo esc_html(lang('laity_uidstart_note1'));?></li>
+			<li><?php echo esc_html(lang('laity_uidstart_note2'));?></li>
+			<li><?php echo esc_html(lang('laity_uidstart_note3'));?></li>
+			<li><?php echo esc_html(lang('laity_uidstart_note4'));?></li>
+		</ul>
+	</div></div>
+</div>
+
+<div class="lus-modal-mask d-none" data-lus-modal>
+	<div class="lus-modal" role="dialog" aria-modal="true">
+		<div class="fw-bold fs-6 mb-2" data-lus-modal-title></div>
+		<div class="lus-modal-body" data-lus-modal-body></div>
+		<div class="alert d-none mt-3 mb-0 py-2" role="alert" data-lus-modal-msg></div>
+		<div class="lus-modal-actions">
+			<button class="btn btn-outline-secondary" type="button" data-lus-modal-cancel></button>
+			<button class="btn btn-danger" type="button" data-lus-modal-confirm></button>
+		</div>
+	</div>
+</div>
+<?php include _include(APP_PATH.'admin/view/htm/footer.inc.htm');?>

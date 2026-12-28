@@ -1,0 +1,324 @@
+<div class="x-card card laity-sponsor-admin" data-laity-sponsor-container>
+	<div class="card-body">
+		<div class="ls-admin-head">
+			<h5 class="fw-bold mb-0"><i class="ti ti-pig-money me-1"></i><?php echo lang('laity_sponsor_admin_title');?></h5>
+			<a class="btn btn-outline-primary btn-sm" href="<?php echo url('../');?>" target="_blank"><i class="ti ti-external-link me-1"></i><?php echo esc_html(SponsorService::cardTitle());?></a>
+		</div>
+		<ul class="nav nav-pills flex-wrap gap-1 ls-admin-tabs">
+			<?php $ls_tabs = array('dashboard' => 'laity_sponsor_tab_dashboard', 'expenses' => 'laity_sponsor_tab_expenses', 'donations' => 'laity_sponsor_tab_donations', 'settings' => 'laity_sponsor_tab_settings', 'logs' => 'laity_sponsor_tab_logs');?>
+			<?php foreach($ls_tabs as $ls_key => $ls_label) { ?>
+			<li class="nav-item"><a class="nav-link<?php echo $laity_admin_tab === $ls_key ? ' active' : '';?>" data-laity-sponsor-partial href="<?php echo esc_attr($laity_admin_url($ls_key));?>"><?php echo lang($ls_label);?><?php if($ls_key === 'donations' && SponsorService::pendingCount() > 0) { ?> <span class="badge bg-danger"><?php echo SponsorService::pendingCount();?></span><?php } ?></a></li>
+			<?php } ?>
+		</ul>
+
+		<?php if($laity_admin_tab === 'dashboard') { ?>
+			<div class="row g-3 mb-3">
+				<?php $ls_cards = array(
+					array('laity_sponsor_total_expense', SponsorService::fmt($laity_stats['expense']), 'ti-arrow-up-right ls-icon-expense', ''),
+					array('laity_sponsor_total_donation', SponsorService::fmt($laity_stats['donation']), 'ti-gift ls-icon-donation', ''),
+					array('laity_sponsor_balance', SponsorService::fmt($laity_stats['balance']), 'ti-scale ls-icon-balance', $laity_stats['balance'] < 0 ? ' ls-neg' : ''),
+					array('laity_sponsor_stat_pending', intval($laity_stats['pending']), 'ti-alert-triangle ls-icon-pending', intval($laity_stats['pending']) > 0 ? ' ls-neg' : '', intval($laity_stats['pending']) > 0 ? ' ls-pending-card' : ''),
+					array('laity_sponsor_stat_expense_count', intval($laity_stats['expense_count']), 'ti-receipt ls-icon-count', ''),
+					array('laity_sponsor_stat_donation_count', intval($laity_stats['donation_count']), 'ti-heart-filled ls-icon-heart', ''),
+				);?>
+				<?php foreach($ls_cards as $ls_card) { ?>
+				<div class="col-6 col-md-4 col-xl-2"><div class="card h-100 ls-admin-stat<?php echo isset($ls_card[4]) ? $ls_card[4] : '';?>"><div class="card-body">
+					<div class="ls-stat-label"><?php echo lang($ls_card[0]);?><i class="ti <?php echo $ls_card[2];?> ls-stat-icon"></i></div>
+					<div class="ls-stat-amount<?php echo $ls_card[3];?>"><?php echo esc_html($ls_card[1]);?></div>
+				</div></div></div>
+				<?php } ?>
+			</div>
+			<div class="alert alert-light border small mb-0">
+				<?php echo lang('laity_sponsor_dash_note', array(
+					'home' => lang(!empty($laity_settings['home_enabled']) ? 'laity_sponsor_home_on' : 'laity_sponsor_home_off'),
+				));?>
+				<?php if(intval($laity_stats['pending']) > 0) { ?>
+				<a data-laity-sponsor-partial href="<?php echo esc_attr($laity_admin_url('donations', array('status' => '0')));?>"><?php echo lang('laity_sponsor_pending_tip', array('count' => intval($laity_stats['pending'])));?></a>
+				<?php } ?>
+			</div>
+
+		<?php } elseif($laity_admin_tab === 'expenses') { ?>
+			<div class="alert alert-light border small"><?php echo lang('laity_sponsor_expense_note');?></div>
+			<div class="card mb-3"><div class="card-body">
+				<h6 class="fw-bold ls-section-title"><?php echo lang('laity_sponsor_expense_add_title');?></h6>
+				<form method="post" action="<?php echo esc_attr($laity_admin_url('expenses'));?>" class="row g-2 align-items-end">
+					<?php echo CsrfService::input();?><input type="hidden" name="op" value="save_expense"><input type="hidden" name="expense_id" value="0">
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_category');?></label>
+						<select class="form-select" name="category">
+							<?php foreach($laity_categories as $ls_cat) { ?><option value="<?php echo esc_attr($ls_cat);?>"><?php echo esc_html($ls_cat);?></option><?php } ?>
+						</select></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_new_category');?></label><input class="form-control" name="new_category" maxlength="20" placeholder="<?php echo esc_attr(lang('laity_sponsor_f_new_category_ph'));?>"></div>
+					<div class="col-12 col-md-3"><label class="form-label small"><?php echo lang('laity_sponsor_f_expense_name');?></label><input class="form-control" name="name" maxlength="60" required placeholder="<?php echo esc_attr(lang('laity_sponsor_f_expense_name_ph'));?>"></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_amount_yuan');?></label><input class="form-control" name="amount" inputmode="decimal" required placeholder="0.00"></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_col_date');?></label><input class="form-control" type="date" name="spend_date" value="<?php echo date('Y-m-d');?>"></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_note');?></label><input class="form-control" name="note" maxlength="120"></div>
+					<div class="col-6 col-md-1"><label class="form-label small"><?php echo lang('laity_sponsor_f_sort');?></label><input class="form-control" type="number" name="sort" value="0"></div>
+					<div class="col-12 col-md-2"><button type="submit" class="btn btn-primary w-100"><i class="ti ti-plus me-1"></i><?php echo lang('laity_sponsor_btn_add');?></button></div>
+				</form>
+			</div></div>
+			<form method="get" action="<?php echo esc_attr($laity_admin_url('expenses'));?>" class="row g-2 mb-3 align-items-end">
+				<input type="hidden" name="tab" value="expenses">
+				<div class="col-6 col-md-3"><label class="form-label small"><?php echo lang('laity_sponsor_filter_category');?></label>
+					<select class="form-select" name="category">
+						<option value=""><?php echo lang('laity_sponsor_filter_all_category');?></option>
+						<?php foreach($laity_categories as $ls_cat) { ?><option value="<?php echo esc_attr($ls_cat);?>"<?php echo $laity_category === $ls_cat ? ' selected' : '';?>><?php echo esc_html($ls_cat);?></option><?php } ?>
+					</select></div>
+				<div class="col-6 col-md-4"><label class="form-label small"><?php echo lang('laity_sponsor_filter_keyword');?></label>
+					<input class="form-control" name="keyword" value="<?php echo esc_attr($laity_keyword);?>"></div>
+				<div class="col-12 col-md-2"><button type="submit" class="btn btn-primary w-100"><?php echo lang('laity_sponsor_filter_btn');?></button></div>
+			</form>
+			<?php foreach($laity_expenses['list'] as $ls_e) { ?>
+			<div class="card mb-2"><div class="card-body py-2">
+				<form method="post" action="<?php echo esc_attr($laity_admin_url('expenses'));?>" class="row g-2 align-items-end">
+					<?php echo CsrfService::input();?><input type="hidden" name="op" value="save_expense"><input type="hidden" name="expense_id" value="<?php echo intval($ls_e['id']);?>">
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_category');?></label>
+						<select class="form-select" name="category">
+							<?php foreach($laity_categories as $ls_cat) { ?><option value="<?php echo esc_attr($ls_cat);?>"<?php echo $ls_e['category'] === $ls_cat ? ' selected' : '';?>><?php echo esc_html($ls_cat);?></option><?php } ?>
+						</select></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_new_category');?></label><input class="form-control" name="new_category" maxlength="20" placeholder="<?php echo esc_attr(lang('laity_sponsor_f_new_category_ph'));?>"></div>
+					<div class="col-12 col-md-3"><label class="form-label small"><?php echo lang('laity_sponsor_f_expense_name');?></label><input class="form-control" name="name" maxlength="60" required value="<?php echo esc_attr($ls_e['name']);?>"></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_amount_yuan');?></label><input class="form-control" name="amount" inputmode="decimal" required value="<?php echo SponsorService::yuanInput($ls_e['amount_cents']);?>"></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_col_date');?></label><input class="form-control" type="date" name="spend_date" value="<?php echo date('Y-m-d', intval($ls_e['spend_date']));?>"></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_note');?></label><input class="form-control" name="note" maxlength="120" value="<?php echo esc_attr($ls_e['note']);?>"></div>
+					<div class="col-6 col-md-1"><label class="form-label small"><?php echo lang('laity_sponsor_f_sort');?></label><input class="form-control" type="number" name="sort" value="<?php echo intval($ls_e['sort']);?>"></div>
+					<div class="col-12 col-md-2 d-flex gap-1 align-items-center">
+						<button type="submit" class="btn btn-primary flex-fill"><?php echo lang('laity_sponsor_btn_save');?></button>
+						<?php if(!empty($ls_e['hidden'])) { ?><span class="badge bg-secondary"><?php echo lang('laity_sponsor_hidden_tag');?></span><?php } ?>
+					</div>
+				</form>
+				<div class="d-flex gap-1 justify-content-end mt-2 flex-wrap">
+					<form method="post" action="<?php echo esc_attr($laity_admin_url('expenses'));?>">
+						<?php echo CsrfService::input();?><input type="hidden" name="op" value="toggle_expense_hidden"><input type="hidden" name="expense_id" value="<?php echo intval($ls_e['id']);?>">
+						<button type="submit" class="btn btn-sm btn-outline-secondary"><?php echo lang(!empty($ls_e['hidden']) ? 'laity_sponsor_btn_show' : 'laity_sponsor_btn_hide');?></button>
+					</form>
+					<form method="post" action="<?php echo esc_attr($laity_admin_url('expenses'));?>"
+						data-laity-sponsor-confirm="<?php echo esc_attr(lang('laity_sponsor_confirm_delete_expense', array('name' => $ls_e['name'])));?>">
+						<?php echo CsrfService::input();?><input type="hidden" name="op" value="delete_expense"><input type="hidden" name="expense_id" value="<?php echo intval($ls_e['id']);?>">
+						<button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash me-1"></i><?php echo lang('laity_sponsor_btn_delete');?></button>
+					</form>
+				</div>
+			</div></div>
+			<?php } ?>
+			<?php if(empty($laity_expenses['list'])) { ?><div class="small text-body-secondary"><?php echo lang('laity_sponsor_no_expenses_admin');?></div><?php } ?>
+			<?php $ls_pagination = pagination($laity_admin_url('expenses', array('category' => $laity_category, 'keyword' => $laity_keyword)) . '&page={page}', $laity_expenses['total'], $laity_page, 20);?>
+			<?php if($ls_pagination) { ?><div class="mt-3 ls-pagination"><?php echo $ls_pagination;?></div><?php } ?>
+
+		<?php } elseif($laity_admin_tab === 'donations') { ?>
+			<div class="alert alert-light border small"><?php echo lang('laity_sponsor_donation_note');?></div>
+			<div class="card mb-3"><div class="card-body">
+				<h6 class="fw-bold ls-section-title"><?php echo lang('laity_sponsor_donation_add_title');?></h6>
+				<form method="post" action="<?php echo esc_attr($laity_admin_url('donations'));?>" class="row g-2 align-items-end">
+					<?php echo CsrfService::input();?><input type="hidden" name="op" value="save_donation"><input type="hidden" name="donation_id" value="0">
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_nickname');?></label><input class="form-control" name="nickname" maxlength="30" required></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_amount_yuan');?></label><input class="form-control" name="amount" inputmode="decimal" required placeholder="0.00"></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_pay_method');?></label>
+						<select class="form-select" name="pay_method">
+							<option value="wechat"><?php echo lang('laity_sponsor_wechat');?></option>
+							<option value="manual"><?php echo lang('laity_sponsor_pay_manual');?></option>
+						</select></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_col_status');?></label>
+						<select class="form-select" name="status">
+							<option value="1"><?php echo lang('laity_sponsor_paid');?></option>
+							<option value="0"><?php echo lang('laity_sponsor_pending');?></option>
+							<option value="2"><?php echo lang('laity_sponsor_rejected');?></option>
+						</select></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_col_date');?></label><input class="form-control" type="date" name="paid_date" value="<?php echo date('Y-m-d');?>"></div>
+					<div class="col-12 col-md-3"><label class="form-label small"><?php echo lang('laity_sponsor_f_message');?></label><input class="form-control" name="message" maxlength="60"></div>
+					<div class="col-12 col-md-2"><button type="submit" class="btn btn-primary w-100"><i class="ti ti-plus me-1"></i><?php echo lang('laity_sponsor_btn_add');?></button></div>
+				</form>
+			</div></div>
+			<form method="get" action="<?php echo esc_attr($laity_admin_url('donations'));?>" class="row g-2 mb-3 align-items-end">
+				<input type="hidden" name="tab" value="donations">
+				<div class="col-6 col-md-3"><label class="form-label small"><?php echo lang('laity_sponsor_filter_status');?></label>
+					<select class="form-select" name="status">
+						<option value=""><?php echo lang('laity_sponsor_filter_all');?></option>
+						<?php foreach(array(0 => 'laity_sponsor_pending', 1 => 'laity_sponsor_paid', 2 => 'laity_sponsor_rejected') as $ls_sk => $ls_sl) { ?>
+						<option value="<?php echo $ls_sk;?>"<?php echo (string)$laity_status === (string)$ls_sk ? ' selected' : '';?>><?php echo lang($ls_sl);?></option>
+						<?php } ?>
+					</select></div>
+				<div class="col-6 col-md-4"><label class="form-label small"><?php echo lang('laity_sponsor_filter_keyword');?></label>
+					<input class="form-control" name="keyword" value="<?php echo esc_attr($laity_keyword);?>"></div>
+				<div class="col-12 col-md-2"><button type="submit" class="btn btn-primary w-100"><?php echo lang('laity_sponsor_filter_btn');?></button></div>
+			</form>
+			<?php foreach($laity_donations['list'] as $ls_d) {
+				$ls_status = intval($ls_d['status']);
+				$ls_status_label = $ls_status === 1 ? 'laity_sponsor_paid' : ($ls_status === 2 ? 'laity_sponsor_rejected' : 'laity_sponsor_pending');
+				$ls_status_class = $ls_status === 1 ? 'bg-success' : ($ls_status === 2 ? 'bg-secondary' : 'bg-warning text-dark');
+				$ls_source_label = $ls_d['source'] === 'manual' ? 'laity_sponsor_source_manual' : ($ls_d['source'] === 'migrated' ? 'laity_sponsor_source_migrated' : 'laity_sponsor_source_user');
+			?>
+			<div class="card mb-2<?php echo $ls_status === 0 ? ' ls-pending-card' : '';?>"><div class="card-body py-2">
+				<div class="d-flex flex-wrap align-items-center gap-2 mb-2 ls-donation-head">
+					<strong class="ls-donation-name"><?php echo esc_html($ls_d['nickname']);?></strong>
+					<span class="fw-bold"><?php echo SponsorService::fmt($ls_d['amount_cents']);?></span>
+					<span class="badge <?php echo $ls_status_class;?>"><?php echo lang($ls_status_label);?></span>
+					<span class="badge bg-light text-body-secondary border"><?php echo SponsorService::methodLabel($ls_d['pay_method']);?></span>
+					<span class="badge bg-light text-body-secondary border"><?php echo lang($ls_source_label);?></span>
+					<?php if(!empty($ls_d['hidden'])) { ?><span class="badge bg-secondary"><?php echo lang('laity_sponsor_hidden_tag');?></span><?php } ?>
+					<?php if(!empty($ls_d['proof_file'])) { $ls_proof_url = $laity_admin_url('donations', array('op' => 'proof', 'donation_id' => intval($ls_d['id']))); ?>
+					<button type="button" class="ls-proof-thumb" data-ls-proof-open="<?php echo esc_attr($ls_proof_url);?>" title="<?php echo esc_attr(lang('laity_sponsor_proof_view'));?>">
+						<img src="<?php echo esc_attr($ls_proof_url);?>" alt="" loading="lazy">
+						<span><i class="ti ti-zoom-in"></i><?php echo lang('laity_sponsor_proof_attached');?></span>
+					</button>
+					<?php } ?>
+					<span class="small text-body-secondary ms-auto"><?php echo date('Y-m-d H:i', intval($ls_d['create_date']));?></span>
+				</div>
+				<?php if($ls_d['message'] !== '') { ?><div class="small text-body-secondary mb-2 ls-donation-message"><?php echo esc_html($ls_d['message']);?></div><?php } ?>
+				<form method="post" action="<?php echo esc_attr($laity_admin_url('donations'));?>" class="row g-2 align-items-end">
+					<?php echo CsrfService::input();?><input type="hidden" name="op" value="save_donation"><input type="hidden" name="donation_id" value="<?php echo intval($ls_d['id']);?>">
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_nickname');?></label><input class="form-control" name="nickname" maxlength="30" required value="<?php echo esc_attr($ls_d['nickname']);?>"></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_amount_yuan');?></label><input class="form-control" name="amount" inputmode="decimal" required value="<?php echo SponsorService::yuanInput($ls_d['amount_cents']);?>"></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_f_pay_method');?></label>
+						<select class="form-select" name="pay_method">
+							<?php foreach(array('wechat' => 'laity_sponsor_wechat', 'manual' => 'laity_sponsor_pay_manual') as $ls_mk => $ls_ml) { ?>
+							<option value="<?php echo $ls_mk;?>"<?php echo $ls_d['pay_method'] === $ls_mk ? ' selected' : '';?>><?php echo lang($ls_ml);?></option>
+							<?php } ?>
+						</select></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_col_status');?></label>
+						<select class="form-select" name="status">
+							<?php foreach(array(1 => 'laity_sponsor_paid', 0 => 'laity_sponsor_pending', 2 => 'laity_sponsor_rejected') as $ls_sk => $ls_sl) { ?>
+							<option value="<?php echo $ls_sk;?>"<?php echo $ls_status === $ls_sk ? ' selected' : '';?>><?php echo lang($ls_sl);?></option>
+							<?php } ?>
+						</select></div>
+					<div class="col-6 col-md-2"><label class="form-label small"><?php echo lang('laity_sponsor_col_date');?></label><input class="form-control" type="date" name="paid_date" value="<?php echo date('Y-m-d', intval($ls_d['paid_date']) > 0 ? intval($ls_d['paid_date']) : intval($ls_d['create_date']));?>"></div>
+					<div class="col-12 col-md-3"><label class="form-label small"><?php echo lang('laity_sponsor_f_message');?></label><input class="form-control" name="message" maxlength="60" value="<?php echo esc_attr($ls_d['message']);?>"></div>
+					<div class="col-12 col-md-2"><button type="submit" class="btn btn-primary w-100"><?php echo lang('laity_sponsor_btn_save');?></button></div>
+				</form>
+				<div class="d-flex gap-1 justify-content-end mt-2 flex-wrap">
+					<?php if($ls_status === 0) { ?>
+					<form method="post" action="<?php echo esc_attr($laity_admin_url('donations'));?>">
+						<?php echo CsrfService::input();?><input type="hidden" name="op" value="confirm_donation"><input type="hidden" name="donation_id" value="<?php echo intval($ls_d['id']);?>">
+						<button type="submit" class="btn btn-sm btn-success"><i class="ti ti-check me-1"></i><?php echo lang('laity_sponsor_btn_confirm_paid');?></button>
+					</form>
+					<form method="post" action="<?php echo esc_attr($laity_admin_url('donations'));?>"
+						data-laity-sponsor-confirm="<?php echo esc_attr(lang('laity_sponsor_confirm_reject', array('name' => $ls_d['nickname'])));?>">
+						<?php echo CsrfService::input();?><input type="hidden" name="op" value="reject_donation"><input type="hidden" name="donation_id" value="<?php echo intval($ls_d['id']);?>">
+						<button type="submit" class="btn btn-sm btn-outline-warning"><?php echo lang('laity_sponsor_btn_reject');?></button>
+					</form>
+					<?php } ?>
+					<form method="post" action="<?php echo esc_attr($laity_admin_url('donations'));?>">
+						<?php echo CsrfService::input();?><input type="hidden" name="op" value="toggle_donation_hidden"><input type="hidden" name="donation_id" value="<?php echo intval($ls_d['id']);?>">
+						<button type="submit" class="btn btn-sm btn-outline-secondary"><?php echo lang(!empty($ls_d['hidden']) ? 'laity_sponsor_btn_show' : 'laity_sponsor_btn_hide');?></button>
+					</form>
+					<form method="post" action="<?php echo esc_attr($laity_admin_url('donations'));?>"
+						data-laity-sponsor-confirm="<?php echo esc_attr(lang('laity_sponsor_confirm_delete_donation', array('name' => $ls_d['nickname'])));?>">
+						<?php echo CsrfService::input();?><input type="hidden" name="op" value="delete_donation"><input type="hidden" name="donation_id" value="<?php echo intval($ls_d['id']);?>">
+						<button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash me-1"></i><?php echo lang('laity_sponsor_btn_delete');?></button>
+					</form>
+				</div>
+			</div></div>
+			<?php } ?>
+			<?php if(empty($laity_donations['list'])) { ?><div class="small text-body-secondary"><?php echo lang('laity_sponsor_no_donations_admin');?></div><?php } ?>
+			<?php $ls_pagination = pagination($laity_admin_url('donations', array('status' => $laity_status, 'keyword' => $laity_keyword)) . '&page={page}', $laity_donations['total'], $laity_page, 20);?>
+			<?php if($ls_pagination) { ?><div class="mt-3 ls-pagination"><?php echo $ls_pagination;?></div><?php } ?>
+
+		<?php } elseif($laity_admin_tab === 'settings') { ?>
+			<div class="card mb-3"><div class="card-body">
+				<h6 class="fw-bold ls-section-title"><i class="ti ti-brand-wechat ls-wechat-icon me-1"></i><?php echo lang('laity_sponsor_sec_pay');?></h6>
+				<?php $ls_qr_url = SponsorService::qrImageUrl();?>
+				<div class="ls-qr-upload">
+					<div class="ls-qr-preview-box">
+						<?php if($ls_qr_url !== '') { ?>
+						<img class="ls-qr-preview" data-ls-qr-preview src="<?php echo esc_attr($ls_qr_url);?>" alt="" referrerpolicy="no-referrer">
+						<?php } else { ?>
+						<div class="ls-qr-empty" data-ls-qr-empty><i class="ti ti-qrcode"></i><span><?php echo lang('laity_sponsor_qr_none');?></span></div>
+						<img class="ls-qr-preview d-none" data-ls-qr-preview src="" alt="">
+						<?php } ?>
+					</div>
+					<div class="ls-qr-upload-main">
+						<div class="fw-semibold mb-1"><?php echo lang('laity_sponsor_set_wechat_qr');?></div>
+						<div class="form-text mb-2"><?php echo lang('laity_sponsor_set_qr_hint');?></div>
+						<form method="post" enctype="multipart/form-data" action="<?php echo esc_attr($laity_admin_url('settings'));?>" data-ls-qr-upload-form class="d-flex flex-wrap gap-2 align-items-center">
+							<?php echo CsrfService::input();?><input type="hidden" name="op" value="upload_wechat_qr">
+							<label class="btn btn-outline-primary mb-0"><i class="ti ti-photo-up me-1"></i><?php echo lang('laity_sponsor_qr_choose');?><input type="file" class="d-none" name="qr_image" accept="image/jpeg,image/png,image/gif,image/webp" data-ls-qr-input></label>
+							<span class="small text-body-secondary ls-qr-filename" data-ls-qr-filename></span>
+							<button type="submit" class="btn btn-primary"><i class="ti ti-upload me-1"></i><?php echo lang('laity_sponsor_btn_upload_qr');?></button>
+						</form>
+						<?php if($ls_qr_url !== '') { ?>
+						<form method="post" action="<?php echo esc_attr($laity_admin_url('settings'));?>" class="mt-2"
+							data-laity-sponsor-confirm="<?php echo esc_attr(lang('laity_sponsor_confirm_delete_qr'));?>">
+							<?php echo CsrfService::input();?><input type="hidden" name="op" value="delete_wechat_qr">
+							<button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash me-1"></i><?php echo lang('laity_sponsor_btn_delete_qr');?></button>
+						</form>
+						<?php } ?>
+					</div>
+				</div>
+			</div></div>
+			<form method="post" action="<?php echo esc_attr($laity_admin_url('settings'));?>" data-laity-sponsor-ajax-save>
+				<?php echo CsrfService::input();?><input type="hidden" name="op" value="save_settings">
+				<div class="card mb-3"><div class="card-body">
+					<h6 class="fw-bold ls-section-title"><?php echo lang('laity_sponsor_sec_basic');?></h6>
+					<div class="row g-3">
+						<div class="col-6 col-md-3"><div class="ls-switch-card"><label class="form-label"><?php echo lang('laity_sponsor_set_enabled');?></label>
+							<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="enabled" value="1"<?php echo !empty($laity_settings['enabled']) ? ' checked' : '';?>></div></div></div>
+						<div class="col-6 col-md-3"><label class="form-label"><?php echo lang('laity_sponsor_set_title');?></label>
+							<input class="form-control" name="title" maxlength="30" value="<?php echo esc_attr($laity_settings['title']);?>">
+							<div class="form-text"><?php echo lang('laity_sponsor_set_title_hint');?></div></div>
+						<div class="col-6 col-md-3"><div class="ls-switch-card"><label class="form-label"><?php echo lang('laity_sponsor_set_allow_register');?></label>
+							<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="allow_register" value="1"<?php echo !empty($laity_settings['allow_register']) ? ' checked' : '';?>></div></div></div>
+						<div class="col-6 col-md-3"><label class="form-label"><?php echo lang('laity_sponsor_set_message_max');?></label>
+							<input class="form-control" type="number" name="message_max" min="0" max="200" value="<?php echo intval($laity_settings['message_max']);?>"></div>
+						<div class="col-6 col-md-3"><label class="form-label"><?php echo lang('laity_sponsor_set_proof_mode');?></label>
+							<select class="form-select" name="proof_mode">
+								<option value="optional"<?php echo $laity_settings['proof_mode'] === 'optional' ? ' selected' : '';?>><?php echo lang('laity_sponsor_proof_mode_optional');?></option>
+								<option value="required"<?php echo $laity_settings['proof_mode'] === 'required' ? ' selected' : '';?>><?php echo lang('laity_sponsor_proof_mode_required');?></option>
+							</select>
+							<div class="form-text"><?php echo lang('laity_sponsor_set_proof_mode_hint');?></div></div>
+					</div>
+				</div></div>
+				<div class="card mb-3"><div class="card-body">
+					<h6 class="fw-bold ls-section-title"><?php echo lang('laity_sponsor_sec_pay_note');?></h6>
+					<label class="form-label"><?php echo lang('laity_sponsor_set_pay_note');?></label>
+					<input class="form-control" name="pay_note" maxlength="120" value="<?php echo esc_attr($laity_settings['pay_note']);?>">
+					<div class="form-text"><?php echo lang('laity_sponsor_set_pay_note_hint');?></div>
+				</div></div>
+				<div class="card mb-3"><div class="card-body">
+					<h6 class="fw-bold ls-section-title"><?php echo lang('laity_sponsor_sec_home');?></h6>
+					<div class="row g-3">
+						<div class="col-6 col-md-3"><div class="ls-switch-card"><label class="form-label"><?php echo lang('laity_sponsor_set_home_enabled');?></label>
+							<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="home_enabled" value="1"<?php echo !empty($laity_settings['home_enabled']) ? ' checked' : '';?>></div></div></div>
+						<div class="col-6 col-md-3"><label class="form-label"><?php echo lang('laity_sponsor_set_home_position');?></label>
+							<select class="form-select" name="home_position">
+								<option value="top"<?php echo $laity_settings['home_position'] === 'top' ? ' selected' : '';?>><?php echo lang('laity_sponsor_pos_top');?></option>
+								<option value="bottom"<?php echo $laity_settings['home_position'] === 'bottom' ? ' selected' : '';?>><?php echo lang('laity_sponsor_pos_bottom');?></option>
+							</select></div>
+						<div class="col-6 col-md-3"><div class="ls-switch-card"><label class="form-label"><?php echo lang('laity_sponsor_set_marquee_enabled');?></label>
+							<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="marquee_enabled" value="1"<?php echo !empty($laity_settings['marquee_enabled']) ? ' checked' : '';?>></div></div></div>
+						<div class="col-6 col-md-3"><label class="form-label"><?php echo lang('laity_sponsor_set_marquee_speed');?></label>
+							<select class="form-select" name="marquee_speed">
+								<option value="slow"<?php echo $laity_settings['marquee_speed'] === 'slow' ? ' selected' : '';?>><?php echo lang('laity_sponsor_speed_slow');?></option>
+								<option value="normal"<?php echo $laity_settings['marquee_speed'] === 'normal' ? ' selected' : '';?>><?php echo lang('laity_sponsor_speed_normal');?></option>
+								<option value="fast"<?php echo $laity_settings['marquee_speed'] === 'fast' ? ' selected' : '';?>><?php echo lang('laity_sponsor_speed_fast');?></option>
+							</select></div>
+						<div class="col-6 col-md-3"><label class="form-label"><?php echo lang('laity_sponsor_set_detail_limit');?></label>
+							<input class="form-control" type="number" name="detail_limit" min="5" max="500" value="<?php echo intval($laity_settings['detail_limit']);?>"></div>
+					</div>
+				</div></div>
+				<button type="submit" class="btn btn-primary ls-save-btn w-100 w-md-auto"><?php echo lang('laity_sponsor_btn_save');?></button>
+			</form>
+
+		<?php } elseif($laity_admin_tab === 'logs') { ?>
+			<?php if(empty($laity_logs['list'])) { ?>
+			<div class="small text-body-secondary py-3"><?php echo lang('laity_sponsor_no_logs');?></div>
+			<?php } else { ?>
+			<div class="ls-log-list">
+				<div class="ls-log-item ls-log-head" aria-hidden="true">
+					<span class="ls-log-time"><?php echo lang('laity_sponsor_log_col_time');?></span>
+					<span class="ls-log-actor"><?php echo lang('laity_sponsor_log_col_actor');?></span>
+					<span class="ls-log-main"><?php echo lang('laity_sponsor_log_col_detail');?></span>
+					<span class="ls-log-amount"><?php echo lang('laity_sponsor_log_col_amount');?></span>
+				</div>
+				<?php foreach($laity_logs['list'] as $ls_log) { ?>
+				<div class="ls-log-item">
+					<time class="ls-log-time"><?php echo date('Y-m-d H:i', intval($ls_log['create_date']));?></time>
+					<span class="ls-log-actor"><?php echo esc_html(!empty($ls_log['actor_nick']) ? $ls_log['actor_nick'] : (isset($ls_log['actor_name']) && $ls_log['actor_name'] !== null ? $ls_log['actor_name'] : ('uid:' . intval($ls_log['actor_uid']))));?></span>
+					<div class="ls-log-main"><span class="ls-log-action ls-log-action-<?php echo esc_attr(preg_replace('/[^a-z_]/', '', (string)$ls_log['action']));?>"><?php echo esc_html(SponsorService::logLabel($ls_log['action']));?></span><?php if($ls_log['detail'] !== '') { ?><span class="ls-log-detail"><?php echo esc_html($ls_log['detail']);?></span><?php } ?></div>
+					<span class="ls-log-amount"><?php echo intval($ls_log['amount']) > 0 ? SponsorService::fmt($ls_log['amount']) : '—';?></span>
+				</div>
+				<?php } ?>
+			</div>
+			<?php $ls_pagination = pagination($laity_admin_url('logs') . '&page={page}', $laity_logs['total'], $laity_page, 30);?>
+			<?php if($ls_pagination) { ?><div class="mt-3 ls-pagination"><?php echo $ls_pagination;?></div><?php } ?>
+			<?php } ?>
+		<?php } ?>
+	</div>
+</div>

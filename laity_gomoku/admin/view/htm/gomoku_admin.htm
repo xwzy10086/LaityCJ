@@ -1,0 +1,306 @@
+<div class="x-card card laity-gomoku-admin" data-laity-container>
+	<div class="card-body">
+		<div class="lg-admin-head">
+			<h5 class="fw-bold mb-0"><i class="ti ti-layout-grid me-1"></i>五子棋管理</h5>
+			<div class="laity-gomoku-row-form">
+				<a class="btn btn-outline-primary btn-sm" href="<?php echo url('../laity_gomoku');?>" target="_blank"><i class="ti ti-external-link me-1"></i>前台五子棋</a>
+				<form method="post" action="<?php echo esc_attr($laity_admin_url('dashboard'));?>">
+					<?php echo CsrfService::input();?><input type="hidden" name="op" value="maintenance">
+					<button type="submit" class="btn btn-outline-secondary btn-sm"><i class="ti ti-refresh me-1"></i>清理超时对局</button>
+				</form>
+				<form method="post" action="<?php echo esc_attr($laity_admin_url('dashboard'));?>">
+					<?php echo CsrfService::input();?><input type="hidden" name="op" value="retry_rewards">
+					<button type="submit" class="btn btn-outline-secondary btn-sm"><i class="ti ti-coins me-1"></i>补发待发款项</button>
+				</form>
+			</div>
+		</div>
+		<ul class="nav nav-pills flex-wrap gap-1 lg-admin-tabs">
+			<?php $laity_admin_tabs = array('dashboard' => '数据统计', 'settings' => '功能设置', 'users' => '用户战绩', 'games' => '对局记录', 'logs' => '审计日志');?>
+			<?php foreach($laity_admin_tabs as $laity_key => $laity_label) { ?>
+			<li class="nav-item"><a class="nav-link<?php echo $laity_admin_tab === $laity_key ? ' active' : '';?>" href="<?php echo esc_attr($laity_admin_url($laity_key));?>"><?php echo $laity_label;?></a></li>
+			<?php } ?>
+		</ul>
+
+		<?php if($laity_admin_tab === 'dashboard') { ?>
+			<?php $laity_t = $laity_stats['total']; $laity_finished = intval(isset($laity_t['finished']) ? $laity_t['finished'] : 0);?>
+			<div class="row g-3 mb-3">
+				<?php $laity_cards = array(
+					array('总对局', intval(isset($laity_t['c']) ? $laity_t['c'] : 0), 'ti-layout-grid'),
+					array('今日对局', intval($laity_stats['today']['c']), 'ti-calendar'),
+					array('今日玩家', intval($laity_stats['today']['players']), 'ti-users'),
+					array('累计玩家', intval($laity_stats['players']), 'ti-user-check'),
+					array('进行中', intval(isset($laity_t['playing']) ? $laity_t['playing'] : 0), 'ti-player-play'),
+					array('玩家总胜率', $laity_finished > 0 ? round(intval($laity_t['wins']) * 1000 / $laity_finished) / 10 . '%' : '—', 'ti-chart-pie'),
+				);?>
+				<?php foreach($laity_cards as $laity_card) { ?>
+				<div class="col-6 col-md-4 col-xl-2"><div class="card h-100 lg-admin-stat"><div class="card-body text-center">
+					<i class="ti <?php echo $laity_card[2];?> fs-3 text-primary"></i>
+					<div class="fs-4 fw-bold"><?php echo esc_html($laity_card[1]);?></div>
+					<div class="small text-body-secondary"><?php echo $laity_card[0];?></div>
+				</div></div></div>
+				<?php } ?>
+			</div>
+			<div class="row g-3">
+				<div class="col-md-6"><div class="card h-100"><div class="card-body">
+					<h6 class="fw-bold">对局结果分布</h6>
+					<ul class="list-group list-group-flush">
+						<li class="list-group-item d-flex justify-content-between px-0"><span>已完成对局</span><strong><?php echo $laity_finished;?></strong></li>
+						<li class="list-group-item d-flex justify-content-between px-0"><span>玩家胜 / 负 / 和</span><strong><?php echo intval($laity_t['wins']);?> / <?php echo intval($laity_t['losses']);?> / <?php echo intval($laity_t['draws']);?></strong></li>
+						<li class="list-group-item d-flex justify-content-between px-0"><span><?php echo esc_html(GomokuService::creditsTypeLabel());?>奖励已发放</span><strong><?php echo intval(isset($laity_t['reward_paid']) ? $laity_t['reward_paid'] : 0);?></strong></li>
+						<li class="list-group-item d-flex justify-content-between px-0"><span>待补发奖励</span><strong><?php echo intval(isset($laity_t['reward_pending']) ? $laity_t['reward_pending'] : 0);?> 笔</strong></li>
+						<li class="list-group-item d-flex justify-content-between px-0"><span>总投入<?php echo esc_html(GomokuService::creditsTypeLabel());?></span><strong><?php echo intval(isset($laity_t['bet_total']) ? $laity_t['bet_total'] : 0);?></strong></li>
+						<li class="list-group-item d-flex justify-content-between px-0"><span>总赔付/退回到账</span><strong><?php echo intval(isset($laity_t['payout_paid']) ? $laity_t['payout_paid'] : 0);?></strong></li>
+						<li class="list-group-item d-flex justify-content-between px-0"><span>净回收（总投入-总赔付）</span><strong><?php echo intval(isset($laity_t['bet_total']) ? $laity_t['bet_total'] : 0) - intval(isset($laity_t['payout_paid']) ? $laity_t['payout_paid'] : 0);?></strong></li>
+						<li class="list-group-item d-flex justify-content-between px-0"><span>待补发赔付</span><strong><?php echo intval(isset($laity_t['payout_pending']) ? $laity_t['payout_pending'] : 0);?> 笔 / <?php echo intval(isset($laity_t['payout_pending_amount']) ? $laity_t['payout_pending_amount'] : 0);?></strong></li>
+					</ul>
+				</div></div></div>
+				<div class="col-md-6"><div class="card h-100"><div class="card-body">
+					<h6 class="fw-bold">对手分布与玩家胜率（含旧难度历史）</h6>
+					<ul class="list-group list-group-flush">
+						<?php for($laity_d = 1; $laity_d <= 3; $laity_d++) { $laity_found = null; foreach($laity_stats['by_difficulty'] as $laity_drow) if(intval($laity_drow['difficulty']) === $laity_d) $laity_found = $laity_drow; ?>
+						<li class="list-group-item d-flex justify-content-between px-0">
+							<span><?php echo GomokuService::difficultyLabel($laity_d);?></span>
+							<span class="small text-body-secondary"><?php echo $laity_found ? intval($laity_found['c']) : 0;?> 局 · 玩家胜率 <?php echo $laity_found && intval($laity_found['c']) > 0 ? round(intval($laity_found['wins']) * 1000 / intval($laity_found['c'])) / 10 : 0;?>%</span>
+						</li>
+						<?php } ?>
+					</ul>
+				</div></div></div>
+			</div>
+
+		<?php } elseif($laity_admin_tab === 'settings') { ?>
+			<form method="post" action="<?php echo esc_attr($laity_admin_url('settings'));?>" data-laity-ajax-save>
+				<?php echo CsrfService::input();?>
+				<input type="hidden" name="op" value="save_settings">
+				<div class="card mb-3"><div class="card-body">
+					<h6 class="fw-bold lg-section-title"><i class="ti ti-robot me-1"></i>对局设置（最强AI，无难度选择）</h6>
+					<div class="row g-2">
+						<?php $laity_switches = array('enabled' => '五子棋总开关',
+							'guest_trial' => '游客试玩（免费，不计战绩）');?>
+						<?php foreach($laity_switches as $laity_sk => $laity_sl) { ?>
+						<div class="col-6 col-md-4"><div class="form-check form-switch lg-switch-card">
+							<input class="form-check-input" type="checkbox" name="<?php echo $laity_sk;?>" value="1" id="lg-<?php echo $laity_sk;?>"<?php echo !empty($laity_settings[$laity_sk]) ? ' checked' : '';?>>
+							<label class="form-check-label" for="lg-<?php echo $laity_sk;?>"><?php echo $laity_sl;?></label>
+						</div></div>
+						<?php } ?>
+						<div class="col-6 col-md-4"><label class="form-label small fw-bold text-body-secondary">每局悔棋次数（0 不限，-1 关闭）</label>
+							<input type="number" name="undo_limit" class="form-control" min="-1" max="100" value="<?php echo intval($laity_settings['undo_limit']);?>"></div>
+						<div class="col-6 col-md-4"><label class="form-label small fw-bold text-body-secondary">未完成对局作废（小时，0 不作废）</label>
+							<input type="number" name="stale_hours" class="form-control" min="0" max="8760" value="<?php echo intval($laity_settings['stale_hours']);?>"></div>
+						<div class="col-12 col-md-8"><label class="form-label small fw-bold text-body-secondary">可参与用户组 ID（逗号分隔，留空全部登录用户）</label>
+							<input type="text" name="allowed_gids" class="form-control" placeholder="如 3,4,5" value="<?php echo esc_attr($laity_settings['allowed_gids']);?>"></div>
+						<div class="col-6 col-md-4"><label class="form-label small fw-bold text-body-secondary">胜率榜最低场次</label>
+							<input type="number" name="rank_winrate_min_games" class="form-control" min="0" value="<?php echo intval($laity_settings['rank_winrate_min_games']);?>"></div>
+					</div>
+				</div></div>
+				<div class="card mb-3"><div class="card-body">
+					<h6 class="fw-bold lg-section-title"><i class="ti ti-coins me-1"></i>金币与赔付倍率</h6>
+					<div class="small text-body-secondary mb-2">开启投入后正式对局开局扣除投入，战胜最强AI按单一倍率赔付到账（到账=投入×倍率取整），和棋退回，落败/认输/放弃不退；关闭后恢复免费对局。</div>
+					<div class="row g-2">
+						<?php $laity_switches = array('bet_enabled' => '投入金币参与对局', 'bet_reward_stack' => '押注模式叠加固定奖励');?>
+						<?php foreach($laity_switches as $laity_sk => $laity_sl) { ?>
+						<div class="col-6 col-md-4"><div class="form-check form-switch lg-switch-card">
+							<input class="form-check-input" type="checkbox" name="<?php echo $laity_sk;?>" value="1" id="lg-<?php echo $laity_sk;?>"<?php echo !empty($laity_settings[$laity_sk]) ? ' checked' : '';?>>
+							<label class="form-check-label" for="lg-<?php echo $laity_sk;?>"><?php echo $laity_sl;?></label>
+						</div></div>
+						<?php } ?>
+						<div class="col-6 col-md-4"><label class="form-label small fw-bold text-body-secondary">投入/奖励积分类型</label>
+							<select name="credits_type" class="form-select">
+								<?php foreach(array('golds', 'credits', 'rmbs') as $laity_ct) { ?>
+								<option value="<?php echo $laity_ct;?>"<?php echo $laity_settings['credits_type'] === $laity_ct ? ' selected' : '';?>><?php echo esc_html(GomokuService::creditsFieldLabel($laity_ct));?></option>
+								<?php } ?>
+							</select></div>
+						<?php $laity_bet_fields = array('bet_min' => '最低投入', 'bet_max' => '最高投入',
+							'bet_default' => '默认投入',
+							'bet_multiplier' => '获胜赔付倍率 %（300=3倍）',
+							'bet_daily_net_profit_max' => '每日净盈利上限（0 不限）');?>
+						<?php foreach($laity_bet_fields as $laity_fk => $laity_fl) { ?>
+						<div class="col-6 col-md-4"><label class="form-label small fw-bold text-body-secondary"><?php echo $laity_fl;?></label>
+							<input type="number" name="<?php echo $laity_fk;?>" class="form-control" min="0" value="<?php echo intval($laity_settings[$laity_fk]);?>"></div>
+						<?php } ?>
+					</div>
+				</div></div>
+				<div class="card mb-3"><div class="card-body">
+					<h6 class="fw-bold lg-section-title"><i class="ti ti-star me-1"></i>积分与固定奖励</h6>
+					<div class="row g-2">
+						<div class="col-6 col-md-4"><div class="form-check form-switch lg-switch-card">
+							<input class="form-check-input" type="checkbox" name="reward_enabled" value="1" id="lg-reward_enabled"<?php echo !empty($laity_settings['reward_enabled']) ? ' checked' : '';?>>
+							<label class="form-check-label" for="lg-reward_enabled">固定金币奖励</label>
+						</div></div>
+						<?php $laity_score_fields = array('score_win' => '战胜最强AI得分', 'score_draw' => '和棋得分', 'score_lose' => '落败得分',
+							'reward_amount' => '战胜最强AI奖励', 'reward_daily_max_amount' => '每日奖励上限（0 不限）',
+							'reward_daily_max_count' => '每日奖励次数上限（0 不限）');?>
+						<?php foreach($laity_score_fields as $laity_fk => $laity_fl) { ?>
+						<div class="col-6 col-md-4"><label class="form-label small fw-bold text-body-secondary"><?php echo $laity_fl;?></label>
+							<input type="number" name="<?php echo $laity_fk;?>" class="form-control" min="0" value="<?php echo intval($laity_settings[$laity_fk]);?>"></div>
+						<?php } ?>
+					</div>
+					<div class="small text-body-secondary mt-2">押注模式开启时默认不叠加固定奖励（只赔付），在上方开启「押注模式叠加固定奖励」后才额外发放；免费对局模式下按此处发放。</div>
+				</div></div>
+				<div class="card mb-3"><div class="card-body">
+					<h6 class="fw-bold lg-section-title"><i class="ti ti-layout-grid me-1"></i>发现页入口</h6>
+					<div class="row g-2">
+						<div class="col-6 col-md-4"><label class="form-label small fw-bold text-body-secondary">入口名称</label>
+							<input type="text" name="discover_name" class="form-control" maxlength="32" value="<?php echo esc_attr($laity_settings['discover_name']);?>"></div>
+						<div class="col-6 col-md-4"><label class="form-label small fw-bold text-body-secondary">入口图标（官方图标）</label>
+							<div class="d-flex align-items-center gap-2">
+								<i class="ti <?php echo esc_attr($laity_settings['discover_icon']);?> fs-4" data-laity-icon-preview></i>
+								<select name="discover_icon" class="form-select">
+									<?php foreach(GomokuService::discoverIcons() as $laity_ik => $laity_il) { ?>
+									<option value="<?php echo esc_attr($laity_ik);?>"<?php echo $laity_settings['discover_icon'] === $laity_ik ? ' selected' : '';?>><?php echo esc_html($laity_il);?></option>
+									<?php } ?>
+								</select>
+							</div></div>
+						<div class="col-6 col-md-4"><label class="form-label small fw-bold text-body-secondary">入口排序（越小越靠前）</label>
+							<input type="number" name="discover_rank" class="form-control" value="<?php echo intval($laity_settings['discover_rank']);?>"></div>
+					</div>
+				</div></div>
+				<button type="submit" class="btn btn-primary lg-save-btn"><i class="ti ti-check me-1"></i>保存设置</button>
+			</form>
+
+		<?php } elseif($laity_admin_tab === 'users') { ?>
+			<form method="get" action="<?php echo esc_attr($laity_admin_url('users'));?>" class="row g-2 mb-3 lg-filter">
+				<input type="hidden" name="tab" value="users">
+				<div class="col-8 col-md-4"><input type="text" name="user_keyword" class="form-control" placeholder="按 UID / 用户名 / 昵称搜索" value="<?php echo esc_attr($laity_user_keyword);?>"></div>
+				<div class="col-4 col-md-2"><button type="submit" class="btn btn-primary w-100"><i class="ti ti-search me-1"></i>搜索</button></div>
+				<div class="col-12 small text-body-secondary">共 <?php echo intval($laity_users['total']);?> 位玩家<?php echo $laity_user_keyword === '' ? '（仅显示有战绩的用户）' : '';?></div>
+			</form>
+			<?php if(empty($laity_users['list'])) { ?>
+				<div class="text-center text-body-secondary py-5">暂无符合条件的用户</div>
+			<?php } else { ?>
+			<div class="table-responsive laity-gomoku-table-wrap"><table class="table table-hover align-middle mb-0 laity-gomoku-table">
+				<thead><tr><th>用户</th><th>UID</th><th>用户组</th><th>场次</th><th>胜/负/和</th><th>胜率</th><th>积分</th><th>连胜/最高</th><th>排行状态</th><th>操作</th></tr></thead>
+				<tbody>
+				<?php foreach($laity_users['list'] as $laity_u) { ?>
+					<tr>
+						<td><span class="d-inline-flex align-items-center gap-2"><?php if(function_exists('avatar_component')) echo avatar_component(intval($laity_u['uid']), 'xs');?><span><strong><?php echo esc_html($laity_u['display_name']);?></strong><?php if($laity_u['username'] !== $laity_u['display_name']) { ?><span class="small text-body-secondary d-block">@<?php echo esc_html($laity_u['username']);?></span><?php } ?></span></span></td>
+						<td><?php echo intval($laity_u['uid']);?></td>
+						<td><?php echo esc_html(function_exists('group_name') ? group_name(intval($laity_u['gid'])) : $laity_u['gid']);?></td>
+						<td><?php echo intval($laity_u['games']);?></td>
+						<td><?php echo intval($laity_u['wins']);?>/<?php echo intval($laity_u['losses']);?>/<?php echo intval($laity_u['draws']);?></td>
+						<td><?php echo $laity_u['winrate'];?>%</td>
+						<td class="fw-bold"><?php echo intval($laity_u['score']);?></td>
+						<td><?php echo intval($laity_u['cur_streak']);?> / <?php echo intval($laity_u['best_streak']);?></td>
+						<td><?php echo !empty($laity_u['banned_rank']) ? '<span class="badge bg-danger">已封禁排行</span>' : '<span class="badge bg-success">正常</span>';?></td>
+						<td><div class="lg-op-group">
+							<form method="post" action="<?php echo esc_attr($laity_admin_url('users'));?>" data-laity-confirm="确认重置该用户战绩？积分、胜负场、连胜将清零，历史对局不再计入排行榜。">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="reset_stats"><input type="hidden" name="target_uid" value="<?php echo intval($laity_u['uid']);?>">
+								<button type="submit" class="btn btn-sm btn-outline-warning">重置战绩</button>
+							</form>
+							<?php if(empty($laity_u['banned_rank'])) { ?>
+							<form method="post" action="<?php echo esc_attr($laity_admin_url('users'));?>" data-laity-confirm="确认封禁该用户参与排行榜？战绩保留但不再上榜。">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="ban_rank"><input type="hidden" name="target_uid" value="<?php echo intval($laity_u['uid']);?>">
+								<button type="submit" class="btn btn-sm btn-outline-danger">封禁排行</button>
+							</form>
+							<?php } else { ?>
+							<form method="post" action="<?php echo esc_attr($laity_admin_url('users'));?>">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="unban_rank"><input type="hidden" name="target_uid" value="<?php echo intval($laity_u['uid']);?>">
+								<button type="submit" class="btn btn-sm btn-outline-success">解封排行</button>
+							</form>
+							<?php } ?>
+						</div></td>
+					</tr>
+				<?php } ?>
+				</tbody>
+			</table></div>
+			<?php $laity_pagination = pagination($laity_admin_url('users', array_filter(array('user_keyword' => $laity_user_keyword))) . '&page={page}', $laity_users['total'], $laity_page, 20);?>
+			<?php if($laity_pagination) { ?><div class="lg-pagination"><?php echo $laity_pagination;?></div><?php } ?>
+			<?php } ?>
+
+		<?php } elseif($laity_admin_tab === 'games') { ?>
+			<form method="get" action="<?php echo esc_attr($laity_admin_url('games'));?>" class="row g-2 mb-3 lg-filter">
+				<input type="hidden" name="tab" value="games">
+				<div class="col-6 col-md-3"><input type="number" name="game_uid" class="form-control" min="0" placeholder="玩家 UID" value="<?php echo intval($laity_game_filters['uid']) ? intval($laity_game_filters['uid']) : '';?>"></div>
+				<div class="col-6 col-md-3"><select name="game_result" class="form-select">
+					<option value="">全部结果</option>
+					<?php for($laity_r = 0; $laity_r <= 5; $laity_r++) { ?>
+					<option value="<?php echo $laity_r;?>"<?php echo $laity_game_filters['result'] !== '' && intval($laity_game_filters['result']) === $laity_r ? ' selected' : '';?>><?php echo GomokuService::resultLabel($laity_r);?></option>
+					<?php } ?>
+				</select></div>
+				<div class="col-6 col-md-3"><select name="game_difficulty" class="form-select">
+					<option value="0">全部对手（含旧难度）</option>
+					<?php for($laity_d = 1; $laity_d <= 3; $laity_d++) { ?>
+					<option value="<?php echo $laity_d;?>"<?php echo intval($laity_game_filters['difficulty']) === $laity_d ? ' selected' : '';?>><?php echo GomokuService::difficultyLabel($laity_d);?></option>
+					<?php } ?>
+				</select></div>
+				<div class="col-6 col-md-3"><button type="submit" class="btn btn-primary w-100"><i class="ti ti-filter me-1"></i>筛选</button></div>
+				<div class="col-12 small text-body-secondary">共 <?php echo intval($laity_games['total']);?> 局</div>
+			</form>
+			<?php if(empty($laity_games['list'])) { ?>
+				<div class="text-center text-body-secondary py-5">暂无符合条件的对局</div>
+			<?php } else { ?>
+			<div class="table-responsive laity-gomoku-table-wrap"><table class="table table-hover align-middle mb-0 laity-gomoku-table">
+				<thead><tr><th>编号</th><th>玩家</th><th>对手</th><th>先后手</th><th>结果</th><th>步数</th><th>得分</th><th>投入</th><th>到账</th><th>净盈亏</th><th>额外奖励</th><th>开始时间</th><th>操作</th></tr></thead>
+				<tbody>
+				<?php foreach($laity_games['list'] as $laity_g) { ?>
+					<tr>
+						<td><?php echo intval($laity_g['id']);?></td>
+						<td><span class="d-inline-flex align-items-center gap-2"><?php if(function_exists('avatar_component')) echo avatar_component(intval($laity_g['uid']), 'xs');?><?php echo esc_html($laity_g['display_name']);?> <span class="small text-body-secondary">UID <?php echo intval($laity_g['uid']);?></span></span></td>
+						<td><?php echo GomokuService::difficultyLabel($laity_g['difficulty']);?></td>
+						<td><?php echo GomokuService::colorLabel($laity_g['player_color']);?></td>
+						<td><span class="badge <?php echo intval($laity_g['result']) === 1 ? 'bg-success' : (intval($laity_g['result']) === 2 ? 'bg-danger' : (intval($laity_g['result']) === 0 ? 'bg-primary' : 'bg-secondary'));?>"><?php echo GomokuService::resultLabel($laity_g['result']);?></span></td>
+						<td><?php echo intval($laity_g['move_count']);?></td>
+						<td><?php echo intval($laity_g['score']);?></td>
+						<td><?php echo isset($laity_g['bet_amount']) && intval($laity_g['bet_amount']) > 0 ? intval($laity_g['bet_amount']) : '—';?></td>
+						<td><?php echo isset($laity_g['payout_status']) && intval($laity_g['payout_status']) === 1 ? '+' . intval($laity_g['payout_amount']) : (isset($laity_g['payout_status']) && intval($laity_g['payout_status']) === 2 ? '待补发 ' . intval($laity_g['payout_amount']) : '—');?></td>
+						<td><?php if(isset($laity_g['bet_amount']) && intval($laity_g['bet_amount']) > 0 && intval($laity_g['bet_status']) === 2) { $laity_net = intval($laity_g['payout_amount']) - intval($laity_g['bet_amount']); echo '<span class="' . ($laity_net > 0 ? 'text-success fw-bold' : ($laity_net < 0 ? 'text-danger fw-bold' : '')) . '">' . ($laity_net > 0 ? '+' : '') . $laity_net . '</span>'; } else { echo '—'; } ?></td>
+						<td><?php echo intval($laity_g['reward_status']) === 1 ? '+' . intval($laity_g['reward']) : (intval($laity_g['reward_status']) === 2 ? '待补发 ' . intval($laity_g['reward']) : '—');?></td>
+						<td class="small"><?php echo date('Y-m-d H:i', intval($laity_g['start_date']));?></td>
+						<td><div class="lg-op-group">
+							<?php if(intval($laity_g['result']) !== 5) { ?>
+							<form method="post" action="<?php echo esc_attr($laity_admin_url('games'));?>" data-laity-confirm="确认作废该对局？已计战绩将回滚，进行中对局投入退回玩家，已结算赔付/奖励不自动追回。">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="void_game"><input type="hidden" name="game_id" value="<?php echo intval($laity_g['id']);?>">
+								<button type="submit" class="btn btn-sm btn-outline-warning">作废</button>
+							</form>
+							<?php } ?>
+							<form method="post" action="<?php echo esc_attr($laity_admin_url('games'));?>" data-laity-confirm="确认删除该对局？已计战绩将回滚，删除后不可恢复。">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="delete_game"><input type="hidden" name="game_id" value="<?php echo intval($laity_g['id']);?>">
+								<button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+							</form>
+						</div></td>
+					</tr>
+				<?php } ?>
+				</tbody>
+			</table></div>
+			<?php $laity_pagination = pagination($laity_admin_url('games', array_filter(array('game_uid' => $laity_game_filters['uid'], 'game_result' => $laity_game_filters['result'], 'game_difficulty' => $laity_game_filters['difficulty']), function($laity_v) { return $laity_v !== '' && $laity_v !== 0; })) . '&page={page}', $laity_games['total'], $laity_page, 20);?>
+			<?php if($laity_pagination) { ?><div class="lg-pagination"><?php echo $laity_pagination;?></div><?php } ?>
+			<?php } ?>
+
+		<?php } elseif($laity_admin_tab === 'logs') { ?>
+			<form method="get" action="<?php echo esc_attr($laity_admin_url('logs'));?>" class="row g-2 mb-3 lg-filter">
+				<input type="hidden" name="tab" value="logs">
+				<div class="col-6 col-md-3"><input type="number" name="log_uid" class="form-control" min="0" placeholder="用户 UID" value="<?php echo intval($laity_log_filters['uid']) ? intval($laity_log_filters['uid']) : '';?>"></div>
+				<div class="col-6 col-md-4"><select name="log_action" class="form-select">
+					<option value="">全部动作</option>
+					<?php foreach(GomokuService::logActionLabels() as $laity_ak => $laity_al) { ?>
+					<option value="<?php echo esc_attr($laity_ak);?>"<?php echo $laity_log_filters['action'] === $laity_ak ? ' selected' : '';?>><?php echo esc_html($laity_al);?></option>
+					<?php } ?>
+				</select></div>
+				<div class="col-6 col-md-2"><button type="submit" class="btn btn-primary w-100"><i class="ti ti-search me-1"></i>筛选</button></div>
+				<div class="col-12 small text-body-secondary">共 <?php echo intval($laity_logs['total']);?> 条</div>
+			</form>
+			<?php if(empty($laity_logs['list'])) { ?>
+				<div class="text-center text-body-secondary py-5">暂无审计日志</div>
+			<?php } else { ?>
+			<div class="table-responsive laity-gomoku-table-wrap"><table class="table table-hover align-middle mb-0 laity-gomoku-table">
+				<thead><tr><th>时间</th><th>动作</th><th>用户</th><th>操作者</th><th>对局编号</th><th>金额/得分</th><th>详情</th></tr></thead>
+				<tbody>
+				<?php foreach($laity_logs['list'] as $laity_log) { ?>
+					<tr>
+						<td class="small"><?php echo date('Y-m-d H:i:s', intval($laity_log['create_date']));?></td>
+						<td><?php echo esc_html(GomokuService::logActionLabel($laity_log['action']));?></td>
+						<td><?php echo esc_html($laity_log['display_name']);?><?php if(intval($laity_log['uid']) > 0) { ?> <span class="small text-body-secondary">UID <?php echo intval($laity_log['uid']);?></span><?php } ?></td>
+						<td><?php echo esc_html($laity_log['actor_name']);?></td>
+						<td><?php echo intval($laity_log['game_id']) ? intval($laity_log['game_id']) : '—';?></td>
+						<td><?php echo intval($laity_log['amount']) !== 0 ? intval($laity_log['amount']) : '—';?></td>
+						<td class="small text-body-secondary"><?php echo esc_html(GomokuService::logDetailText($laity_log['detail']));?></td>
+					</tr>
+				<?php } ?>
+				</tbody>
+			</table></div>
+			<?php $laity_pagination = pagination($laity_admin_url('logs', array_filter(array('log_uid' => $laity_log_filters['uid'], 'log_action' => $laity_log_filters['action']))) . '&page={page}', $laity_logs['total'], $laity_page, 30);?>
+			<?php if($laity_pagination) { ?><div class="lg-pagination"><?php echo $laity_pagination;?></div><?php } ?>
+			<?php } ?>
+		<?php } ?>
+	</div>
+</div>
+<!-- 后台全部按钮/搜索/分页/tab 的无刷新处理由 static/js/gomoku.js 事件委托完成 -->

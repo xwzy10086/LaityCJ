@@ -1,0 +1,1 @@
+<?php if (isset($route)) { ?><script>window.WikiVipLang=<?php echo class_exists('WikiVipService',false) ? WikiVipService::jsLangJson() : '{}';?>;</script><script src="<?php echo isset($conf['base_path']) ? $conf['base_path'] : '';?>/plugin/wiki_vip/static/js/wiki_vip.js?v=1.3.3"></script><?php } ?>

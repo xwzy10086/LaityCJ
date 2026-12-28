@@ -1,0 +1,307 @@
+.wv-badge{position:relative;display:inline-flex;align-items:center;justify-content:flex-start;vertical-align:middle;margin-left:3px;width:22px;height:19px;flex:none;white-space:nowrap;color:#d9a441}
+.wv-badge svg{display:block;width:18px;height:18px;flex:none}
+.wv-badge-num{position:absolute;right:4px;bottom:1.5px;color:#c98a00;font-size:8px;font-weight:800;line-height:1;letter-spacing:0;text-shadow:1px 0 0 var(--bs-body-bg,#fff),-1px 0 0 var(--bs-body-bg,#fff),0 1px 0 var(--bs-body-bg,#fff),0 -1px 0 var(--bs-body-bg,#fff)}
+.wv-lv2{color:#cf9426}.wv-lv2 .wv-badge-num{color:#cf9426}.wv-lv3 .wv-badge-num{color:#c98512}.wv-lv4 .wv-badge-num{color:#d97706}.wv-lv5 .wv-badge-num{color:#ea6a00}.wv-lv6 .wv-badge-num{color:#e05200}.wv-lv3{color:#c98512}.wv-lv4{color:#d97706}.wv-lv5{color:#ea6a00}.wv-lv6{color:#e05200;filter:drop-shadow(0 0 3px rgba(224,82,0,.45))}
+.wv-page{max-width:760px;margin:0 auto}
+.wv-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wv-head-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#fff7e0;color:#c98a00;font-size:22px;flex:none}
+.wv-big-icon{font-size:40px;color:#c98a00}
+.wv-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.wv-stat{background:var(--bs-tertiary-bg,#f6f7f9);border:1px solid var(--bs-border-color,#e6e8ec);border-radius:12px;padding:8px;text-align:center}
+.wv-stat span{display:block;font-size:12px;color:var(--bs-secondary-color,#6c757d)}
+.wv-stat strong{font-size:16px}
+.wv-progress{height:10px;border-radius:999px;background:var(--bs-tertiary-bg,#eef0f3);overflow:hidden;margin-top:12px}
+.wv-progress-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,#f6c453,#e08a00)}
+.wv-priv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wv-priv li{display:flex;gap:6px;align-items:center;font-size:14px}
+.wv-priv .ti{color:#c98a00}
+.wv-pkgs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wv-pkg{border:1px solid var(--bs-border-color,#e6e8ec);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer;background:var(--bs-body-bg,#fff)}
+.wv-pkg input{position:absolute;opacity:0;pointer-events:none}
+.wv-pkg:has(input:checked){border-color:#e08a00;background:#fffaf0;box-shadow:0 0 0 1px #e08a00 inset}
+.wv-pkg-name{display:block;font-weight:700}
+.wv-pkg-fee{display:block;color:#c98a00;font-weight:700;margin:4px 0}
+.wv-pkg-sub{display:block;font-size:12px;color:var(--bs-secondary-color,#6c757d)}
+.wv-buy-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:14px}
+.wv-num input{width:90px}
+.wv-pay{display:flex;flex-direction:column}
+.wv-buy-btn{margin-left:auto;min-width:150px}
+.wv-msg{margin-top:10px;padding:8px 12px;border-radius:10px;font-size:14px}
+.wv-msg.ok{background:#e7f6ec;color:#137333}
+.wv-msg.err{background:#fdecec;color:#b3261e}
+.wv-admin{max-width:920px;margin:0 auto}
+.wv-tabs{gap:6px}
+.wv-tabs .nav-link{border:1px solid var(--bs-border-color,#e6e8ec);color:var(--bs-body-color,#212529)}
+.wv-tabs .nav-link.active{background:#fff3d6!important;color:#7a5200!important;font-weight:700}
+.wv-switch-row{display:flex;gap:18px;flex-wrap:wrap;align-items:end}
+.wv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.wv-box{border:1px solid var(--bs-border-color,#e6e8ec);border-radius:14px;padding:12px;background:var(--bs-body-bg,#fff)}
+.wv-field{display:flex;flex-direction:column;gap:4px;font-size:13px;margin-top:8px}
+.wv-search{display:flex;gap:8px}
+.wv-user-row{border:1px solid var(--bs-border-color,#e6e8ec);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--bs-body-bg,#fff)}
+.wv-user-main{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wv-edit-form{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:8px}
+.wv-log-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bs-border-color,#eee);flex-wrap:wrap}
+@media(max-width:640px){.wv-stats{grid-template-columns:repeat(2,1fr)}.wv-pkgs{grid-template-columns:repeat(2,1fr)}.wv-priv{grid-template-columns:1fr}.wv-buy-btn{width:100%;margin-left:0}}
+.wv-badge{line-height:1}
+.thread-list-meta .wv-badge{margin-left:2px;width:20px;height:17px}
+.thread-list-meta .wv-badge svg{width:16px;height:16px}
+.thread-list-meta .wv-badge-num{font-size:7.2px;right:3.5px;bottom:1px}
+h5 .wv-badge{margin-left:4px;vertical-align:-3px}
+.wv-pkg{position:relative;transition:border-color .15s,background .15s,box-shadow .15s}
+.wv-pkg:hover{border-color:#e8c877}
+.wv-pkg:has(input:focus-visible){outline:2px solid #e08a00;outline-offset:2px}
+.wv-pkg-check{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#e08a00;color:#fff;display:none;align-items:center;justify-content:center;font-size:13px}
+.wv-pkg:has(input:checked) .wv-pkg-check{display:flex}
+.wv-pkg:has(input:checked){border-color:#e08a00;background:#fff6e0;box-shadow:0 0 0 1.5px #e08a00 inset}
+.wv-pkg-fee small{font-size:12px;font-weight:600}
+.wv-pkg-perday{opacity:.75}
+.wv-stepper{display:inline-flex;align-items:stretch}
+.wv-stepper .btn{width:38px;height:40px;padding:0;font-size:18px;line-height:1}
+.wv-stepper input{width:64px;height:40px;text-align:center;border-radius:0}
+.wv-stepper .btn:first-child{border-radius:10px 0 0 10px}
+.wv-stepper .btn:last-child{border-radius:0 10px 10px 0}
+.wv-num{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.wv-pay-line{font-size:15px}
+.wv-pay-line strong{color:#c98a00;font-size:20px}
+.wv-buy-btn{height:46px;padding:0 26px;font-weight:700}
+.wv-buy-btn:disabled{opacity:.55}
+.wv-search{display:flex;gap:8px;align-items:stretch}
+.wv-search-input{flex:1 1 auto;min-width:0;height:44px;font-size:15px}
+.wv-search-status{flex:0 0 auto;width:auto;height:44px}
+.wv-search-btn{flex:0 0 auto;height:44px;padding:0 22px;font-weight:700;white-space:nowrap}
+.wv-search .wv-msg{flex-basis:100%}
+.wv-admin-stats{grid-template-columns:repeat(3,1fr);margin-top:12px}
+.wv-quick{display:inline-flex;gap:6px;padding-bottom:2px}
+.wv-edit-actions{display:inline-flex;gap:8px;margin-left:auto}
+.wv-cancel-form{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.wv-field-inline input{width:90px}
+@media(max-width:640px){
+.wv-search-status{width:104px;padding-left:8px;padding-right:24px}
+.wv-search-btn{padding:0 16px}
+.wv-edit-form .wv-field{flex:1 1 42%}
+.wv-edit-actions{margin-left:0;width:100%}
+.wv-edit-actions .btn{flex:1;height:42px}
+.wv-buy-row{gap:10px}
+.wv-pay{flex:1 1 55%}
+}
+/* v1.2.2 前台整体缩小约10% + 白色干净金色小点缀 */
+.wv-page{max-width:700px;font-size:14px}
+.wv-page .card{border:1px solid var(--bs-border-color,#e8eaee);border-radius:16px;box-shadow:0 2px 10px rgba(30,35,45,.045)}
+.wv-page .card-body{padding:14px}
+.wv-page .mt-3{margin-top:10px!important}
+.wv-page h5{font-size:17px}
+.wv-page h6{font-size:14.5px}
+.wv-head{gap:10px}
+.wv-head-icon{width:40px;height:40px;border-radius:12px;font-size:20px;background:linear-gradient(145deg,#fff8e2,#ffedb8)}
+.wv-big-icon{font-size:36px}
+.wv-stats{gap:7px;margin-top:12px}
+.wv-stat{border-radius:11px;padding:7px 6px;background:var(--bs-body-bg,#fff)}
+.wv-stat span{font-size:11.5px}
+.wv-stat strong{font-size:15px}
+.wv-progress{height:8px;margin-top:10px}
+.wv-priv{gap:6px 10px}
+.wv-priv li{font-size:13px;gap:5px}
+.wv-pkgs{gap:7px}
+.wv-pkg{border-radius:13px;padding:10px 6px 9px}
+.wv-pkg:has(input:checked){background:linear-gradient(165deg,#fffaf0,#fff3d9)}
+.wv-pkg-name{font-size:14px}
+.wv-pkg-fee{font-size:16px;margin:3px 0 2px}
+.wv-pkg-sub{font-size:11.5px;line-height:1.5}
+.wv-pkg-days{color:var(--bs-body-color,#333);font-weight:600}
+.wv-gift-pill{display:inline-block;margin:2px 0;padding:1px 8px;border-radius:999px;background:#f6c453;color:#6b4a00;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap}
+.wv-pkg-check{width:18px;height:18px;font-size:12px;top:5px;right:5px}
+.wv-buy-row{gap:10px;margin-top:12px}
+.wv-stepper .btn{width:34px;height:37px}
+.wv-stepper input{width:58px;height:37px}
+.wv-pay-line{font-size:14px}
+.wv-pay-line strong{font-size:18px}
+.wv-buy-btn{height:42px;padding:0 22px;min-width:138px;border-radius:11px}
+/* v1.2.2 后台：套餐盒/用户卡/记录卡 */
+.wv-box-head{display:flex;align-items:center;gap:8px}
+.wv-chip{margin-left:auto;padding:1px 8px;border-radius:999px;background:#fff3d6;color:#7a5200;font-size:12px;font-weight:700;white-space:nowrap}
+.wv-box-total{margin:9px 0 0;padding-top:8px;border-top:1px dashed var(--bs-border-color,#e6e8ec);font-size:13px;font-weight:700;color:#a87400}
+.wv-user-row{border-radius:14px;padding:11px 12px;box-shadow:0 1px 5px rgba(30,35,45,.04)}
+.wv-user-main{gap:9px;flex-wrap:nowrap}
+.wv-user-avatar{display:inline-flex;flex:none}
+.wv-user-id{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.wv-user-name{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.wv-user-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.wv-meta-chip{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border:1px solid var(--bs-border-color,#e8eaee);border-radius:10px;background:var(--bs-tertiary-bg,#f8f9fb);font-size:11.5px;color:var(--bs-secondary-color,#6c757d);text-align:center;min-width:0}
+.wv-meta-chip em{font-style:normal;font-weight:700;font-size:13px;color:var(--bs-body-color,#212529);white-space:nowrap}
+.wv-edit-form{background:var(--bs-tertiary-bg,#f8f9fb);border:1px solid var(--bs-border-color,#e8eaee);border-radius:12px;padding:10px 12px}
+.wv-rec-filter{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px;margin-bottom:10px}
+.wv-rec-pill{padding:6px 15px;border:1px solid var(--bs-border-color,#e6e8ec);border-radius:999px;color:var(--bs-body-color,#212529);text-decoration:none;font-size:13.5px;background:var(--bs-body-bg,#fff)}
+.wv-rec-pill.active{background:#fff3d6;border-color:#e8c877;color:#7a5200;font-weight:700}
+.wv-empty{border:1px dashed var(--bs-border-color,#d8dce2);border-radius:12px;padding:22px;text-align:center;color:var(--bs-secondary-color,#6c757d)}
+.wv-log-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:nowrap;border:1px solid var(--bs-border-color,#e8eaee);border-radius:14px;padding:11px 12px;margin-bottom:8px;background:var(--bs-body-bg,#fff);box-shadow:0 1px 5px rgba(30,35,45,.04)}
+.wv-log-icon{width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--bs-tertiary-bg,#f1f3f6);color:var(--bs-secondary-color,#6c757d);font-size:17px}
+.wv-log-icon.is-buy{background:#fff3d6;color:#a87400}
+.wv-log-main{flex:1 1 auto;min-width:0}
+.wv-log-top{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.wv-log-time{white-space:nowrap}
+.wv-log-detail{margin-top:3px;font-size:13.5px;overflow-wrap:anywhere}
+.wv-log-meta{margin-top:8px}
+@media(max-width:640px){
+.wv-page .card-body{padding:12px}
+.wv-pkg{padding:9px 4px 8px}
+.wv-buy-btn{height:42px}
+.wv-user-meta{grid-template-columns:repeat(2,1fr)}
+.wv-log-meta{grid-template-columns:repeat(2,1fr)}
+.wv-edit-form .wv-field{flex:1 1 44%}
+.wv-quick{flex:1 1 100%}
+.wv-quick .btn{flex:1}
+}
+/* v1.2.4 自有确认弹窗 */
+body.wv-modal-open{overflow:hidden}
+.wv-modal-overlay{position:fixed;inset:0;z-index:1080;background:rgba(20,24,32,.45);display:flex;align-items:center;justify-content:center;padding:18px}
+.wv-modal{width:100%;max-width:360px;background:var(--bs-body-bg,#fff);color:var(--bs-body-color,#212529);border-radius:20px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.22);animation:wv-modal-in .18s ease-out}
+@keyframes wv-modal-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.wv-modal-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.wv-modal-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#fff8e2,#ffedb8);color:#c98a00;font-size:20px;flex:none}
+.wv-modal-title{font-size:17px}
+.wv-modal-rows{border:1px solid var(--bs-border-color,#e8eaee);border-radius:14px;overflow:hidden}
+.wv-modal-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 13px;font-size:14px;background:var(--bs-body-bg,#fff)}
+.wv-modal-row+.wv-modal-row{border-top:1px solid var(--bs-border-color,#eef0f3)}
+.wv-modal-k{color:var(--bs-secondary-color,#6c757d);flex:none}
+.wv-modal-v{text-align:right;overflow-wrap:anywhere}
+.wv-modal-row.is-pay .wv-modal-v{color:#c98a00;font-size:17px}
+.wv-modal .wv-msg{margin-top:12px}
+.wv-modal-actions{display:flex;gap:10px;margin-top:16px}
+.wv-modal-actions .btn{flex:1;height:44px;border-radius:12px;font-weight:700}
+.wv-modal-cancel{background:var(--bs-body-bg,#fff)}
+/* v1.2.5 后台用户管理搜索区排版 */
+.wv-search{display:grid;grid-template-columns:minmax(0,1fr) 136px 96px;gap:8px;align-items:stretch}
+.wv-search-input,.wv-search-status,.wv-search-btn{height:42px;border-radius:11px;font-size:14px;min-width:0}
+.wv-search-input{padding:0 13px}
+.wv-search-status{width:136px;padding:0 30px 0 12px;text-overflow:clip}
+.wv-search-btn{padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.wv-search-btn .ti{margin:0!important;font-size:16px}
+.wv-search .wv-msg{grid-column:1/-1;margin-top:0}
+@media(max-width:640px){
+.wv-search{grid-template-columns:minmax(0,1fr) 104px;grid-template-areas:"input input" "status btn";gap:8px}
+.wv-search-input{grid-area:input}
+.wv-search-status{grid-area:status;width:auto;padding:0 28px 0 12px}
+.wv-search-btn{grid-area:btn;width:104px;padding:0 10px}
+}
+
+/* v1.2.6 会员特权说明区 */
+.wv-priv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wv-priv-item{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--bs-border-color,#e8eaee);border-radius:13px;padding:10px;background:var(--bs-body-bg,#fff);min-width:0}
+.wv-priv-icon{width:36px;height:36px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#fff8e2,#ffedb8);color:#c98a00;font-size:18px}
+.wv-priv-text{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.4}
+.wv-priv-text strong{font-size:13.5px;line-height:1.35}
+.wv-priv-text small{font-size:12px;color:var(--bs-secondary-color,#6c757d);line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:640px){
+.wv-priv{grid-template-columns:1fr 1fr;gap:7px}
+.wv-priv-item{gap:7px;padding:9px 8px;border-radius:12px}
+.wv-priv-icon{width:32px;height:32px;border-radius:10px;font-size:16px}
+.wv-priv-text strong{font-size:13px}
+.wv-priv-text small{font-size:11.5px}
+}
+@media(max-width:360px){.wv-priv{grid-template-columns:1fr}}
+
+/* v1.2.7 后台搜索输入即弹候选 */
+.wv-search-wrap{position:relative;min-width:0;display:block}
+.wv-search-wrap .wv-search-input{width:100%}
+.wv-suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--bs-body-bg,#fff);border:1px solid var(--bs-border-color,#e3e6eb);border-radius:13px;box-shadow:0 12px 32px rgba(20,24,40,.14);padding:5px;max-height:320px;overflow:auto}
+.wv-suggest[hidden]{display:none}
+.wv-suggest-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;border-radius:9px;padding:7px 8px;cursor:pointer;color:inherit}
+.wv-suggest-item:hover,.wv-suggest-item.is-active{background:var(--bs-tertiary-bg,#f3f5f8)}
+.wv-suggest-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:var(--bs-tertiary-bg,#eef0f3)}
+.wv-suggest-main{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.35}
+.wv-suggest-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wv-suggest-sub{font-size:12px;color:var(--bs-secondary-color,#6c757d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wv-suggest-state{flex:none;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--bs-tertiary-bg,#eef0f3);color:var(--bs-secondary-color,#6c757d);white-space:nowrap}
+.wv-suggest-state.is-on{background:#e7f6ec;color:#178a43}
+.wv-suggest-empty{padding:12px 10px;font-size:13px;color:var(--bs-secondary-color,#6c757d);text-align:center}
+@media(max-width:640px){.wv-search-wrap{grid-area:input}}
+
+/* v1.2.13 会员排行榜（会员等级图标右边入口，点开内部视图；切换不改变滚动位置） */
+.wv-page{max-width:700px;overflow-anchor:none}
+.wv-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wv-rank-open{margin-left:auto;margin-right:2px;display:inline-flex;align-items:center;gap:5px;border:1px solid #e8c877;background:#fff8e2;color:#a87400;border-radius:999px;padding:4px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.wv-rank-open:hover{background:#ffedb8}
+.wv-rank-wrap{min-width:0}
+.wv-rank-wrap[hidden]{display:none}
+.wv-rank-head{display:flex;align-items:center;gap:9px}
+.wv-rank-head-icon{width:36px;height:36px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#fff8e2,#ffedb8);color:#c98a00;font-size:18px}
+.wv-rank-head-text{min-width:0;flex:1}
+.wv-rank-head-text small{display:block;font-size:12px;line-height:1.35}
+.wv-rank-back{display:inline-flex;align-items:center;gap:4px;flex:none;border:1px solid var(--bs-border-color,#e6e8ec);background:var(--bs-body-bg,#fff);color:inherit;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.wv-rank-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:12px 0 8px;padding:3px;border-radius:999px;background:var(--bs-tertiary-bg,#f1f3f6)}
+.wv-rank-tab{border:0;background:transparent;border-radius:999px;padding:6px 2px;font-size:13px;font-weight:600;color:var(--bs-secondary-color,#6c757d);white-space:nowrap;cursor:pointer}
+.wv-rank-tab.active{background:var(--bs-body-bg,#fff);color:#a87400;font-weight:700;box-shadow:0 1px 5px rgba(30,35,45,.12)}
+.wv-rank-panel[hidden]{display:none}
+.wv-rank-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 6px;border-radius:11px}
+.wv-rank-row+.wv-rank-row{border-top:1px solid var(--bs-border-color,#eef0f3)}
+.wv-rank-row.is-me{background:#fff6e0;box-shadow:0 0 0 1px #e8c877 inset}
+.wv-rank-no{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--bs-secondary-color,#6c757d);background:var(--bs-tertiary-bg,#f1f3f6);flex:none}
+.wv-rank-no.is-top1{background:linear-gradient(145deg,#f6c453,#e08a00);color:#fff}
+.wv-rank-no.is-top2{background:linear-gradient(145deg,#d7dde6,#9aa7b8);color:#fff}
+.wv-rank-no.is-top3{background:linear-gradient(145deg,#e0a878,#b87333);color:#fff}
+.wv-rank-user{display:flex;align-items:center;gap:7px;min-width:0;color:inherit;text-decoration:none}
+.wv-rank-avatar{display:inline-flex;flex:none;line-height:1}
+.wv-rank-name{font-weight:600;font-size:13.5px;min-width:0;overflow-wrap:break-word;line-height:1.35}
+.wv-rank-me{flex:none;font-size:11px;font-weight:700;color:#a87400;background:#ffedb8;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.wv-rank-value{font-size:12.5px;font-weight:700;color:#a87400;white-space:nowrap;text-align:right}
+.wv-rank-empty{border:1px dashed var(--bs-border-color,#d8dce2);border-radius:12px;padding:20px 12px;text-align:center;color:var(--bs-secondary-color,#6c757d);font-size:13px}
+
+/* v1.2.14 排行榜进出特效：滑入淡入+行错落入场+前三名微光弹跳；只用 transform/opacity，不改布局不带滚动 */
+.wv-page{overflow-x:clip}
+@keyframes wvViewInRight{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:translateX(0)}}
+@keyframes wvViewInLeft{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:translateX(0)}}
+@keyframes wvPanelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes wvRowIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes wvBadgePop{0%{transform:scale(.6)}55%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes wvBadgeShine{from{transform:translateX(-160%) skewX(-18deg)}to{transform:translateX(260%) skewX(-18deg)}}
+@keyframes wvTrophyWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg) scale(1.12)}60%{transform:rotate(8deg) scale(1.12)}}
+.wv-rank-wrap.wv-anim-in{animation:wvViewInRight .34s cubic-bezier(.22,.9,.3,1) both}
+[data-wv-home-view].wv-anim-in{animation:wvViewInLeft .3s cubic-bezier(.22,.9,.3,1) both}
+.wv-rank-wrap.wv-anim-in .wv-rank-head-icon i{display:inline-block;animation:wvTrophyWiggle .55s ease .08s both}
+.wv-rank-panel.wv-anim-in{animation:wvPanelIn .26s ease both}
+.wv-anim-in .wv-rank-row{animation:wvRowIn .34s cubic-bezier(.22,.9,.3,1) both}
+.wv-anim-in .wv-rank-row:nth-child(1){animation-delay:.03s}
+.wv-anim-in .wv-rank-row:nth-child(2){animation-delay:.07s}
+.wv-anim-in .wv-rank-row:nth-child(3){animation-delay:.11s}
+.wv-anim-in .wv-rank-row:nth-child(4){animation-delay:.15s}
+.wv-anim-in .wv-rank-row:nth-child(5){animation-delay:.19s}
+.wv-anim-in .wv-rank-row:nth-child(6){animation-delay:.23s}
+.wv-anim-in .wv-rank-row:nth-child(7){animation-delay:.27s}
+.wv-anim-in .wv-rank-row:nth-child(8){animation-delay:.31s}
+.wv-anim-in .wv-rank-row:nth-child(9){animation-delay:.35s}
+.wv-anim-in .wv-rank-row:nth-child(10){animation-delay:.39s}
+.wv-rank-no.is-top1,.wv-rank-no.is-top2,.wv-rank-no.is-top3{position:relative;overflow:hidden}
+.wv-anim-in .wv-rank-no.is-top1,.wv-anim-in .wv-rank-no.is-top2,.wv-anim-in .wv-rank-no.is-top3{animation:wvBadgePop .45s cubic-bezier(.34,1.56,.64,1) both}
+.wv-anim-in .wv-rank-row:nth-child(1) .wv-rank-no{animation-delay:.1s}
+.wv-anim-in .wv-rank-row:nth-child(2) .wv-rank-no{animation-delay:.16s}
+.wv-anim-in .wv-rank-row:nth-child(3) .wv-rank-no{animation-delay:.22s}
+.wv-rank-no.is-top1::after,.wv-rank-no.is-top2::after,.wv-rank-no.is-top3::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-160%) skewX(-18deg);pointer-events:none}
+.wv-anim-in .wv-rank-no.is-top1::after,.wv-anim-in .wv-rank-no.is-top2::after,.wv-anim-in .wv-rank-no.is-top3::after{animation:wvBadgeShine .7s ease both}
+.wv-anim-in .wv-rank-row:nth-child(1) .wv-rank-no::after{animation-delay:.32s}
+.wv-anim-in .wv-rank-row:nth-child(2) .wv-rank-no::after{animation-delay:.42s}
+.wv-anim-in .wv-rank-row:nth-child(3) .wv-rank-no::after{animation-delay:.52s}
+.wv-rank-tab{transition:background-color .18s ease,color .18s ease,box-shadow .18s ease}
+.wv-rank-open{transition:background-color .18s ease,transform .12s ease}
+.wv-rank-open:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){
+.wv-rank-wrap.wv-anim-in,[data-wv-home-view].wv-anim-in,.wv-rank-panel.wv-anim-in,.wv-anim-in .wv-rank-row,.wv-anim-in .wv-rank-no.is-top1,.wv-anim-in .wv-rank-no.is-top2,.wv-anim-in .wv-rank-no.is-top3,.wv-anim-in .wv-rank-no.is-top1::after,.wv-anim-in .wv-rank-no.is-top2::after,.wv-anim-in .wv-rank-no.is-top3::after,.wv-rank-wrap.wv-anim-in .wv-rank-head-icon i{animation:none}
+.wv-rank-tab,.wv-rank-open{transition:none}
+}
+
+/* v1.3.0 会员帖后台设置 */
+.wv-only-box{grid-column:1/-1}
+.wv-only-warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0 0}
+.wv-only-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.wv-only-group-item{display:flex;align-items:center;gap:7px;border:1px solid var(--bs-border-color,#e8eaee);border-radius:10px;padding:8px 10px;font-size:13.5px;cursor:pointer;background:var(--bs-body-bg,#fff)}
+
+/* v1.3.1 后台设置小分页 */
+.wv-subtabs{gap:6px;margin-bottom:14px}
+.wv-subtabs .nav-link{border:1px solid var(--bs-border-color,#e6e8ec);border-radius:999px;color:var(--bs-body-color,#212529);background:var(--bs-body-bg,#fff);padding:6px 16px;font-size:13.5px}
+.wv-subtabs .nav-link.active{background:#fff3d6!important;border-color:#e8c877;color:#7a5200!important;font-weight:700}
+.wv-set-pane[hidden]{display:none!important}
+@media(max-width:640px){
+.wv-subtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.wv-subtabs .nav-item{min-width:0}
+.wv-subtabs .nav-link{width:100%;text-align:center;padding:7px 4px;white-space:nowrap}
+}

@@ -1,0 +1,75 @@
+<?php
+// wiki_music：发帖/编辑主帖插入按钮与弹窗
+try {
+	if (!class_exists('WikiMusicService', false)) include_once APP_PATH . 'plugin/wiki_music/model/WikiMusicService.php';
+	$wm_s = WikiMusicService::settings();
+	global $uid, $gid, $conf;
+	if (!empty($wm_s['enabled']) && !empty($isfirst) && !empty($uid) && WikiMusicService::groupAllowed($wm_s, isset($gid) ? $gid : 0)) {
+		$wm_base = isset($conf['base_path']) ? $conf['base_path'] : '';
+		$wm_types = array();
+		foreach (WikiMusicService::types() as $wm_t) {
+			if (WikiMusicService::sourceEnabled($wm_s, $wm_t)) $wm_types[] = $wm_t;
+		}
+		if (!empty($wm_types)) {
+?>
+<link rel="stylesheet" href="<?php echo esc_attr($wm_base); ?>/plugin/wiki_music/static/css/wiki-music-1.4.7.css?v=1.4.7">
+<div class="wiki-music-insert mt-2">
+	<button type="button" class="btn btn-sm wiki-music-btn" data-wiki-music-open>
+		<i class="ti ti-music"></i> <?php echo esc_html(lang('wiki_music_insert')); ?>
+	</button>
+	<span class="wiki-music-inserted text-success small ms-2 d-none" data-wiki-music-inserted><?php echo esc_html(lang('wiki_music_inserted')); ?></span>
+</div>
+<div class="modal fade" id="wikiMusicModal" tabindex="-1" aria-hidden="true"
+	data-wiki-music-modal data-wiki-music-version="1.4.7"
+	data-enabled-types="<?php echo esc_attr(implode(',', $wm_types)); ?>"
+	data-empty="<?php echo esc_attr(lang('wiki_music_empty_value')); ?>"
+	data-bad="<?php echo esc_attr(lang('wiki_music_bad_input')); ?>"
+	data-err-no-song-id="<?php echo esc_attr(lang('wiki_music_err_no_song_id')); ?>"
+	data-err-no-playlist-id="<?php echo esc_attr(lang('wiki_music_err_no_playlist_id')); ?>"
+	data-err-no-kuwo-id="<?php echo esc_attr(lang('wiki_music_err_no_kuwo_id')); ?>"
+	data-err-need-direct="<?php echo esc_attr(lang('wiki_music_err_need_direct')); ?>"
+	data-err-bad-direct="<?php echo esc_attr(lang('wiki_music_err_bad_direct')); ?>"
+	data-err-private-direct="<?php echo esc_attr(lang('wiki_music_err_private_direct')); ?>"
+	data-err-multiple-single="<?php echo esc_attr(lang('wiki_music_err_multiple_single')); ?>"
+	data-err-too-many="<?php echo esc_attr(lang('wiki_music_err_too_many')); ?>"
+	data-err-too-long="<?php echo esc_attr(lang('wiki_music_err_too_long')); ?>"
+	data-err-source-closed="<?php echo esc_attr(lang('wiki_music_err_source_closed')); ?>"
+	data-err-insert-fail="<?php echo esc_attr(lang('wiki_music_err_insert_fail')); ?>"
+	data-name-song="<?php echo esc_attr(lang('wiki_music_src_song')); ?>"
+	data-name-playlist="<?php echo esc_attr(lang('wiki_music_src_playlist')); ?>"
+	data-name-kuwo="<?php echo esc_attr(lang('wiki_music_src_kuwo')); ?>"
+	data-name-mp3="<?php echo esc_attr(lang('wiki_music_src_mp3')); ?>">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content wiki-music-modal">
+			<div class="modal-header">
+				<h5 class="modal-title"><i class="ti ti-music me-1"></i><?php echo esc_html(lang('wiki_music_modal_title')); ?><span class="text-body-secondary small ms-2">v1.4.7</span></h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php echo esc_attr(lang('wiki_music_cancel')); ?>"></button>
+			</div>
+			<div class="modal-body">
+				<div class="fw-bold mb-2"><?php echo esc_html(lang('wiki_music_type_label')); ?></div>
+				<div class="wiki-music-type-grid" data-wiki-music-types>
+				<?php foreach ($wm_types as $wm_i => $wm_t) { ?>
+					<label class="wiki-music-type-item">
+						<input class="form-check-input" type="radio" name="wiki_music_type" value="<?php echo esc_attr($wm_t); ?>"
+							data-placeholder="<?php echo esc_attr(lang('wiki_music_ph_' . $wm_t)); ?>"<?php echo $wm_i === 0 ? ' checked' : ''; ?>>
+						<span><?php echo esc_html(lang('wiki_music_src_' . $wm_t)); ?></span>
+					</label>
+				<?php } ?>
+				</div>
+				<label class="form-label fw-bold mt-3" for="wiki-music-value"><?php echo esc_html(lang('wiki_music_value_label')); ?></label>
+				<input type="text" class="form-control" id="wiki-music-value" data-wiki-music-value
+					placeholder="<?php echo esc_attr(lang('wiki_music_ph_' . $wm_types[0])); ?>" autocomplete="off">
+				<div class="text-danger small mt-2 d-none" data-wiki-music-error></div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><?php echo esc_html(lang('wiki_music_cancel')); ?></button>
+				<button type="button" class="btn btn-primary" data-wiki-music-confirm><?php echo esc_html(lang('wiki_music_confirm')); ?></button>
+			</div>
+		</div>
+	</div>
+</div>
+<?php
+		}
+	}
+} catch (Throwable $e) {}
+?>

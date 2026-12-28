@@ -1,0 +1,1 @@
+<?php if(class_exists('VanityService', false) && !empty($postlist)) { $laity_vanity_uids = array(); foreach($postlist as $laity_vanity_p) $laity_vanity_uids[] = intval($laity_vanity_p['uid']); if(!empty($thread['uid'])) $laity_vanity_uids[] = intval($thread['uid']); VanityService::prefetchDisplay($laity_vanity_uids); unset($laity_vanity_uids, $laity_vanity_p); }?>

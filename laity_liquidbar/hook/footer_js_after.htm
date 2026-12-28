@@ -1,0 +1,18 @@
+<?php
+$llb_s=array('enabled'=>0,'scope'=>'mobile');
+try{ if(class_exists('LiquidBarService',false)) $llb_s=LiquidBarService::settings(); }catch(Throwable $llb_e){}
+if(!empty($llb_s['enabled']) && class_exists('LiquidBarService',false)) {
+ $llb_items=array(); $llb_unread=0;
+ $llb_uid=isset($uid)?intval($uid):0;
+ if($llb_uid<=0 && function_exists('G')){ try{ $llb_uid=intval(G('uid')); }catch(Throwable $llb_e4){} }
+ try{ $llb_items=LiquidBarService::items(isset($conf)?$conf:array(),$llb_uid,isset($gid)?$gid:0,isset($fid)?$fid:0); }catch(Throwable $llb_e2){}
+ try{ $llb_unread=LiquidBarService::unread($llb_uid); }catch(Throwable $llb_e3){}
+ if(!empty($llb_items)) {
+?>
+<?php echo LiquidBarService::renderNav($llb_items,array('scope'=>$llb_s['scope'],'unread'=>$llb_unread));?>
+<script src="<?php echo isset($conf['view_url'])?$conf['view_url']:'';?>../plugin/laity_liquidbar/static/js/liquidbar.js?v=1.1.4"></script>
+<?php } else { ?>
+<style>@media (max-width:991.98px){#mobileTabbar{display:flex!important}}</style>
+<?php } }
+unset($llb_s,$llb_items,$llb_unread,$llb_uid,$llb_e,$llb_e2,$llb_e3,$llb_e4);
+?>

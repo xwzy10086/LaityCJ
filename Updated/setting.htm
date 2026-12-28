@@ -1,0 +1,33 @@
+<?php include _include(APP_PATH.'admin/view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo esc_attr($updated_base);?>/plugin/Updated/static/css/updated.css?v=1.2.5">
+<div class="updated-admin" data-updated-admin data-url="<?php echo esc_attr($updated_url);?>" data-csrf="<?php echo esc_attr($updated_csrf);?>" data-confirm="<?php echo esc_attr(lang('updated_confirm_delete'));?>" data-network="<?php echo esc_attr(lang('updated_network'));?>">
+	<div class="updated-head">
+		<span class="updated-title-icon"><i class="ti ti-history"></i></span>
+		<div>
+			<div class="updated-head-title"><?php echo esc_html(lang('updated_title'));?></div>
+			<div class="updated-head-hint"><?php echo esc_html(lang('updated_hint'));?></div>
+		</div>
+	</div>
+	<div class="alert d-none py-2" role="alert" data-updated-msg></div>
+	<div class="card updated-add-card mb-3">
+		<div class="card-body">
+			<form method="post" data-updated-add-form>
+				<?php echo CsrfService::input();?>
+				<input type="hidden" name="action" value="add">
+				<label class="form-label fw-bold" for="updated-new-text"><?php echo esc_html(lang('updated_log'));?></label>
+				<div class="updated-add-group">
+					<input type="text" class="form-control" id="updated-new-text" name="text" maxlength="255" placeholder="<?php echo esc_attr(lang('updated_placeholder'));?>">
+					<button type="submit" class="btn btn-updated-primary"><?php echo esc_html(lang('updated_add'));?></button>
+				</div>
+			</form>
+		</div>
+	</div>
+	<div class="card">
+		<div class="updated-list-head"><h4 class="card-title mb-0"><?php echo esc_html(lang('updated_list'));?></h4></div>
+		<div class="updated-list-wrap" data-updated-list-wrap>
+			<?php include _include(APP_PATH.'plugin/Updated/view/htm/list.inc.htm');?>
+		</div>
+	</div>
+</div>
+<script src="<?php echo esc_attr($updated_base);?>/plugin/Updated/static/js/updated-admin.js?v=1.2.5"></script>
+<?php include _include(APP_PATH.'admin/view/htm/footer.inc.htm');?>

@@ -1,0 +1,21 @@
+<?php
+$laity_tip_plugin_url  = $conf['view_url'] . '../plugin/Laity_tip/';
+$laity_tip_static_ver  = '1.0.30';
+?>
+<div id="laity-tip-modal-mount"></div>
+<script>
+window.LAITY_TIP = {
+    pluginUrl: '<?php echo $laity_tip_plugin_url;?>',
+    staticVer: '<?php echo $laity_tip_static_ver;?>',
+    totalsUrl: <?php echo json_encode(url('laity-tip-totals'));?>,
+    i18n: {
+        total: <?php echo json_encode(lang('laity_tip_total'));?>,
+        modalLoadFailed: <?php echo json_encode(lang('laity_tip_modal_load_failed'));?>,
+        emptyResponse: <?php echo json_encode(lang('laity_tip_empty_response'));?>,
+        networkError: <?php echo json_encode(lang('laity_tip_network_error'));?>,
+        loading: <?php echo json_encode(lang('laity_tip_loading'));?>,
+        cardRefreshFailed: <?php echo json_encode(lang('laity_tip_card_refresh_failed'));?>
+    }
+};
+</script>
+<script src="<?php echo $laity_tip_plugin_url;?>static/js/laity_tip.js?v=<?php echo $laity_tip_static_ver;?>"></script>

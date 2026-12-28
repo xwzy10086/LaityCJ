@@ -1,0 +1,61 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo esc_attr($ax_base);?>/plugin/ax_notice_sx/static/css/ax-pm.css?v=1.2.4">
+<div class="x-card card ax-pm" data-ax-pm data-url="<?php echo esc_attr(url('user-pm-'.intval($ax_peer)));?>" data-csrf="<?php echo esc_attr($ax_csrf);?>" data-me="<?php echo intval($uid);?>" data-network="<?php echo esc_attr(lang('ax_notice_sx_network_err'));?>" data-send-fail="<?php echo esc_attr(lang('ax_notice_sx_send_fail'));?>" data-img-max-mb="<?php echo intval($ax_settings['image_max_mb']);?>" data-img-too-big="<?php echo esc_attr(str_replace('{n}', intval($ax_settings['image_max_mb']), lang('ax_notice_sx_image_too_big')));?>" data-img-bad-type="<?php echo esc_attr(lang('ax_notice_sx_image_bad_type'));?>" data-free-tpl="<?php echo esc_attr(lang('ax_notice_sx_free_left'));?>" data-total-tpl="<?php echo esc_attr(str_replace('{name}', AxNoticeSxService::creditName($ax_info['credit']), lang('ax_notice_sx_total_cost')));?>" style="--ax-self:<?php echo esc_attr($ax_settings['self_bubble_color']);?>;--ax-other:<?php echo esc_attr($ax_settings['other_bubble_color']);?>">
+	<div class="ax-pm-head">
+		<?php echo avatar_component(intval($ax_peer), 'md');?>
+		<div class="flex-fill" style="min-width:0">
+			<div class="fw-bold text-truncate"><?php echo esc_html($ax_peer_name);?></div>
+			<a class="small text-body-secondary text-decoration-none" href="<?php echo esc_attr(url('user-'.intval($ax_peer)));?>"><?php echo esc_html(lang('ax_notice_sx_back_profile'));?></a>
+		</div>
+		<i class="ti ti-mail ax-pm-head-icon"></i>
+	</div>
+	<div class="alert d-none py-2 mx-3 mt-2 mb-0" role="alert" data-ax-msg></div>
+	<div class="ax-pm-list" data-ax-list>
+		<?php if (empty($ax_messages)) { ?>
+		<div class="ax-pm-empty" data-ax-empty><i class="ti ti-message-circle"></i><div><?php echo esc_html(lang('ax_notice_sx_empty'));?></div></div>
+		<?php } ?>
+		<?php foreach ($ax_messages as $ax_m) { $ax_self = intval($ax_m['from_uid']) === intval($uid); ?>
+		<div class="ax-pm-row<?php echo $ax_self ? ' is-self' : '';?>" data-nid="<?php echo intval($ax_m['nid']);?>">
+			<?php echo avatar_component(intval($ax_m['from_uid']), 'sm');?>
+			<div class="ax-pm-bubble-wrap">
+				<div class="ax-pm-bubble"><?php echo AxNoticeSxService::renderText($ax_m['text'], $ax_base);?></div>
+				<div class="ax-pm-time"><?php echo esc_html($ax_m['time_fmt']);?></div>
+			</div>
+		</div>
+		<?php } ?>
+	</div>
+	<?php if (!empty($ax_info['applies'])) { ?>
+	<div class="ax-pm-meta">
+		<span><?php echo esc_html(str_replace(array('{amount}','{name}'), array(intval(AxNoticeSxService::settings()['credit_number']), AxNoticeSxService::creditName($ax_info['credit'])), lang('ax_notice_sx_per_cost')));?></span>
+		<span data-ax-total><?php echo esc_html(str_replace(array('{amount}','{name}'), array(intval($ax_info['total_credit']), AxNoticeSxService::creditName($ax_info['credit'])), lang('ax_notice_sx_total_cost')));?></span>
+		<span class="ax-pm-free" data-ax-free><?php echo esc_html(str_replace('{n}', intval($ax_info['free_left']), lang('ax_notice_sx_free_left')));?></span>
+	</div>
+	<?php } elseif (!empty($ax_info['exempt'])) { ?>
+	<div class="ax-pm-meta"><span><?php echo esc_html(lang('ax_notice_sx_group_exempt'));?></span></div>
+	<?php } ?>
+	<div class="ax-pm-img-preview is-hidden" data-ax-img-preview>
+		<img data-ax-img-thumb alt="">
+		<span class="ax-pm-img-name" data-ax-img-name></span>
+		<button type="button" class="btn btn-sm btn-outline-secondary" data-ax-img-remove><i class="ti ti-x me-1"></i><?php echo esc_html(lang('ax_notice_sx_image_remove'));?></button>
+	</div>
+	<form method="post" enctype="multipart/form-data" data-ax-form class="ax-pm-form">
+		<?php echo CsrfService::input();?>
+		<?php if (!empty($ax_settings['enable_image'])) { ?>
+		<button type="button" class="btn ax-pm-img-btn" data-ax-img-btn title="<?php echo esc_attr(lang('ax_notice_sx_image'));?>"><i class="ti ti-photo"></i></button>
+		<input type="file" class="d-none" accept="image/*" data-ax-img-input>
+		<?php } ?>
+		<?php if (!empty($ax_settings['enable_emoji'])) { ?>
+		<button type="button" class="btn ax-pm-emoji-btn" data-ax-emoji-toggle title="<?php echo esc_attr(lang('ax_notice_sx_emoji'));?>"><img src="<?php echo esc_attr($ax_base);?>/plugin/ax_notice_sx/ppimg/1.png" alt=""></button>
+		<div class="ax-pm-emoji-panel d-none" data-ax-emoji-panel>
+			<?php for ($ax_i = 1; $ax_i <= 48; $ax_i++) { ?>
+			<button type="button" data-ax-emoji="<?php echo $ax_i;?>"><img src="<?php echo esc_attr($ax_base);?>/plugin/ax_notice_sx/ppimg/<?php echo $ax_i;?>.png" alt=""></button>
+			<?php } ?>
+		</div>
+		<?php } ?>
+		<textarea name="ax_message" class="form-control" rows="1" maxlength="2000" placeholder="<?php echo esc_attr(lang('ax_notice_sx_placeholder'));?>" data-ax-input></textarea>
+		<button type="submit" class="btn btn-primary ax-pm-send" data-ax-send><i class="ti ti-send me-1"></i><?php echo esc_html(lang('ax_notice_sx_send'));?></button>
+	</form>
+</div>
+<div class="ax-pm-lightbox d-none" data-ax-lightbox><img data-ax-lightbox-img alt=""><button type="button" class="ax-pm-lightbox-close" data-ax-lightbox-close aria-label="Close"><i class="ti ti-x"></i></button></div>
+<script src="<?php echo esc_attr($ax_base);?>/plugin/ax_notice_sx/static/js/ax-pm.js?v=1.2.4"></script>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

@@ -1,0 +1,20 @@
+<form data-task-form class="row g-2 align-items-end lt-task-form">
+	<input type="hidden" name="op" value="save_task"><input type="hidden" name="id" value="<?php echo intval($laity_form_task['id']);?>">
+	<div class="col-md-3"><label class="form-label small">标题</label><input class="form-control" name="title" value="<?php echo esc_attr($laity_form_task['title']);?>" required></div>
+	<div class="col-md-3"><label class="form-label small">说明</label><input class="form-control" name="descr" value="<?php echo esc_attr($laity_form_task['descr']);?>"></div>
+	<div class="col-6 col-md-2"><label class="form-label small">周期</label><select class="form-select" name="period">
+		<?php foreach(TaskService::periods() as $k=>$v) { ?><option value="<?php echo $k;?>"<?php echo $laity_form_task['period']===$k?' selected':'';?>><?php echo $v;?></option><?php } ?></select></div>
+	<div class="col-6 col-md-2"><label class="form-label small">动作</label><select class="form-select" name="task_action">
+		<?php foreach(TaskService::actions() as $k=>$v) { ?><option value="<?php echo $k;?>"<?php echo $laity_form_task['action']===$k?' selected':'';?>><?php echo $v;?></option><?php } ?></select></div>
+	<div class="col-4 col-md-1"><label class="form-label small">目标</label><input class="form-control" type="number" name="target" value="<?php echo intval($laity_form_task['target']);?>" min="1"></div>
+	<div class="col-4 col-md-1"><label class="form-label small">奖励</label><input class="form-control" type="number" name="reward" value="<?php echo intval($laity_form_task['reward']);?>" min="0"></div>
+	<div class="col-4 col-md-1"><label class="form-label small">活跃</label><input class="form-control" type="number" name="activity" value="<?php echo intval($laity_form_task['activity']);?>" min="0"></div>
+	<div class="col-6 col-md-2"><label class="form-label small">图标</label><select class="form-select" name="icon">
+		<?php foreach(array('ti-list-check','ti-calendar-check','ti-pencil','ti-message','ti-heart','ti-eye','ti-medal','ti-trophy','ti-star','ti-gift','ti-target','ti-checklist') as $ic) { ?><option value="<?php echo $ic;?>"<?php echo $laity_form_task['icon']===$ic?' selected':'';?>><?php echo $ic;?></option><?php } ?></select></div>
+	<div class="col-3 col-md-1"><label class="form-label small">排序</label><input class="form-control" type="number" name="sort" value="<?php echo intval($laity_form_task['sort']);?>"></div>
+	<div class="col-3 col-md-1"><label class="form-label small">启用</label><select class="form-select" name="enabled"><option value="1"<?php echo $laity_form_task['enabled']?' selected':'';?>>是</option><option value="0"<?php echo !$laity_form_task['enabled']?' selected':'';?>>否</option></select></div>
+	<div class="col-12 lt-form-actions">
+		<button class="btn btn-outline-secondary" type="button" data-task-form-cancel>取消</button>
+		<button class="btn btn-primary" type="submit"><?php echo $laity_form_task['id']?'保存':'新增';?></button>
+	</div>
+</form>

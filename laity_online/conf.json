@@ -1,0 +1,21 @@
+{
+    "name": "在线绿点",
+    "brief": "自动判断用户是否在线，只在帖子列表作者头像左上角显示小绿点",
+    "version": "1.0.3",
+    "bbs_version": "1.1",
+    "type": "plugin",
+    "author": "laity",
+    "hooks_rank": {
+        "model_inc_file.php": 10,
+        "index_route_case_end.php": 10,
+        "lang_zh_cn_bbs.php": 10,
+        "lang_zh_tw_bbs.php": 10,
+        "lang_en_us_bbs.php": 10,
+        "header_link_after.htm": 10,
+        "footer_js_after.htm": 10,
+        "admin_header_css_after.htm": 10,
+        "admin_footer_js_after.htm": 10
+    },
+    "overwrites_rank": {},
+    "dependencies": {}
+}

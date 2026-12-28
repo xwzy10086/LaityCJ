@@ -1,0 +1,35 @@
+<?php
+if (!defined('DEBUG')) exit('Forbidden');
+
+// 签到统计：今日签到人数 + 最新签到头像（缓存60秒）
+// 使用 CacheHelper::remember 简化缓存读写，插件前缀 'checkin'
+$xo_today_checkin = CacheHelper::remember('today_stats', 60, function() {
+    $xnx_checkin_service = new CheckinService();
+    return $xnx_checkin_service->getTodayCheckinUsers(5);
+}, 'checkin');
+
+echo '<div class="d-flex align-items-center justify-content-between small">';
+if ($xo_today_checkin['count'] > 0) {
+
+    echo '<div class="text-body-secondary">';
+    echo '<i class="ti ti-calendar-check text-primary me-1"></i>今日 <strong class="text-body">' . intval($xo_today_checkin['count']) . '</strong> 人签到';
+    echo '</div>';
+} else {
+    echo '<div class="text-body-secondary">';
+    echo '<i class="ti ti-calendar-check me-1"></i>暂无签到';
+    echo '</div>';
+}
+if (!empty($xo_today_checkin['users'])) {
+        echo '<div class="d-flex ms-2">';
+        $first = true;
+        foreach ($xo_today_checkin['users'] as $u) {
+            $ml = $first ? '' : 'margin-left:-8px;';
+            echo '<span class="d-inline-block" style="' . $ml . '" title="' . esc_html($u['username']) . ' ' . date('H:i', $u['checkin_time']) . '">';
+            echo avatar_component_from_data($u['avatar_url'], 'xs', '', '', 0, array('extra_class' => ' avatar-shape-circle', 'show_group_icon' => false, '_uid' => isset($u['uid']) ? $u['uid'] : 0));
+            echo '</span>';
+            $first = false;
+        }
+        echo '</div>';
+    }
+echo '</div>';
+?>

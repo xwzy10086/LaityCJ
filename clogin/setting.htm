@@ -1,0 +1,63 @@
+<?php include _include(APP_PATH.'admin/view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo esc_attr($clogin_base);?>/plugin/clogin/static/css/clogin-admin.css?v=1.1.2">
+<div class="clogin-admin" data-clogin-admin data-url="<?php echo esc_attr($clogin_url);?>" data-csrf="<?php echo esc_attr($clogin_csrf);?>" data-network="<?php echo esc_attr(lang('clogin_network_err'));?>">
+	<div class="clogin-head">
+		<span class="clogin-title-icon"><i class="ti ti-brand-qq"></i></span>
+		<div>
+			<div class="clogin-head-title"><?php echo esc_html(lang('clogin_title'));?></div>
+			<div class="clogin-head-hint"><?php echo esc_html(lang('clogin_hint'));?></div>
+		</div>
+	</div>
+	<div class="alert d-none py-2" role="alert" data-clogin-msg></div>
+	<div class="card mb-3"><div class="card-body">
+		<form method="post" data-clogin-save-form>
+			<?php echo CsrfService::input();?>
+			<input type="hidden" name="action" value="save">
+			<div class="clogin-switch-row">
+				<label class="form-check-label fw-bold" for="clogin-enable"><?php echo esc_html(lang('clogin_enable'));?></label>
+				<div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" id="clogin-enable" name="enabled" value="1"<?php echo !empty($clogin_settings['enabled']) ? ' checked' : '';?>></div>
+			</div>
+			<div class="mb-3">
+				<label class="form-label fw-bold"><?php echo esc_html(lang('clogin_apiurl'));?></label>
+				<input type="text" class="form-control" name="apiurl" value="<?php echo esc_attr($clogin_settings['apiurl']);?>" placeholder="https://u.cccyun.cc/" autocomplete="off">
+				<div class="form-text"><?php echo esc_html(lang('clogin_apiurl_hint'));?></div>
+			</div>
+			<div class="row g-3">
+				<div class="col-12 col-md-6">
+					<label class="form-label fw-bold"><?php echo esc_html(lang('clogin_appid'));?></label>
+					<input type="text" class="form-control" name="appid" value="<?php echo esc_attr($clogin_settings['appid']);?>" autocomplete="off">
+					<div class="form-text"><?php echo esc_html(lang('clogin_appid_hint'));?></div>
+				</div>
+				<div class="col-12 col-md-6">
+					<label class="form-label fw-bold"><?php echo esc_html(lang('clogin_appkey'));?></label>
+					<input type="password" class="form-control" name="appkey" value="" placeholder="<?php echo esc_attr($clogin_settings['appkey'] !== '' ? lang('clogin_appkey_saved') : '');?>" autocomplete="new-password">
+					<div class="form-text"><?php echo esc_html(lang('clogin_appkey_hint'));?></div>
+				</div>
+			</div>
+			<div class="mb-3 mt-3">
+				<label class="form-label fw-bold"><?php echo esc_html(lang('clogin_callback'));?></label>
+				<input type="text" class="form-control" value="<?php echo esc_attr($clogin_callback);?>" readonly onclick="this.select()">
+				<div class="form-text"><?php echo esc_html(lang('clogin_callback_hint'));?></div>
+			</div>
+			<div class="clogin-switch-row">
+				<label class="form-check-label fw-bold" for="clogin-autoreg"><?php echo esc_html(lang('clogin_autoreg'));?></label>
+				<div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" id="clogin-autoreg" name="autoreg" value="1"<?php echo !empty($clogin_settings['autoreg']) ? ' checked' : '';?>></div>
+			</div>
+			<div class="form-text mb-2"><?php echo esc_html(lang('clogin_autoreg_hint'));?></div>
+			<div class="fw-bold mt-3 mb-2"><?php echo esc_html(lang('clogin_opentype'));?></div>
+			<div class="clogin-type-grid">
+			<?php $clogin_icons = array('qq' => 'ti-brand-qq', 'wx' => 'ti-brand-wechat', 'sina' => 'ti-brand-weibo', 'alipay' => 'ti-brand-alipay');
+			foreach (CloginService::types() as $clogin_t) { ?>
+				<label class="clogin-type-item">
+					<input class="form-check-input" type="checkbox" name="opentype[]" value="<?php echo $clogin_t;?>"<?php echo in_array($clogin_t, $clogin_settings['opentype'], true) ? ' checked' : '';?>>
+					<i class="ti <?php echo $clogin_icons[$clogin_t];?>"></i>
+					<span><?php echo esc_html(lang('clogin_'.$clogin_t));?></span>
+				</label>
+			<?php } ?>
+			</div>
+			<button type="submit" class="btn clogin-btn-primary w-100 mt-3"><?php echo esc_html(lang('clogin_save'));?></button>
+		</form>
+	</div></div>
+</div>
+<script src="<?php echo esc_attr($clogin_base);?>/plugin/clogin/static/js/clogin-admin.js?v=1.1.2"></script>
+<?php include _include(APP_PATH.'admin/view/htm/footer.inc.htm');?>

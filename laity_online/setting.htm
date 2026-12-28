@@ -1,0 +1,50 @@
+<?php include _include(APP_PATH.'admin/view/htm/header.inc.htm');?>
+<div class="laity-online-admin" data-online-admin data-network="<?php echo esc_attr(lang('laity_online_network'));?>">
+ <div class="lo-admin-head">
+  <span class="lo-title-icon"><i class="ti ti-user-check"></i></span>
+  <div><h5 class="fw-bold mb-0"><?php echo esc_html(lang('laity_online_title'));?></h5>
+  <div class="small text-body-secondary"><?php echo esc_html(lang('laity_online_brief'));?></div></div>
+ </div>
+ <div class="card mb-3"><div class="card-body">
+  <form method="post" data-online-form>
+   <?php echo CsrfService::input();?>
+   <div class="row g-3">
+    <div class="col-md-4"><div class="lo-switch-card">
+     <input class="form-check-input" type="checkbox" name="enabled" id="lo-enabled" value="1"<?php echo !empty($lo_s['enabled'])?' checked':'';?>>
+     <label class="form-check-label fw-bold" for="lo-enabled"><?php echo esc_html(lang('laity_online_enabled'));?></label>
+    </div></div>
+    <div class="col-md-4">
+     <label class="form-label fw-bold" for="lo-minutes"><?php echo esc_html(lang('laity_online_minutes'));?></label>
+     <select class="form-select" name="minutes" id="lo-minutes">
+      <?php foreach(array(1,3,5,10,15) as $m){ ?><option value="<?php echo $m;?>"<?php echo intval($lo_s['minutes'])===$m?' selected':'';?>><?php echo esc_html(lang('laity_online_minutes_n',array('n'=>$m)));?></option><?php } ?>
+     </select>
+    </div>
+    <div class="col-md-4">
+     <label class="form-label fw-bold" for="lo-size"><?php echo esc_html(lang('laity_online_size'));?></label>
+     <select class="form-select" name="dot_size" id="lo-size">
+      <?php foreach(array(6,8,10,12,14,16) as $z){ ?><option value="<?php echo $z;?>"<?php echo intval($lo_s['dot_size'])===$z?' selected':'';?>><?php echo $z;?>px</option><?php } ?>
+     </select>
+    </div>
+    <div class="col-md-4">
+     <label class="form-label fw-bold" for="lo-color"><?php echo esc_html(lang('laity_online_color'));?></label>
+     <input class="form-control form-control-color" type="color" name="dot_color" id="lo-color" value="<?php echo esc_attr($lo_s['dot_color']);?>">
+    </div>
+    <div class="col-md-8">
+     <label class="form-label fw-bold"><?php echo esc_html(lang('laity_online_preview'));?></label>
+     <div class="lo-preview"><span class="lo-preview-avatar"><span class="laity-online-dot" data-online-preview-dot></span></span><span class="small text-body-secondary"><?php echo esc_html(lang('laity_online_preview_hint'));?></span></div>
+    </div>
+   </div>
+   <div class="alert d-none mt-3 mb-0 py-2" role="alert" data-online-msg></div>
+   <button class="btn btn-primary mt-3" type="submit" data-online-submit><?php echo esc_html(lang('laity_online_save'));?></button>
+  </form>
+ </div></div>
+ <div class="card"><div class="card-body">
+  <div class="fw-bold mb-2"><?php echo esc_html(lang('laity_online_note_title'));?></div>
+  <ul class="lo-notes mb-0">
+   <li><?php echo esc_html(lang('laity_online_note1'));?></li>
+   <li><?php echo esc_html(lang('laity_online_note2'));?></li>
+   <li><?php echo esc_html(lang('laity_online_note3'));?></li>
+  </ul>
+ </div></div>
+</div>
+<?php include _include(APP_PATH.'admin/view/htm/footer.inc.htm');?>

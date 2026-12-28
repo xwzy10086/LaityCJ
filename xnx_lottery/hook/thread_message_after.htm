@@ -1,0 +1,80 @@
+<?php
+// 帖子正文下方注入抽奖卡片
+// 此文件编译到 thread.htm 顶层作用域，禁止使用 return，用 if 包裹整个逻辑
+// 上下文变量（来自 thread.htm）：$thread, $tid, $uid, $gid, $user, $page
+// 注意：仅在帖子第一页（$page == 1）显示抽奖卡片，避免分页时重复显示
+if (!empty($tid) && isset($page) && $page == 1 && LotteryService::isThreadLotteryEnabled()) {
+
+    $lottery_activity = LotteryService::getActivityByTid(intval($tid));
+    if (!empty($lottery_activity)) {
+        if (LotteryService::maybeAutoDraw($lottery_activity)) {
+            $lottery_activity = LotteryService::getActivityByTid(intval($tid));
+        }
+
+        // 重新检查活动是否存在（防止开奖失败导致数据异常）
+        if (!empty($lottery_activity)) {
+            $_lt_aid = intval($lottery_activity['id']);
+            $_lt_status = intval($lottery_activity['status']);
+
+            // 解析奖品 JSON
+            $lottery_prizes = json_decode($lottery_activity['prizes'], true);
+            if (!is_array($lottery_prizes)) $lottery_prizes = array();
+
+            // 读取中奖名单（已开奖时，status=1 或 2）
+            $lottery_winners = array();
+            if ($_lt_status !== 0) {
+                $lottery_winners = LotteryService::getActivityWinners($_lt_aid);
+            }
+
+            // 当前用户是否已参与（仅登录用户检查）
+            $lottery_is_participant = false;
+            if (!empty($uid)) {
+                $_lt_p = db_find_one('xnx_lottery_participant', array(
+                    'activity_id' => $_lt_aid,
+                    'uid' => intval($uid),
+                ));
+                $lottery_is_participant = !empty($_lt_p);
+            }
+
+            // 开奖权限：发帖人或管理员（gid=1,2）
+            $_lt_is_admin = (intval($gid) === 1 || intval($gid) === 2);
+            $lottery_can_draw = (!empty($uid) && (intval($uid) === intval($lottery_activity['uid']) || $_lt_is_admin));
+
+            // 参与权限：检查 allow_groups
+            $lottery_can_join = true;
+            $_lt_allow_groups = json_decode($lottery_activity['allow_groups'], true);
+            if (is_array($_lt_allow_groups) && !empty($_lt_allow_groups)) {
+                $lottery_can_join = in_array(intval($gid), array_map('intval', $_lt_allow_groups), true);
+            }
+            if (intval($gid) === 6 || intval($gid) === 7) $lottery_can_join = false;
+
+            // 已参与用户头像列表（最多 5 个，按参与时间倒序）
+            // ponytail: 直接 db_find 查询，避免新增 Service 方法；批量 user_read_cache 避免 N+1
+            $lottery_participant_avatars = array();
+            $_lt_pa_count = intval(isset($lottery_activity['participants_count']) ? $lottery_activity['participants_count'] : 0);
+            if ($_lt_pa_count > 0) {
+                $_lt_pa_rows = db_find('xnx_lottery_participant',
+                    array('activity_id' => $_lt_aid),
+                    array('id' => -1), 1, 5, 'uid');
+                if (!empty($_lt_pa_rows)) {
+                    foreach ($_lt_pa_rows as $_lt_pa) {
+                        $_lt_pa_uid = intval($_lt_pa['uid']);
+                        if ($_lt_pa_uid <= 0) continue;
+                        $_lt_pa_user = user_read_cache($_lt_pa_uid);
+                        if (empty($_lt_pa_user)) continue;
+                        $lottery_participant_avatars[] = array(
+                            'uid' => $_lt_pa_uid,
+                            'username' => !empty($_lt_pa_user['display_name']) ? $_lt_pa_user['display_name'] : $_lt_pa_user['username'],
+                            'avatar_url' => !empty($_lt_pa_user['avatar_url']) ? $_lt_pa_user['avatar_url'] : '',
+                            'user_url' => user_url($_lt_pa_uid),
+                        );
+                    }
+                }
+            }
+
+            // include 卡片模板（走 _include 缓存编译）
+            include _include(APP_PATH.'plugin/xnx_lottery/view/htm/lottery_card.htm');
+        }
+    }
+}
+?>

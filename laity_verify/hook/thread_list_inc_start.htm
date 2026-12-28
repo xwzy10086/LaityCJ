@@ -1,0 +1,20 @@
+<?php
+// 帖子列表（帖子外面）批量预取作者认证展示数据（防 N+1）；
+// 核心列表无用户名 hook，把作者认证小图标以 template 下发，由 verify.js 插到名字后面（只图标、无文字无外圈，受 wear_name 开关控制）。
+if (class_exists('VerifyService', false) && !empty($threadlist) && is_array($threadlist)) {
+	$laity_verify_list_uids = array();
+	foreach ($threadlist as $laity_verify_lt) {
+		if (!empty($laity_verify_lt['uid'])) $laity_verify_list_uids[intval($laity_verify_lt['uid'])] = true;
+	}
+	if (!empty($laity_verify_list_uids)) {
+		VerifyService::prefetchDisplay(array_keys($laity_verify_list_uids));
+		foreach (array_keys($laity_verify_list_uids) as $laity_verify_lu) {
+			$laity_verify_licon = VerifyService::displayIconHtml($laity_verify_lu);
+			if ($laity_verify_licon !== '') {
+				echo '<template data-laity-verify-icon-for="' . $laity_verify_lu . '">' . $laity_verify_licon . '</template>';
+			}
+		}
+	}
+	unset($laity_verify_list_uids, $laity_verify_lt, $laity_verify_lu, $laity_verify_licon);
+}
+?>

@@ -1,0 +1,9 @@
+<?php
+// wiki_music：含音乐帖子标题后小音乐图标，无音乐不显示
+try {
+	if (!empty($_thread['tid'])) {
+		if (!class_exists('WikiMusicService', false)) include_once APP_PATH . 'plugin/wiki_music/model/WikiMusicService.php';
+		if (WikiMusicService::threadHasMusic($_thread['tid'])) echo WikiMusicService::titleIconHtml();
+	}
+} catch (Throwable $e) {}
+?>

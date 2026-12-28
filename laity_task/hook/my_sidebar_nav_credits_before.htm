@@ -1,0 +1,9 @@
+<?php $laity_task_cfg = function_exists('setting_get') ? setting_get('laity_task') : null; ?>
+<?php if(!is_array($laity_task_cfg) || !isset($laity_task_cfg['enabled']) || !empty($laity_task_cfg['enabled'])) { ?>
+<li class="side-nav-item">
+	<a href="<?php echo url('laity_task');?>" class="side-nav-link">
+		<span class="menu-icon"><i class="ti ti-list-check"></i></span>
+		<span class="menu-text"><?php echo lang('laity_task_my');?></span>
+	</a>
+</li>
+<?php } ?>

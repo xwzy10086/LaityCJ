@@ -1,0 +1,11 @@
+<form data-task-form class="row g-2 align-items-end lt-task-form">
+	<input type="hidden" name="op" value="save_chest"><input type="hidden" name="id" value="<?php echo intval($laity_form_chest['id']);?>">
+	<div class="col-6 col-md-3"><label class="form-label small">所需活跃度（活跃）</label><input class="form-control" type="number" name="threshold" value="<?php echo intval($laity_form_chest['threshold']);?>" min="1" required></div>
+	<div class="col-6 col-md-3"><label class="form-label small">奖励（<?php echo esc_html($laity_label);?>）</label><input class="form-control" type="number" name="reward" value="<?php echo intval($laity_form_chest['reward']);?>" min="0"></div>
+	<div class="col-6 col-md-2"><label class="form-label small">排序</label><input class="form-control" type="number" name="sort" value="<?php echo intval($laity_form_chest['sort']);?>"></div>
+	<div class="col-6 col-md-2"><label class="form-label small">启用</label><select class="form-select" name="enabled"><option value="1"<?php echo $laity_form_chest['enabled']?' selected':'';?>>是</option><option value="0"<?php echo !$laity_form_chest['enabled']?' selected':'';?>>否</option></select></div>
+	<div class="col-12 lt-form-actions">
+		<button class="btn btn-outline-secondary" type="button" data-task-form-cancel>取消</button>
+		<button class="btn btn-primary" type="submit"><?php echo $laity_form_chest['id']?'保存':'新增';?></button>
+	</div>
+</form>

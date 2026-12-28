@@ -1,0 +1,15 @@
+{
+    "name": "签到插件",
+    "brief": "每日签到、积分奖励、连续签到、满勤奖励、排行榜、后台配置",
+    "version": "1.0.10",
+    "bbs_version": "1.1",
+    "hooks_rank": {
+        "model_inc_file.php": 100,
+        "index_site_brief_post_after.htm": 10,
+        "index_site_brief_stats_after.htm": 10
+    },
+    "overwrites_rank": [],
+    "dependencies": [],
+    "type": "plugin",
+    "author": "twelve"
+}

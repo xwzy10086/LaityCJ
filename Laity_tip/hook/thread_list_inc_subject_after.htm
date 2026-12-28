@@ -1,0 +1,7 @@
+<?php
+// 帖子列表标题后累计打赏：ti-coin 小图标 + 千分位金额；没被打赏不显示（金额由 thread_list_inc_start 批量预取）
+if (!empty($_thread['tid']) && !empty($GLOBALS['laity_tip_tid_totals'][intval($_thread['tid'])])
+    && class_exists('LaityTipService', false)) {
+    echo LaityTipService::titleBadgeHtml($GLOBALS['laity_tip_tid_totals'][intval($_thread['tid'])]);
+}
+?>

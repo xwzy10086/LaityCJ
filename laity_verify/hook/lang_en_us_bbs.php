@@ -1,0 +1,24 @@
+<?php
+$lang['laity_verify_discover'] = 'Identity Verification';
+$lang['laity_verify_title'] = 'Identity Verification';
+$lang['laity_verify_wear'] = 'Wear verification badge';
+$lang['laity_verify_wear_on_hint'] = 'Wearing: badge shows in threads, on your profile and avatar';
+$lang['laity_verify_wear_off_hint'] = 'Not wearing: badge hidden in threads, profile and avatar; you still appear in the verified users list';
+$lang['laity_verify_directory'] = 'Verified users';
+$lang['laity_verify_wear_avatar'] = 'Wear avatar badge';
+$lang['laity_verify_wear_avatar_on_hint'] = 'Wearing: badge shows at the bottom-right of your avatar';
+$lang['laity_verify_wear_avatar_off_hint'] = 'Off: no avatar badge (profile/thread badge and verified list unaffected)';
+$lang['laity_verify_wear_name'] = 'Wear profile, thread & list badge';
+$lang['laity_verify_wear_name_on_hint'] = 'Wearing: badge shows beside your name on profile, in threads and thread lists';
+$lang['laity_verify_wear_name_off_hint'] = 'Off: no profile/thread/list badge (avatar badge and verified list unaffected)';
+$lang['laity_verify_detail'] = 'Verification details';
+$lang['laity_verify_detail_type'] = 'Type';
+$lang['laity_verify_detail_title'] = 'Title';
+$lang['laity_verify_detail_intro'] = 'Introduction';
+$lang['laity_verify_detail_intro_empty'] = 'No introduction provided yet';
+$lang['laity_verify_detail_granted'] = 'Verified on';
+$lang['laity_verify_detail_expire'] = 'Valid until';
+$lang['laity_verify_detail_permanent'] = 'Permanent';
+$lang['laity_verify_detail_profile'] = 'View profile';
+$lang['laity_verify_detail_close'] = 'Close';
+$lang['laity_verify_detail_view'] = 'View verification';

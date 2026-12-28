@@ -1,0 +1,23 @@
+<div class="lt-list">
+	<?php if(empty($laity_tasks)) { ?><div class="text-center text-body-secondary py-4">暂无任务</div><?php } ?>
+	<?php foreach($laity_tasks as $t) { $pct = intval($t['target'])>0 ? min(100, round($t['progress']*100/intval($t['target']))) : 0; $ready = !empty($uid) && $t['done'] && !$t['claimed']; ?>
+	<div class="lt-item<?php echo $t['claimed'] ? ' is-claimed' : ($ready ? ' is-ready' : '');?>" data-task-item="<?php echo intval($t['id']);?>" data-task-action="<?php echo esc_attr($t['action']);?>" data-task-target="<?php echo intval($t['target']);?>">
+		<span class="lt-item-icon"><i class="ti <?php echo esc_attr($t['icon']);?>"></i></span>
+		<div class="lt-item-main">
+			<div class="lt-item-title"><?php echo esc_html($t['title']);?>
+				<span class="lt-reward">+<?php echo intval($t['reward']);?> <?php echo esc_html($laity_label);?></span>
+				<?php if($laity_tab==='daily' && intval($t['activity'])>0) { ?><span class="lt-act"><i class="ti ti-flame"></i>+<?php echo intval($t['activity']);?> <?php echo lang('laity_task_activity_short');?></span><?php } ?>
+			</div>
+			<?php if(!empty($t['descr'])) { ?><div class="small text-body-secondary lt-descr"><?php echo esc_html($t['descr']);?></div><?php } ?>
+			<div class="lt-progress"><div class="lt-progress-bar" data-task-bar style="width:<?php echo $pct;?>%"></div></div>
+		</div>
+		<div class="lt-item-side">
+			<div class="lt-count" data-task-count><?php echo intval($t['progress']);?>/<?php echo intval($t['target']);?></div>
+			<?php if($t['claimed']) { ?><span class="badge text-bg-secondary"><?php echo lang('laity_task_claimed');?></span>
+			<?php } elseif($ready) { ?><button type="button" class="btn btn-sm btn-primary lt-claim-btn" data-task-op="claim_task" data-id="<?php echo intval($t['id']);?>"><?php echo lang('laity_task_claim');?></button>
+			<?php } elseif($t['done']) { ?><span class="badge text-bg-success">已完成</span>
+			<?php } else { ?><span class="badge text-bg-light border">进行中</span><?php } ?>
+		</div>
+	</div>
+	<?php } ?>
+</div>

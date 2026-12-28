@@ -1,0 +1,21 @@
+<?php
+$lang['laity_online_title'] = 'Online Dot';
+$lang['laity_online_brief'] = 'Automatically detects online users and shows a small green dot only on thread-list author avatars';
+$lang['laity_online_enabled'] = 'Enable online dot';
+$lang['laity_online_minutes'] = 'Online window';
+$lang['laity_online_minutes_n'] = 'Active within {n} minutes';
+$lang['laity_online_size'] = 'Dot size';
+$lang['laity_online_color'] = 'Dot color';
+$lang['laity_online_preview'] = 'Preview';
+$lang['laity_online_preview_hint'] = 'Dot shows only on thread-list author avatars; hidden when offline';
+$lang['laity_online_save'] = 'Save settings';
+$lang['laity_online_saved'] = 'Saved';
+$lang['laity_online_save_fail'] = 'Save failed, please retry';
+$lang['laity_online_no_perm'] = 'Only administrators can configure the online dot.';
+$lang['laity_online_network'] = 'Network error, save failed.';
+$lang['laity_online_note_title'] = 'Notes';
+$lang['laity_online_note1'] = 'A user active within the selected minutes is considered online.';
+$lang['laity_online_note2'] = 'The dot shows only in thread lists, not on thread floors, profiles or navigation avatars; no offline dot and no exact last-active time is exposed.';
+$lang['laity_online_note3'] = 'Guests are not tracked; heartbeat runs every 60 seconds with throttled writes.';
+$lang['laity_online_no_page'] = 'This feature has no front-end page.';
+$lang['laity_online_unknown'] = 'Unknown action';

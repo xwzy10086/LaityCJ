@@ -1,0 +1,93 @@
+<?php include _include(APP_PATH.'admin/view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo esc_attr($ax_base);?>/plugin/ax_notice_sx/static/css/ax-admin.css?v=1.2.4">
+<div class="ax-admin" data-ax-admin data-url="<?php echo esc_attr($ax_url);?>" data-csrf="<?php echo esc_attr($ax_csrf);?>" data-network="<?php echo esc_attr(lang('ax_notice_sx_network_err'));?>">
+	<div class="ax-head">
+		<span class="ax-title-icon"><i class="ti ti-mail"></i></span>
+		<div>
+			<div class="ax-head-title"><?php echo esc_html(lang('ax_notice_sx_title'));?></div>
+			<div class="ax-head-hint"><?php echo esc_html(lang('ax_notice_sx_hint'));?></div>
+		</div>
+	</div>
+	<div class="alert d-none py-2" role="alert" data-ax-msg></div>
+	<div class="card mb-3"><div class="card-body">
+		<form method="post" data-ax-save-form>
+			<?php echo CsrfService::input();?>
+			<input type="hidden" name="action" value="save">
+			<div class="ax-switch-row">
+				<label class="form-check-label fw-bold" for="ax-enable"><?php echo esc_html(lang('ax_notice_sx_enable'));?></label>
+				<div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" id="ax-enable" name="enabled" value="1"<?php echo !empty($ax_settings['enabled']) ? ' checked' : '';?>></div>
+			</div>
+			<div class="ax-switch-row">
+				<label class="form-check-label fw-bold" for="ax-charge"><?php echo esc_html(lang('ax_notice_sx_charge_enable'));?></label>
+				<div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" id="ax-charge" name="exemptnew" value="1"<?php echo !empty($ax_settings['exemptnew']) ? ' checked' : '';?>></div>
+			</div>
+			<div class="form-text mb-2"><?php echo esc_html(lang('ax_notice_sx_charge_hint'));?></div>
+			<div class="row g-3">
+				<div class="col-12 col-md-4">
+					<label class="form-label fw-bold"><?php echo esc_html(lang('ax_notice_sx_credit_type'));?></label>
+					<select class="form-select" name="credit">
+						<?php foreach (array('credits','golds','rmbs') as $ax_c) { ?>
+						<option value="<?php echo $ax_c;?>"<?php echo $ax_settings['credit'] === $ax_c ? ' selected' : '';?>><?php echo esc_html(AxNoticeSxService::creditName($ax_c));?></option>
+						<?php } ?>
+					</select>
+				</div>
+				<div class="col-6 col-md-4">
+					<label class="form-label fw-bold"><?php echo esc_html(lang('ax_notice_sx_credit_number'));?></label>
+					<input type="number" min="0" class="form-control" name="credit_number" value="<?php echo intval($ax_settings['credit_number']);?>">
+				</div>
+				<div class="col-6 col-md-4">
+					<label class="form-label fw-bold"><?php echo esc_html(lang('ax_notice_sx_free_times'));?></label>
+					<input type="number" min="0" class="form-control" name="free_times" value="<?php echo intval($ax_settings['free_times']);?>">
+				</div>
+			</div>
+			<div class="fw-bold mt-3 mb-2"><?php echo esc_html(lang('ax_notice_sx_deduct_groups'));?></div>
+			<div class="form-text mb-2"><?php echo esc_html(lang('ax_notice_sx_deduct_hint'));?></div>
+			<div class="ax-group-grid">
+			<?php foreach ((array)$grouplist as $ax_g) { if (empty($ax_g['gid'])) continue; ?>
+				<label class="ax-group-item">
+					<input class="form-check-input" type="checkbox" name="deduct_credit[]" value="<?php echo intval($ax_g['gid']);?>"<?php echo in_array(intval($ax_g['gid']), $ax_settings['deduct_credit'], true) ? ' checked' : '';?>>
+					<span><?php echo esc_html($ax_g['name']);?></span>
+				</label>
+			<?php } ?>
+			</div>
+			<div class="row g-3 mt-1">
+				<div class="col-6 col-md-4">
+					<label class="form-label fw-bold"><?php echo esc_html(lang('ax_notice_sx_bubble_self'));?></label>
+					<input type="color" class="form-control form-control-color w-100" name="self_bubble_color" value="<?php echo esc_attr($ax_settings['self_bubble_color']);?>">
+				</div>
+				<div class="col-6 col-md-4">
+					<label class="form-label fw-bold"><?php echo esc_html(lang('ax_notice_sx_bubble_other'));?></label>
+					<input type="color" class="form-control form-control-color w-100" name="other_bubble_color" value="<?php echo esc_attr($ax_settings['other_bubble_color']);?>">
+				</div>
+			</div>
+			<div class="ax-switch-row mt-2">
+				<label class="form-check-label fw-bold" for="ax-emoji"><?php echo esc_html(lang('ax_notice_sx_emoji_enable'));?></label>
+				<div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" id="ax-emoji" name="enable_emoji" value="1"<?php echo !empty($ax_settings['enable_emoji']) ? ' checked' : '';?>></div>
+			</div>
+			<div class="form-text mb-2"><?php echo esc_html(lang('ax_notice_sx_emoji_hint'));?></div>
+			<div class="ax-switch-row mt-2">
+				<label class="form-check-label fw-bold" for="ax-image"><?php echo esc_html(lang('ax_notice_sx_image_enable'));?></label>
+				<div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" id="ax-image" name="enable_image" value="1"<?php echo !empty($ax_settings['enable_image']) ? ' checked' : '';?>></div>
+			</div>
+			<div class="form-text mb-2"><?php echo esc_html(lang('ax_notice_sx_image_hint'));?></div>
+			<div class="row g-3">
+				<div class="col-6 col-md-4">
+					<label class="form-label fw-bold"><?php echo esc_html(lang('ax_notice_sx_image_max'));?></label>
+					<input type="number" min="1" max="20" class="form-control" name="image_max_mb" value="<?php echo intval($ax_settings['image_max_mb']);?>">
+				</div>
+			</div>
+			<div class="ax-switch-row mt-2">
+				<label class="form-check-label fw-bold" for="ax-banned"><?php echo esc_html(lang('ax_notice_sx_banned_enable'));?></label>
+				<div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" id="ax-banned" name="enable_banned" value="1"<?php echo !empty($ax_settings['enable_banned']) ? ' checked' : '';?>></div>
+			</div>
+			<div class="form-text mb-2"><?php echo esc_html(lang('ax_notice_sx_banned_hint'));?></div>
+			<div class="mb-2">
+				<label class="form-label fw-bold"><?php echo esc_html(lang('ax_notice_sx_banned_words'));?></label>
+				<textarea class="form-control" name="banned_words" rows="6" placeholder="<?php echo esc_attr(lang('ax_notice_sx_banned_placeholder'));?>"><?php echo esc_html($ax_settings['banned_words']);?></textarea>
+			</div>
+			<button type="submit" class="btn ax-btn-primary w-100 mt-2"><?php echo esc_html(lang('ax_notice_sx_save'));?></button>
+		</form>
+	</div></div>
+</div>
+<script src="<?php echo esc_attr($ax_base);?>/plugin/ax_notice_sx/static/js/ax-admin.js?v=1.2.4"></script>
+<?php include _include(APP_PATH.'admin/view/htm/footer.inc.htm');?>

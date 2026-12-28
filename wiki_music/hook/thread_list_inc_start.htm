@@ -1,0 +1,24 @@
+<?php
+// wiki_music：帖子列表批量预取含音乐帖子（普通列表+置顶区一次查询，防 N+1）
+try {
+	if (!class_exists('WikiMusicService', false)) include_once APP_PATH . 'plugin/wiki_music/model/WikiMusicService.php';
+	$wm_tids = array();
+	if (!empty($threadlist) && is_array($threadlist)) {
+		foreach ($threadlist as $wm_lt) if (!empty($wm_lt['tid'])) $wm_tids[] = intval($wm_lt['tid']);
+	}
+	if (!empty($toplist) && is_array($toplist)) {
+		foreach ($toplist as $wm_lt) if (!empty($wm_lt['tid'])) $wm_tids[] = intval($wm_lt['tid']);
+	}
+	if ($wm_tids) {
+		WikiMusicService::preloadMusicThreads($wm_tids);
+		// 置顶区模板无标题 hook，下发含音乐 tid 清单由页脚脚本兜底插入图标
+		$wm_music_tids = WikiMusicService::musicThreadIds();
+		if ($wm_music_tids) {
+			echo '<template data-wiki-music-tids="' . esc_attr(implode(',', $wm_music_tids)) . '" data-wiki-music-label="'
+				. esc_attr(lang('wiki_music_has_music')) . '"></template>';
+		}
+		unset($wm_music_tids);
+	}
+	unset($wm_tids, $wm_lt);
+} catch (Throwable $e) {}
+?>

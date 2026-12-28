@@ -1,0 +1,20 @@
+<?php
+$lang['laity_liquidbar_title'] = "液態玻璃底欄";
+$lang['laity_liquidbar_brief'] = "蘋果液態玻璃懸浮底欄，內容跟隨後台手機底部導航設定";
+$lang['laity_liquidbar_enabled'] = "開啟液態玻璃底欄";
+$lang['laity_liquidbar_scope'] = "顯示範圍";
+$lang['laity_liquidbar_scope_mobile'] = "僅手機";
+$lang['laity_liquidbar_scope_all'] = "手機和電腦";
+$lang['laity_liquidbar_opacity'] = "玻璃不透明度";
+$lang['laity_liquidbar_blur'] = "模糊程度";
+$lang['laity_liquidbar_preview'] = "效果預覽";
+$lang['laity_liquidbar_preview_hint'] = "底欄內容按後台「導航設定 → 手機底部導航」顯示，後台改名稱、連結、圖示、順序後這裡自動跟隨；後台沒設定時用預設五項。開啟後核心原底欄自動隱藏，不會雙欄。";
+$lang['laity_liquidbar_save'] = "儲存設定";
+$lang['laity_liquidbar_saved'] = "儲存成功";
+$lang['laity_liquidbar_save_fail'] = "儲存失敗，請重試";
+$lang['laity_liquidbar_no_perm'] = "無權限，只有管理員可以設定液態玻璃底欄。";
+$lang['laity_liquidbar_network'] = "網路異常，儲存失敗，請重試。";
+$lang['laity_liquidbar_note_title'] = "說明";
+$lang['laity_liquidbar_note1'] = "底欄內容不寫死：讀後台手機底部導航設定（名稱/連結/圖示/選中圖示/順序/需登入），後台改了重新整理即跟隨。";
+$lang['laity_liquidbar_note2'] = "點底欄無重新整理切換（發帖/登入/外鏈整頁跳轉）；液態玻璃折射+色散+邊緣高光（不支援的瀏覽器自動降級毛玻璃），訊息/通知項帶未讀角標，深色跟隨站點。";
+$lang['laity_liquidbar_note3'] = "底欄懸浮在內容上方，頁面底部已預留空間並適配手機安全區，不遮擋分頁和頁腳。";

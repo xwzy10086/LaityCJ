@@ -1,0 +1,1220 @@
+/**
+ * Laity_tip 插件样式
+ * 目标：紧凑、不抢眼、跟主题融合
+ */
+
+/* ============= 通用：硬币图标 ============= */
+.laity-tip-coin {
+    color: #6b7280;
+    font-size: 1.15em;
+    vertical-align: -0.125em;
+}
+
+/* ============= 操作栏按钮 ============= */
+.thread-sidebar-btn.laity-tip-btn,
+.thread-sidebar-btn.laity-tip-btn[role="button"],
+.thread-sidebar-btn.laity-tip-btn > i,
+.thread-sidebar-btn.laity-tip-btn > span,
+.thread-sidebar-btn.laity-tip-btn[role="button"] > i,
+.thread-sidebar-btn.laity-tip-btn[role="button"] > span {
+    color: #6b7280;
+    position: relative;
+}
+.thread-sidebar-btn.laity-tip-btn:hover,
+.thread-sidebar-btn.laity-tip-btn[role="button"]:hover,
+.thread-sidebar-btn.laity-tip-btn:hover > i,
+.thread-sidebar-btn.laity-tip-btn:hover > span,
+.thread-sidebar-btn.laity-tip-btn[role="button"]:hover > i,
+.thread-sidebar-btn.laity-tip-btn[role="button"]:hover > span {
+    color: #f59f00;
+}
+.thread-sidebar-btn.laity-tip-btn.laity-tip-btn--disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+/* 移动端 chip */
+.thread-action-chip.laity-tip-btn,
+.thread-action-chip.laity-tip-btn > i,
+.thread-action-chip.laity-tip-btn > span {
+    color: #6b7280;
+}
+.thread-action-chip.laity-tip-btn:hover,
+.thread-action-chip.laity-tip-btn:hover > i,
+.thread-action-chip.laity-tip-btn:hover > span {
+    color: #f59f00;
+}
+.thread-action-chip.laity-tip-btn.laity-tip-btn--disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+/* ============= 打赏榜 ============= */
+.laity-tip-leaderboard-card {
+    margin: 0.5rem 0;
+    font-size: 0.875rem;
+    overflow: hidden;
+    width: 100%;
+    max-width: unset;
+}
+.laity-tip-leaderboard-card .card-body {
+    line-height: 1.4;
+}
+.laity-tip-leaderboard-header {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--bs-border-color, #f0f0f0);
+}
+.laity-tip-leaderboard-card .ti-trophy {
+    font-size: 1.1rem;
+}
+
+/* 表格：用户 | 留言 | 金额（带用户↔留言分隔条） */
+.laity-tip-leaderboard-table {
+    display: flex;
+    flex-direction: column;
+}
+.laity-tip-leaderboard-thead,
+.laity-tip-leaderboard-row {
+    display: grid;
+    grid-template-columns: minmax(140px, 1.6fr) minmax(0, 2.4fr) minmax(100px, auto);
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    padding: 0.55rem 0;
+}
+.laity-tip-leaderboard-thead {
+    font-size: 0.75rem;
+    color: var(--bs-secondary-color, #6c757d);
+    border-bottom: 1px dashed var(--bs-border-color, #e5e7eb);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.1rem;
+}
+.laity-tip-leaderboard-thead > div:first-child {
+    padding-left: 0;
+}
+.laity-tip-leaderboard-thead .laity-tip-col-msg {
+    text-align: center;
+}
+.laity-tip-leaderboard-thead .laity-tip-col-amount {
+    text-align: right;
+}
+.laity-tip-list-table .laity-tip-leaderboard-thead .laity-tip-col-thread {
+    text-align: left;
+}
+.laity-tip-leaderboard-row {
+    border-bottom: 1px solid var(--bs-border-color, #f3f4f6);
+    font-size: 0.875rem;
+}
+.laity-tip-leaderboard-row:last-child {
+    border-bottom: 0;
+}
+.laity-tip-leaderboard-row .laity-tip-col-user-link {
+    min-width: 0;
+    width: 100%;
+}
+.laity-tip-leaderboard-row .laity-tip-username {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1;
+}
+.laity-tip-leaderboard-row .laity-tip-col-msg {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.laity-tip-leaderboard-row .laity-tip-col-user {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+.laity-tip-leaderboard-row .laity-tip-col-amount {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+}
+/* 4列表格（用户/留言/帖子/金额） */
+.laity-tip-list-table .laity-tip-leaderboard-thead,
+.laity-tip-list-table .laity-tip-leaderboard-row {
+    grid-template-columns: minmax(130px, 1.3fr) minmax(0, 1.8fr) minmax(0, 2.2fr) minmax(100px, auto);
+    gap: 0.75rem 1.75rem;
+    align-items: center;
+}
+.laity-tip-list-table .laity-tip-col-thread {
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+}
+.laity-tip-list-table .laity-tip-col-msg {
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.laity-tip-list-table .laity-tip-col-user {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+.laity-tip-list-table .laity-tip-col-amount {
+    min-width: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+}
+.laity-tip-thread-link {
+    color: var(--bs-secondary-color);
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: 100%;
+}
+.laity-tip-thread-link:hover {
+    color: var(--bs-primary, #2563eb);
+}
+/* 页面内子tab */
+.laity-tip-sub-tabs {
+    margin-bottom: -1px;
+    gap: 1.5rem;
+}
+.laity-tip-sub-tabs .nav-item {
+    margin-bottom: 0;
+}
+.laity-tip-sub-tabs .nav-link {
+    border: 0;
+    border-radius: 0;
+    padding: 0.5rem 0;
+    margin-right: 0;
+    color: var(--bs-secondary-color, #6c757d);
+    font-weight: 500;
+    font-size: 0.95rem;
+    background: transparent !important;
+    position: relative;
+    transition: color 0.2s ease;
+}
+.laity-tip-sub-tabs .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 20px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--bs-primary, #2563eb);
+    -webkit-transform: translateX(-50%) scaleX(0);
+    transform: translateX(-50%) scaleX(0);
+    -webkit-transform-origin: center center;
+    transform-origin: center center;
+    transition: transform 0.2s ease;
+}
+.laity-tip-sub-tabs .nav-link:hover {
+    color: var(--bs-primary, #2563eb);
+}
+.laity-tip-sub-tabs .nav-link.active {
+    color: var(--bs-primary, #2563eb);
+    background: transparent !important;
+}
+.laity-tip-sub-tabs .nav-link.active::after {
+    -webkit-transform: translateX(-50%) scaleX(1);
+    transform: translateX(-50%) scaleX(1);
+}
+/* 单帖打赏榜全屏表格 */
+.laity-tip-full-table .laity-tip-leaderboard-row {
+    padding: 0.9rem 0;
+}
+.laity-tip-full-table .laity-tip-col-amount {
+    min-width: 100px;
+}
+/* 头像套边框（与官方 my_avatar_page.htm 风格一致） */
+.laity-tip-avatar-img {
+    background: #f1f3f5;
+    border: 2px solid #e5e7eb;
+    box-sizing: border-box;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+.laity-tip-avatar {
+    background: #eee;
+}
+.laity-tip-credits-badge {
+    font-weight: 600;
+    font-size: 0.8rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    text-align: center;
+    display: inline-block;
+    white-space: nowrap;
+}
+.laity-tip-col-amount .small {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+/* 弹窗内的头像容器 */
+.laity-tip-avatar-wrap {
+    line-height: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.laity-tip-avatar-sm {
+    line-height: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ============= 弹窗 ============= */
+.laity-tip-modal .modal-content {
+    border-radius: 0.75rem;
+    border: 0;
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+}
+.laity-tip-modal .modal-header {
+    border-bottom: 1px solid #f0f0f0;
+    padding: 1rem 1.25rem;
+}
+.laity-tip-modal .modal-body {
+    padding: 1.25rem;
+}
+.laity-tip-modal .modal-footer {
+    border-top: 1px solid #f0f0f0;
+    padding: 0.75rem 1.25rem;
+}
+.laity-tip-modal .laity-tip-avatar {
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #e5e7eb;
+}
+.laity-tip-modal .laity-tip-preset.active {
+    background-color: #ffc107;
+    color: #000;
+    border-color: #ffc107;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.laity-tip-modal .laity-tip-preset {
+    min-width: 3rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+}
+.laity-tip-modal .input-group-text {
+    font-size: 0.875rem;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+}
+.laity-tip-modal #laityTipCustom {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+.laity-tip-modal .laity-tip-close-btn {
+    cursor: pointer;
+}
+.laity-tip-modal .laity-tip-err {
+    min-height: 1.25rem;
+    color: var(--bs-danger, #dc3545);
+}
+.laity-tip-modal .form-label.small {
+    color: #6c757d;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+/* ============= Xiuno BS 暗黑主题适配 [data-bs-theme="dark"] ============= */
+[data-bs-theme="dark"] {
+    /* 硬币图标 */
+    .laity-tip-coin {
+        color: var(--bs-secondary-color, #9ca3af);
+    }
+
+    /* 侧边栏、移动端按钮文字 */
+    .thread-sidebar-btn.laity-tip-btn,
+    .thread-sidebar-btn.laity-tip-btn > i,
+    .thread-sidebar-btn.laity-tip-btn > span,
+    .thread-action-chip.laity-tip-btn,
+    .thread-action-chip.laity-tip-btn > i,
+    .thread-action-chip.laity-tip-btn > span {
+        color: var(--bs-secondary-color, #9ca3af);
+    }
+
+    /* 打赏榜卡片容器 */
+    .laity-tip-leaderboard-card {
+        color: var(--bs-body-color, #e5e7eb);
+    }
+    .laity-tip-leaderboard-header {
+        border-bottom-color: var(--bs-border-color, #374151);
+    }
+    .laity-tip-leaderboard-card .ti-trophy {
+        color: #fbbf24;
+    }
+
+    /* 排行榜表头 */
+    .laity-tip-leaderboard-thead {
+        border-bottom-color: var(--bs-border-color, #374151);
+        color: var(--bs-secondary-color, #9ca3af);
+    }
+
+    /* 排行榜数据行 */
+    .laity-tip-leaderboard-row {
+        border-bottom-color: var(--bs-border-color, #374151);
+        color: var(--bs-body-color, #d1d5db);
+    }
+    .laity-tip-leaderboard-row .laity-tip-col-msg {
+        color: var(--bs-secondary-color, #9ca3af);
+    }
+    .laity-tip-leaderboard-row .laity-tip-col-user-link a {
+        color: var(--bs-body-color, #e5e7eb);
+    }
+    .laity-tip-leaderboard-row .laity-tip-col-user-link a:hover {
+        color: var(--bs-primary, #2563eb);
+    }
+
+    /* 头像暗黑适配 */
+    .laity-tip-avatar-img {
+        border-color: var(--bs-border-color, #374151);
+        background: var(--bs-dark-bg-subtle, #111827);
+    }
+    .laity-tip-avatar {
+        background: var(--bs-secondary-bg, #374151);
+    }
+
+    /* 金额徽章 */
+    .laity-tip-credits-badge {
+        background-color: var(--bs-secondary-bg, #374151);
+        color: #fbbf24;
+    }
+
+    /* 弹窗全局暗黑 */
+    .laity-tip-modal .modal-content {
+        background-color: var(--bs-card-bg, #1f2937);
+        color: var(--bs-body-color, #e5e7eb);
+    }
+    .laity-tip-modal .modal-header,
+    .laity-tip-modal .modal-footer {
+        border-color: var(--bs-border-color, #374151);
+    }
+
+    /* 弹窗头像去除白色边框 */
+    .laity-tip-modal .laity-tip-avatar {
+        border-color: var(--bs-card-bg, #1f2937);
+        box-shadow: 0 0 0 1px var(--bs-border-color, #4b5563);
+    }
+
+    /* 弹窗表单文字 */
+    .laity-tip-modal .form-label.small {
+        color: var(--bs-secondary-color, #9ca3af);
+    }
+
+    /* 输入框前置标签 */
+    .laity-tip-modal .input-group-text {
+        background-color: var(--bs-secondary-bg, #374151);
+        border-color: var(--bs-border-color, #4b5563);
+        color: var(--bs-body-color, #d1d5db);
+    }
+
+    /* 自定义金额输入框 */
+    #laityTipCustom {
+        background-color: var(--bs-dark-bg-subtle, #111827);
+        color: #fff;
+        border-color: var(--bs-border-color, #4b5563);
+    }
+
+    /* 弹窗关闭按钮 亮色适配 */
+    .laity-tip-modal .laity-tip-close-btn {
+        filter: invert(0.85);
+    }
+
+    /* 排行榜页面暗黑适配 */
+    .laity-tip-rank-tabs .nav-link,
+    .laity-tip-sub-tabs .nav-link,
+    .laity-tip-page-tabs .nav-link {
+        color: var(--bs-secondary-color, #9ca3af);
+    }
+    .laity-tip-rank-table td, .laity-tip-rank-table th {
+        border-color: var(--bs-border-color, #374151);
+    }
+    .laity-tip-leaderboard-thead {
+        border-bottom-color: var(--bs-border-color, #374151);
+        color: var(--bs-secondary-color, #9ca3af);
+    }
+    .laity-tip-leaderboard-row {
+        border-bottom-color: var(--bs-border-color, #374151);
+    }
+}
+
+/* ============= 排行榜页面 ============= */
+.laity-tip-rank-tabs {
+    margin-bottom: -1px;
+    gap: 2rem;
+}
+.laity-tip-rank-tabs .nav-item {
+    margin-bottom: 0;
+}
+.laity-tip-rank-tabs .nav-link {
+    border: 0;
+    border-radius: 0;
+    padding: 0.5rem 0;
+    margin-right: 0;
+    color: var(--bs-secondary-color, #6c757d);
+    font-weight: 500;
+    font-size: 1rem;
+    background: transparent !important;
+    position: relative;
+    transition: color 0.2s ease;
+}
+.laity-tip-rank-tabs .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 20px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--bs-primary, #2563eb);
+    -webkit-transform: translateX(-50%) scaleX(0);
+    transform: translateX(-50%) scaleX(0);
+    -webkit-transform-origin: center center;
+    transform-origin: center center;
+    transition: transform 0.2s ease;
+}
+.laity-tip-rank-tabs .nav-link:hover {
+    color: var(--bs-primary, #2563eb);
+}
+.laity-tip-rank-tabs .nav-link.active {
+    color: var(--bs-primary, #2563eb);
+    background: transparent !important;
+}
+.laity-tip-rank-tabs .nav-link.active::after {
+    -webkit-transform: translateX(-50%) scaleX(1);
+    transform: translateX(-50%) scaleX(1);
+}
+.laity-tip-rank-table th {
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #6b7280;
+    border-bottom-width: 1px;
+}
+.laity-tip-rank-table td {
+    vertical-align: middle;
+}
+.laity-tip-thread-title {
+    color: var(--bs-body-color);
+    line-height: 1.4;
+}
+.laity-tip-thread-title:hover {
+    color: var(--bs-primary, #2563eb);
+}
+/* 独立页面公共布局（容器内自适应，不用 100vw 突破，避免横向溢出） */
+.laity-tip-page {
+    width: auto;
+    position: relative;
+    margin-top: -1rem;
+    padding: 1rem 0.75rem 2rem;
+    background: var(--x-page-bg, #f7f8fa);
+    min-height: 60vh;
+    overflow-x: hidden;
+}
+.laity-tip-page > * {
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+}
+@media (min-width: 576px) {
+    .laity-tip-page > * {
+        max-width: 540px;
+    }
+}
+@media (min-width: 768px) {
+    .laity-tip-page > * {
+        max-width: 720px;
+    }
+}
+@media (min-width: 992px) {
+    .laity-tip-page > * {
+        max-width: 960px;
+    }
+}
+@media (min-width: 1200px) {
+    .laity-tip-page > * {
+        max-width: 1140px;
+    }
+}
+@media (min-width: 1400px) {
+    .laity-tip-page > * {
+        max-width: 1320px;
+    }
+}
+.laity-tip-page-header {
+    margin-bottom: 1rem;
+}
+.laity-tip-page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0.5rem 0 0.75rem;
+    color: var(--bs-body-color);
+}
+.laity-tip-page-tabs {
+    border-bottom: 0;
+    gap: 2rem;
+    margin-bottom: 1rem;
+}
+.laity-tip-page-tabs .nav-item {
+    margin-bottom: 0;
+}
+.laity-tip-page-tabs .nav-link {
+    border: 0;
+    border-radius: 0;
+    padding: 0.5rem 0;
+    color: var(--bs-secondary-color, #6c757d);
+    font-weight: 500;
+    font-size: 1rem;
+    background: transparent !important;
+    position: relative;
+    transition: color 0.2s ease;
+}
+.laity-tip-page-tabs .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 20px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--bs-primary, #2563eb);
+    -webkit-transform: translateX(-50%) scaleX(0);
+    transform: translateX(-50%) scaleX(0);
+    -webkit-transform-origin: center center;
+    transform-origin: center center;
+    transition: transform 0.2s ease;
+}
+.laity-tip-page-tabs .nav-link:hover {
+    color: var(--bs-primary, #2563eb);
+}
+.laity-tip-page-tabs .nav-link.active {
+    color: var(--bs-primary, #2563eb);
+    background: transparent !important;
+}
+.laity-tip-page-tabs .nav-link.active::after {
+    -webkit-transform: translateX(-50%) scaleX(1);
+    transform: translateX(-50%) scaleX(1);
+}
+.laity-tip-page-body {
+    border-radius: 0.75rem;
+    border: 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+@media (min-width: 768px) {
+    .laity-tip-page {
+        margin-top: -1.5rem;
+        padding: 1.5rem 1rem 2.5rem;
+    }
+}
+[data-bs-theme="dark"] .laity-tip-page {
+    background: var(--bs-dark-bg-subtle, #1a1d23);
+}
+[data-bs-theme="dark"] .laity-tip-page-tabs .nav-link {
+    color: var(--bs-secondary-color, #9ca3af);
+}
+[data-bs-theme="dark"] .laity-tip-page-body {
+    background: var(--bs-body-bg, #252930);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+/* ============= 响应式适配 ============= */
+@media (max-width: 575.98px) {
+    .laity-tip-leaderboard-thead,
+    .laity-tip-leaderboard-row {
+        grid-template-columns: minmax(100px, 1.4fr) minmax(0, 1.8fr) minmax(80px, auto);
+        gap: 0.5rem 0.75rem;
+        padding: 0.5rem 0;
+        font-size: 0.8rem;
+    }
+    .laity-tip-list-table .laity-tip-leaderboard-thead,
+    .laity-tip-list-table .laity-tip-leaderboard-row {
+        grid-template-columns: minmax(90px, 1.2fr) minmax(0, 1.4fr) minmax(0, 1.6fr) minmax(80px, auto);
+        gap: 0.5rem 0.85rem;
+    }
+    .laity-tip-credits-badge {
+        font-size: 0.7rem;
+        padding: 0.15rem 0.4rem;
+    }
+    .laity-tip-col-amount .small {
+        font-size: 0.7rem;
+    }
+    .laity-tip-page-tabs,
+    .laity-tip-rank-tabs,
+    .laity-tip-sub-tabs {
+        gap: 1.25rem;
+    }
+    .laity-tip-page-tabs .nav-link,
+    .laity-tip-rank-tabs .nav-link {
+        font-size: 0.9rem;
+    }
+}
+
+/* 打赏按钮打开中状态 */
+.laity-tip-btn[data-laity-tip-loading="1"] { opacity: .55; pointer-events: none; }
+
+/* ============= v1.0.10 打赏榜/排行榜排版重做（自包含，防核心/其他插件串扰） ============= */
+/* 独立页容器：去掉负边距与重复 container 宽度，避免与站点容器错位变形 */
+.laity-tip-page {
+    margin: 0 auto;
+    padding: 0.75rem 0 2rem;
+    background: transparent;
+    min-height: 0;
+    max-width: 960px;
+    box-sizing: border-box;
+}
+.laity-tip-page > * { max-width: 100%; }
+.laity-tip-page-title { font-size: 1.35rem; margin: 0.25rem 0 0.75rem; }
+
+/* tab 改分段控件：选中态底色+文字对比清晰 */
+.laity-tip-page-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    margin-bottom: 1rem;
+    background: var(--bs-tertiary-bg, #eef1f5);
+    border: 1px solid var(--bs-border-color, #e5e7eb);
+    border-radius: 999px;
+}
+.laity-tip-page-tabs .nav-link {
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    font-size: 0.925rem;
+    white-space: nowrap;
+}
+.laity-tip-page-tabs .nav-link::after { display: none; }
+.laity-tip-page-tabs .nav-link.active {
+    background: var(--bs-body-bg, #fff) !important;
+    color: var(--bs-primary, #2563eb);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+[data-bs-theme="dark"] .laity-tip-page-tabs .nav-link.active {
+    background: var(--bs-secondary-bg, #374151) !important;
+    color: #93c5fd;
+}
+
+.laity-tip-rank-body { padding: 0.5rem 0.75rem; }
+.laity-tip-rank-list { display: flex; flex-direction: column; }
+.laity-tip-rank-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.6rem;
+    border-bottom: 1px solid var(--bs-border-color-translucent, #eef0f3);
+    border-radius: 0.5rem;
+    box-sizing: border-box;
+    min-width: 0;
+}
+.laity-tip-rank-row:last-child { border-bottom: 0; }
+.laity-tip-rank-row:hover { background: var(--bs-tertiary-bg, #f7f8fa); }
+.laity-tip-rank-no {
+    width: 30px; height: 30px;
+    margin: 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    font-size: 0.85rem; font-weight: 700;
+    color: var(--bs-secondary-color, #6c757d);
+    background: var(--bs-tertiary-bg, #eef1f5);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+.laity-tip-rank-row.is-top-1 .laity-tip-rank-no { background: linear-gradient(145deg, #ffe27a, #f5b301); color: #6b4e00; box-shadow: 0 2px 6px rgba(245,179,1,0.45); }
+.laity-tip-rank-row.is-top-2 .laity-tip-rank-no { background: linear-gradient(145deg, #f1f3f5, #adb5bd); color: #343a40; box-shadow: 0 2px 6px rgba(173,181,189,0.5); }
+.laity-tip-rank-row.is-top-3 .laity-tip-rank-no { background: linear-gradient(145deg, #f0b27a, #cd7f32); color: #fff7ed; box-shadow: 0 2px 6px rgba(205,127,50,0.45); }
+.laity-tip-rank-main { min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.laity-tip-rank-main-user { flex-direction: row; align-items: center; gap: 0.65rem; }
+.laity-tip-rank-user-text { min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; flex: 1; }
+.laity-tip-rank-name {
+    display: block;
+    min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-weight: 600; font-size: 0.95rem; line-height: 1.35;
+    color: var(--bs-body-color, #212529);
+    text-decoration: none;
+}
+a.laity-tip-rank-name:hover { color: var(--bs-primary, #2563eb); }
+.laity-tip-rank-sub {
+    display: flex; align-items: center; gap: 0.4rem;
+    min-width: 0;
+    font-size: 0.8rem; color: var(--bs-secondary-color, #6c757d);
+}
+.laity-tip-rank-sub-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.laity-tip-rank-msg {
+    display: block; min-width: 0;
+    white-space: normal; overflow-wrap: anywhere; word-break: break-word;
+    font-size: 0.8rem; color: var(--bs-secondary-color, #6c757d);
+}
+.laity-tip-rank-avatar {
+    display: inline-flex; flex-shrink: 0;
+    width: 20px; height: 20px;
+    border-radius: 50%; overflow: hidden; line-height: 0;
+}
+.laity-tip-rank-avatar-lg { width: 36px; height: 36px; }
+.laity-tip-rank-avatar img,
+.laity-tip-rank-avatar .avatar-wrap,
+.laity-tip-rank-avatar .avatar-sm,
+.laity-tip-rank-avatar .avatar-md {
+    width: 100% !important; height: 100% !important;
+    max-width: 100%; object-fit: cover; border-radius: 50%;
+    flex-shrink: 0;
+}
+.laity-tip-rank-me {
+    flex-shrink: 0;
+    font-size: 0.68rem; font-weight: 700; line-height: 1;
+    padding: 0.18rem 0.4rem; border-radius: 999px;
+    background: var(--bs-primary, #2563eb); color: #fff;
+}
+.laity-tip-rank-amount {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 0.1rem;
+    text-align: right; white-space: nowrap; flex-shrink: 0;
+}
+.laity-tip-rank-amount-num {
+    font-size: 1.05rem; font-weight: 800; line-height: 1.25;
+    color: #b45309; font-variant-numeric: tabular-nums;
+}
+.laity-tip-rank-amount-num small { font-size: 0.72rem; font-weight: 600; margin-left: 0.25rem; color: var(--bs-secondary-color, #6c757d); }
+.laity-tip-rank-amount-sub { font-size: 0.75rem; color: var(--bs-secondary-color, #6c757d); font-variant-numeric: tabular-nums; }
+[data-bs-theme="dark"] .laity-tip-rank-amount-num { color: #fbbf24; }
+.laity-tip-rank-empty { text-align: center; color: var(--bs-secondary-color, #6c757d); padding: 2.5rem 1rem; }
+.laity-tip-rank-empty .ti { font-size: 2.25rem; display: block; margin-bottom: 0.5rem; opacity: 0.6; }
+.laity-tip-rank-empty p { margin: 0; }
+.laity-tip-rank-pagination { margin-top: 0.9rem; display: flex; justify-content: flex-end; flex-wrap: wrap; }
+.laity-tip-rank-thread-meta {
+    display: flex; align-items: center; gap: 0.4rem; min-width: 0;
+    font-size: 0.875rem; color: var(--bs-secondary-color, #6c757d);
+}
+.laity-tip-rank-thread-link {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    text-decoration: none; color: var(--bs-body-color, #212529); font-weight: 500;
+}
+.laity-tip-rank-thread-total { flex-shrink: 0; }
+
+/* 帖子页打赏榜卡：名次列 + 用户/留言/金额，手机端留言并入用户列下方不挤压 */
+.laity-tip-leaderboard-card .laity-tip-leaderboard-thead,
+.laity-tip-leaderboard-card .laity-tip-leaderboard-row {
+    grid-template-columns: 34px minmax(0, 1.5fr) minmax(0, 2fr) auto;
+    gap: 0.5rem 0.85rem;
+}
+.laity-tip-leaderboard-card .laity-tip-col-rank { display: flex; justify-content: center; }
+.laity-tip-leaderboard-card .laity-tip-col-msg { text-align: left; justify-content: flex-start; }
+.laity-tip-leaderboard-card .laity-tip-col-msg > span { white-space: normal; overflow-wrap: anywhere; word-break: break-word; min-width: 0; line-height: 1.45; }
+.laity-tip-leaderboard-card .laity-tip-rank-avatar { width: 28px; height: 28px; }
+.laity-tip-credits-badge { background: #fff3d6 !important; color: #b45309 !important; }
+[data-bs-theme="dark"] .laity-tip-credits-badge { background: rgba(251,191,36,0.16) !important; color: #fbbf24 !important; }
+
+@media (max-width: 575.98px) {
+    .laity-tip-page { padding: 0.5rem 0 1.5rem; }
+    .laity-tip-rank-body { padding: 0.35rem 0.4rem; }
+    .laity-tip-rank-row { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 0.55rem; padding: 0.65rem 0.4rem; }
+    .laity-tip-rank-no { width: 26px; height: 26px; font-size: 0.8rem; }
+    .laity-tip-rank-avatar-lg { width: 32px; height: 32px; }
+    .laity-tip-rank-amount-num { font-size: 0.98rem; }
+    .laity-tip-page-tabs { display: flex; width: 100%; }
+    .laity-tip-page-tabs .nav-item { flex: 1; }
+    .laity-tip-page-tabs .nav-link { text-align: center; padding: 0.4rem 0.5rem; }
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-thead { display: none; }
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-row {
+        grid-template-columns: 30px minmax(0, 1fr) auto;
+        gap: 0.45rem;
+    }
+    .laity-tip-leaderboard-card .laity-tip-col-msg {
+        grid-column: 2 / 3;
+        font-size: 0.78rem;
+        margin-top: -0.3rem;
+    }
+    .laity-tip-leaderboard-card .laity-tip-col-amount { grid-row: 1; grid-column: 3; }
+}
+.laity-tip-leaderboard-row.is-top-1 .laity-tip-rank-no { background: linear-gradient(145deg, #ffe27a, #f5b301); color: #6b4e00; }
+.laity-tip-leaderboard-row.is-top-2 .laity-tip-rank-no { background: linear-gradient(145deg, #f1f3f5, #adb5bd); color: #343a40; }
+.laity-tip-leaderboard-row.is-top-3 .laity-tip-rank-no { background: linear-gradient(145deg, #f0b27a, #cd7f32); color: #fff7ed; }
+.laity-tip-leaderboard-card .laity-tip-rank-no { width: 26px; height: 26px; font-size: 0.78rem; }
+
+/* v1.0.15 圆润UI仅「打赏排行榜」链接文字胶囊，其他不加 */
+.laity-tip-leaderboard-card .laity-tip-rank-link {
+    display: inline-flex; align-items: center;
+    background: var(--bs-tertiary-bg, #f1f3f5);
+    border-radius: 999px;
+    padding: 0.2rem 0.75rem;
+    line-height: 1.5;
+    color: var(--bs-body-color, #495057);
+}
+.laity-tip-leaderboard-card .laity-tip-rank-link:hover { background: #fff3d6; color: #b45309; }
+[data-bs-theme="dark"] .laity-tip-leaderboard-card .laity-tip-rank-link { background: var(--bs-secondary-bg, #2b3038); }
+
+/* v1.0.18 打赏榜行恢复 v1.0.13 排版：名次|头像+名字|留言|金额四列，
+   各列距离统一、整行垂直居中平行对齐（头像与名字同高同线）。
+   仅保留长留言在留言列内换行不撑破。 */
+.laity-tip-leaderboard-card .laity-tip-leaderboard-thead,
+.laity-tip-leaderboard-card .laity-tip-leaderboard-row {
+    grid-template-columns: 34px minmax(0, 1.5fr) minmax(0, 2fr) auto;
+    column-gap: 0.85rem;
+    align-items: center;
+}
+.laity-tip-leaderboard-card .laity-tip-col-user,
+.laity-tip-leaderboard-card .laity-tip-col-user-link,
+.laity-tip-leaderboard-card .laity-tip-col-msg,
+.laity-tip-leaderboard-card .laity-tip-col-amount {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding-top: 0;
+}
+/* 头像与名字距离 = 列与列距离，全行等距 */
+.laity-tip-leaderboard-card .laity-tip-col-user-link { gap: 0.85rem !important; }
+.laity-tip-leaderboard-card .laity-tip-rank-avatar { flex-shrink: 0; }
+.laity-tip-leaderboard-card .laity-tip-username {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+.laity-tip-leaderboard-card .laity-tip-col-msg { justify-content: flex-start; overflow: visible; }
+.laity-tip-leaderboard-card .laity-tip-msg-text {
+    display: block; min-width: 0;
+    white-space: normal; overflow-wrap: anywhere; word-break: break-word;
+    line-height: 1.45;
+}
+.laity-tip-leaderboard-card .laity-tip-col-amount { justify-content: flex-end; }
+.laity-tip-leaderboard-card .laity-tip-credits-badge { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 575.98px) {
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-thead { display: none; }
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-row {
+        grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.4fr) auto;
+        column-gap: 0.5rem;
+        align-items: center;
+    }
+    .laity-tip-leaderboard-card .laity-tip-col-user-link { gap: 0.5rem !important; }
+    .laity-tip-leaderboard-card .laity-tip-col-msg {
+        grid-column: auto; grid-row: auto; margin-top: 0; font-size: 0.78rem;
+    }
+    .laity-tip-leaderboard-card .laity-tip-col-amount { grid-column: auto; grid-row: auto; }
+}
+/* 单帖记录页保持 v1.0.16：名字与留言同行起，留言在行内换行 */
+.laity-tip-rank-main-thread .laity-tip-rank-user-text { flex-direction: row; align-items: baseline; gap: 0.5rem; flex-wrap: nowrap; }
+.laity-tip-rank-main-thread .laity-tip-rank-name { flex-shrink: 0; max-width: 8em; }
+.laity-tip-rank-main-thread .laity-tip-rank-msg { flex: 1; }
+
+/* v1.0.20 手机端打赏榜内部优化（用户手机实测）：
+   头像+用户名与留言明显拉开距离，四列平行对齐；表头与行同网格；
+   长留言列内换行，金额右对齐不被挤。桌面列距同步加大一点。 */
+.laity-tip-leaderboard-card .laity-tip-leaderboard-thead,
+.laity-tip-leaderboard-card .laity-tip-leaderboard-row {
+    column-gap: 1.15rem;
+}
+.laity-tip-leaderboard-card .laity-tip-leaderboard-thead .laity-tip-col-msg { text-align: left; }
+.laity-tip-leaderboard-card .laity-tip-leaderboard-thead .laity-tip-col-rank { text-align: center; }
+@media (max-width: 575.98px) {
+    .laity-tip-leaderboard-card { margin: 0.4rem 0; font-size: 0.85rem; }
+    .laity-tip-leaderboard-card .card-body { padding: 0.65rem 0.85rem !important; }
+    .laity-tip-leaderboard-header { row-gap: 0.25rem; padding-bottom: 0.45rem; }
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-thead {
+        display: grid;
+        grid-template-columns: 26px minmax(0, 1.1fr) minmax(0, 1.2fr) auto;
+        column-gap: 1rem;
+        align-items: center;
+        padding: 0.45rem 0 0.4rem;
+        font-size: 0.72rem;
+    }
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-row {
+        grid-template-columns: 26px minmax(0, 1.1fr) minmax(0, 1.2fr) auto;
+        column-gap: 1rem;
+        align-items: center;
+        padding: 0.6rem 0;
+        font-size: 0.85rem;
+    }
+    .laity-tip-leaderboard-card .laity-tip-col-user-link { gap: 0.45rem !important; }
+    .laity-tip-leaderboard-card .laity-tip-rank-avatar { width: 26px; height: 26px; }
+    .laity-tip-leaderboard-card .laity-tip-rank-no { width: 24px; height: 24px; font-size: 0.75rem; }
+    .laity-tip-leaderboard-card .laity-tip-username { font-size: 0.85rem; }
+    .laity-tip-leaderboard-card .laity-tip-col-msg {
+        grid-column: auto; grid-row: auto; margin-top: 0;
+        font-size: 0.8rem; justify-content: flex-start;
+    }
+    .laity-tip-leaderboard-card .laity-tip-msg-text { line-height: 1.5; }
+    .laity-tip-leaderboard-card .laity-tip-col-amount {
+        grid-column: auto; grid-row: auto; justify-content: flex-end;
+    }
+    .laity-tip-leaderboard-card .laity-tip-credits-badge {
+        font-size: 0.72rem; padding: 0.18rem 0.45rem; white-space: nowrap;
+    }
+    .laity-tip-leaderboard-card .laity-tip-scroll { max-height: 203px !important; }
+}
+
+/* v1.0.20 查看全部（单帖记录页）与帖子打赏列表同排版：
+   名次|系统头像+名字|留言|金额四列平行等距，手机同网格 */
+.laity-tip-thread-rank-table .laity-tip-leaderboard-thead,
+.laity-tip-thread-rank-table .laity-tip-leaderboard-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1.5fr) minmax(0, 2fr) auto;
+    column-gap: 1.15rem;
+    align-items: center;
+}
+.laity-tip-thread-rank-table .laity-tip-col-rank { display: flex; justify-content: center; }
+.laity-tip-thread-rank-table .laity-tip-col-user,
+.laity-tip-thread-rank-table .laity-tip-col-user-link,
+.laity-tip-thread-rank-table .laity-tip-col-msg,
+.laity-tip-thread-rank-table .laity-tip-col-amount { display: flex; align-items: center; min-width: 0; }
+.laity-tip-thread-rank-table .laity-tip-col-user-link { gap: 0.85rem; }
+.laity-tip-thread-rank-table .laity-tip-rank-avatar { width: 28px; height: 28px; flex-shrink: 0; }
+.laity-tip-thread-rank-table .laity-tip-rank-no { width: 26px; height: 26px; font-size: 0.78rem; }
+.laity-tip-thread-rank-table .laity-tip-username { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.laity-tip-thread-rank-table .laity-tip-msg-text { display: block; min-width: 0; white-space: normal; overflow-wrap: anywhere; word-break: break-word; line-height: 1.45; }
+.laity-tip-thread-rank-table .laity-tip-col-amount { flex-direction: column; align-items: flex-end; justify-content: center; }
+.laity-tip-thread-rank-table .laity-tip-credits-badge { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 575.98px) {
+    .laity-tip-thread-rank-table .laity-tip-leaderboard-thead,
+    .laity-tip-thread-rank-table .laity-tip-leaderboard-row {
+        grid-template-columns: 26px minmax(0, 1.1fr) minmax(0, 1.2fr) auto;
+        column-gap: 1rem;
+        font-size: 0.85rem;
+    }
+    .laity-tip-thread-rank-table .laity-tip-leaderboard-row { padding: 0.6rem 0; }
+    .laity-tip-thread-rank-table .laity-tip-col-user-link { gap: 0.45rem; }
+    .laity-tip-thread-rank-table .laity-tip-rank-avatar { width: 26px; height: 26px; }
+    .laity-tip-thread-rank-table .laity-tip-rank-no { width: 24px; height: 24px; font-size: 0.75rem; }
+    .laity-tip-thread-rank-table .laity-tip-col-msg { font-size: 0.8rem; }
+    .laity-tip-thread-rank-table .laity-tip-credits-badge { font-size: 0.72rem; padding: 0.18rem 0.45rem; }
+}
+
+/* v1.0.21 留言与表头严格对齐 + 系统头像原样：
+   金额列改固定宽（此前 auto 每行宽度不同，fr 列被挤移，留言左边缘与表头错位）；
+   表头与行同一网格/列宽/padding；头像去掉自制圆形裁切，用论坛 avatar_component 原样。 */
+.laity-tip-leaderboard-card .laity-tip-leaderboard-thead,
+.laity-tip-leaderboard-card .laity-tip-leaderboard-row,
+.laity-tip-thread-rank-table .laity-tip-leaderboard-thead,
+.laity-tip-thread-rank-table .laity-tip-leaderboard-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1.5fr) minmax(0, 2fr) 112px;
+    column-gap: 1.15rem;
+    align-items: center;
+    padding-left: 0; padding-right: 0;
+    box-sizing: border-box;
+}
+.laity-tip-leaderboard-card .laity-tip-leaderboard-thead .laity-tip-col-msg,
+.laity-tip-thread-rank-table .laity-tip-leaderboard-thead .laity-tip-col-msg {
+    text-align: left; justify-content: flex-start; padding: 0;
+}
+.laity-tip-leaderboard-card .laity-tip-col-msg,
+.laity-tip-thread-rank-table .laity-tip-col-msg {
+    text-align: left; justify-content: flex-start; padding: 0;
+}
+.laity-tip-leaderboard-card .laity-tip-rank-avatar,
+.laity-tip-thread-rank-table .laity-tip-rank-avatar {
+    width: auto; height: auto; border-radius: 0; overflow: visible; line-height: normal;
+}
+.laity-tip-leaderboard-card .laity-tip-rank-avatar img,
+.laity-tip-leaderboard-card .laity-tip-rank-avatar .avatar-wrap,
+.laity-tip-leaderboard-card .laity-tip-rank-avatar .avatar-sm,
+.laity-tip-thread-rank-table .laity-tip-rank-avatar img,
+.laity-tip-thread-rank-table .laity-tip-rank-avatar .avatar-wrap,
+.laity-tip-thread-rank-table .laity-tip-rank-avatar .avatar-sm {
+    width: auto !important; height: auto !important; max-width: none;
+    object-fit: initial;
+}
+@media (max-width: 575.98px) {
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-thead,
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-row,
+    .laity-tip-thread-rank-table .laity-tip-leaderboard-thead,
+    .laity-tip-thread-rank-table .laity-tip-leaderboard-row {
+        grid-template-columns: 26px minmax(0, 1.1fr) minmax(0, 1.2fr) 80px;
+        column-gap: 1rem;
+        padding-left: 0; padding-right: 0;
+    }
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-thead { display: grid; }
+}
+
+/* v1.0.22 卡内滚动：默认只露前3条（表头+3行），第4条起上下滑动，表头固定不滚；超过10条才查看全部 */
+.laity-tip-leaderboard-card .laity-tip-scroll {
+    max-height: 188px; overflow-y: auto; overflow-x: hidden;
+    scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+}
+.laity-tip-leaderboard-card .laity-tip-leaderboard-thead {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--bs-body-bg, #fff);
+}
+[data-bs-theme="dark"] .laity-tip-leaderboard-card .laity-tip-leaderboard-thead {
+    background: var(--bs-body-bg, #212529);
+}
+@media (max-width: 575.98px) {
+    .laity-tip-leaderboard-card .laity-tip-scroll { max-height: 203px !important; }
+}
+
+/* v1.0.23 打赏人头像照帖子访客 Laity_viewlog v1.0.4：核心 avatar-md 40x40，
+   尺寸兜底压过主题 img{width:100%}，避免头像被撑成原图大小。
+   行高随 40px 头像校准，滚动区仍只露前3条（表头+3行），第4条起滑动。 */
+.laity-tip-leaderboard-card .laity-tip-rank-avatar,
+.laity-tip-thread-rank-table .laity-tip-rank-avatar {
+    display: inline-flex; flex-shrink: 0;
+    width: 40px; height: 40px; line-height: 0;
+}
+.laity-tip-leaderboard-card .laity-tip-rank-avatar img,
+.laity-tip-thread-rank-table .laity-tip-rank-avatar img {
+    width: 40px !important; height: 40px !important;
+    max-width: 40px !important; max-height: 40px !important;
+    object-fit: cover;
+}
+.laity-tip-leaderboard-card .laity-tip-scroll { max-height: 212px; }
+@media (max-width: 575.98px) {
+    .laity-tip-leaderboard-card .laity-tip-scroll { max-height: 227px !important; }
+}
+
+/* v1.0.24 头像形状跟随论坛设置（setting avatar_shape: rounded|circle|square）：
+   根因是 v1.0.21 的 border-radius:inherit 把核心 .avatar-shape-* 压成父级 0（方形）。
+   这里按核心 bootstrap-bbs.css 同值重申形状，作用域只限打赏列表/查看全部，
+   论坛设圆形就圆形、圆角就圆角、方形就方形，不写死单一形状。 */
+.laity-tip-leaderboard-card .laity-tip-rank-avatar .avatar-shape-rounded img,
+.laity-tip-thread-rank-table .laity-tip-rank-avatar .avatar-shape-rounded img { border-radius: 6px; }
+.laity-tip-leaderboard-card .laity-tip-rank-avatar .avatar-shape-circle img,
+.laity-tip-thread-rank-table .laity-tip-rank-avatar .avatar-shape-circle img { border-radius: 50%; }
+.laity-tip-leaderboard-card .laity-tip-rank-avatar .avatar-shape-square img,
+.laity-tip-thread-rank-table .laity-tip-rank-avatar .avatar-shape-square img { border-radius: 0; }
+/* 排版优化：四列平行等距、留言与表头同列左对齐、只露3条滑动（高度沿用 v1.0.23） */
+.laity-tip-leaderboard-card .laity-tip-col-user-link,
+.laity-tip-thread-rank-table .laity-tip-col-user-link { gap: 0.55rem; min-width: 0; }
+.laity-tip-leaderboard-card .laity-tip-username,
+.laity-tip-thread-rank-table .laity-tip-username {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+@media (max-width: 575.98px) {
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-thead,
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-row,
+    .laity-tip-thread-rank-table .laity-tip-leaderboard-thead,
+    .laity-tip-thread-rank-table .laity-tip-leaderboard-row {
+        grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1.15fr) 76px;
+        column-gap: 0.85rem;
+    }
+}
+
+/* v1.0.25 手机排版一次做好：头像缩小到 sm 32px（形状仍跟随论坛设置），
+   名字此前被挤没的根因：40px头像+1rem列距+76px金额列，390px下用户名只剩约44px被省略。
+   现列宽重新分配：排名|头像+用户名|留言|金额同行全显示，表头与行共用同一 grid
+   列宽定义（同一选择器组），各列左边缘严格对齐；长名字/长留言列内换行完整显示不省略。 */
+.laity-tip-leaderboard-card .laity-tip-leaderboard-thead,
+.laity-tip-leaderboard-card .laity-tip-leaderboard-row,
+.laity-tip-thread-rank-table .laity-tip-leaderboard-thead,
+.laity-tip-thread-rank-table .laity-tip-leaderboard-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1.25fr) minmax(0, 1.6fr) 104px;
+    column-gap: 0.85rem;
+    align-items: center;
+    padding-left: 0; padding-right: 0;
+    box-sizing: border-box;
+}
+.laity-tip-leaderboard-card .laity-tip-rank-avatar,
+.laity-tip-thread-rank-table .laity-tip-rank-avatar {
+    display: inline-flex; flex-shrink: 0;
+    width: 32px; height: 32px; line-height: 0;
+}
+.laity-tip-leaderboard-card .laity-tip-rank-avatar img,
+.laity-tip-thread-rank-table .laity-tip-rank-avatar img {
+    width: 32px !important; height: 32px !important;
+    max-width: 32px !important; max-height: 32px !important;
+    object-fit: cover;
+}
+.laity-tip-leaderboard-card .laity-tip-col-user-link,
+.laity-tip-thread-rank-table .laity-tip-col-user-link {
+    display: flex; align-items: center; gap: 0.45rem; min-width: 0; width: 100%;
+}
+.laity-tip-leaderboard-card .laity-tip-username,
+.laity-tip-thread-rank-table .laity-tip-username {
+    min-width: 0; white-space: normal; overflow: visible;
+    overflow-wrap: anywhere; word-break: break-word; line-height: 1.3;
+}
+.laity-tip-leaderboard-card .laity-tip-leaderboard-thead > div,
+.laity-tip-thread-rank-table .laity-tip-leaderboard-thead > div {
+    white-space: nowrap; padding: 0;
+}
+.laity-tip-leaderboard-card .laity-tip-leaderboard-thead .laity-tip-col-rank,
+.laity-tip-thread-rank-table .laity-tip-leaderboard-thead .laity-tip-col-rank { text-align: center; }
+.laity-tip-leaderboard-card .laity-tip-leaderboard-thead .laity-tip-col-user,
+.laity-tip-thread-rank-table .laity-tip-leaderboard-thead .laity-tip-col-user { text-align: left; justify-content: flex-start; }
+.laity-tip-leaderboard-card .laity-tip-scroll { max-height: 188px; }
+@media (max-width: 575.98px) {
+    .laity-tip-leaderboard-card .card-body { padding: 0.65rem 0.7rem !important; }
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-thead,
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-row,
+    .laity-tip-thread-rank-table .laity-tip-leaderboard-thead,
+    .laity-tip-thread-rank-table .laity-tip-leaderboard-row {
+        grid-template-columns: 24px minmax(0, 1.08fr) minmax(0, 0.92fr) 70px;
+        column-gap: 0.5rem;
+    }
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-thead,
+    .laity-tip-thread-rank-table .laity-tip-leaderboard-thead {
+        display: grid; padding: 0.4rem 0 0.35rem; font-size: 0.72rem;
+    }
+    .laity-tip-leaderboard-card .laity-tip-leaderboard-row,
+    .laity-tip-thread-rank-table .laity-tip-leaderboard-row {
+        padding: 0.5rem 0; font-size: 0.84rem;
+    }
+    .laity-tip-leaderboard-card .laity-tip-rank-no,
+    .laity-tip-thread-rank-table .laity-tip-rank-no { width: 22px; height: 22px; font-size: 0.72rem; }
+    .laity-tip-leaderboard-card .laity-tip-username,
+    .laity-tip-thread-rank-table .laity-tip-username { font-size: 0.84rem; }
+    .laity-tip-leaderboard-card .laity-tip-col-msg,
+    .laity-tip-thread-rank-table .laity-tip-col-msg { font-size: 0.8rem; }
+    .laity-tip-leaderboard-card .laity-tip-credits-badge,
+    .laity-tip-thread-rank-table .laity-tip-credits-badge {
+        font-size: 0.7rem; padding: 0.16rem 0.38rem; white-space: nowrap;
+    }
+    .laity-tip-leaderboard-card .laity-tip-scroll { max-height: 178px !important; }
+}
+
+/* v1.0.26 帖子列表标题后累计打赏小徽章：图标+金额，紧凑不撑行 */
+.laity-tip-title-badge {
+    display: inline-flex; align-items: center; gap: 2px;
+    margin-left: 6px; padding: 1px 7px;
+    border-radius: 999px; background: #fff3d6; color: #b7791f;
+    font-size: 12px; font-weight: 600; line-height: 1.5;
+    vertical-align: middle; white-space: nowrap;
+}
+.laity-tip-title-badge .ti { font-size: 13px; line-height: 1; }
+[data-bs-theme="dark"] .laity-tip-title-badge { background: rgba(183, 121, 31, 0.22); color: #f0c36d; }
+
+/* v1.0.27 全站打赏排行榜头像照帖子打赏列表那套：
+   32px、形状跟随论坛设置 avatar_shape（不写死圆形裁切）、名字完整换行显示、
+   金额列固定宽使各行列左边缘对齐。作用域只限排行榜页 .laity-tip-rank-list。 */
+.laity-tip-rank-list .laity-tip-rank-row {
+    grid-template-columns: 40px minmax(0, 1fr) 104px;
+}
+.laity-tip-rank-list .laity-tip-rank-avatar,
+.laity-tip-rank-list .laity-tip-rank-avatar-lg {
+    display: inline-flex; flex-shrink: 0;
+    width: 32px; height: 32px; line-height: 0;
+    border-radius: 0; overflow: visible;
+}
+.laity-tip-rank-list .laity-tip-rank-avatar img {
+    width: 32px !important; height: 32px !important;
+    max-width: 32px !important; max-height: 32px !important;
+    object-fit: cover;
+}
+.laity-tip-rank-list .laity-tip-rank-avatar .avatar-shape-rounded img { border-radius: 6px; }
+.laity-tip-rank-list .laity-tip-rank-avatar .avatar-shape-circle img { border-radius: 50%; }
+.laity-tip-rank-list .laity-tip-rank-avatar .avatar-shape-square img { border-radius: 0; }
+.laity-tip-rank-list .laity-tip-rank-main-user { gap: 0.45rem; }
+.laity-tip-rank-list .laity-tip-rank-sub { gap: 0.45rem; }
+.laity-tip-rank-list .laity-tip-rank-name,
+.laity-tip-rank-list .laity-tip-rank-sub-text {
+    white-space: normal; overflow: visible; text-overflow: clip;
+    overflow-wrap: anywhere; word-break: break-word; line-height: 1.3;
+}
+.laity-tip-rank-list .laity-tip-rank-amount { width: 104px; }
+@media (max-width: 575.98px) {
+    .laity-tip-rank-list .laity-tip-rank-row {
+        grid-template-columns: 34px minmax(0, 1fr) 84px;
+    }
+    .laity-tip-rank-list .laity-tip-rank-amount { width: 84px; }
+}

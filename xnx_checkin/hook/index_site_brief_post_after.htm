@@ -1,0 +1,58 @@
+<?php
+if (!defined('DEBUG')) exit('Forbidden');
+
+// 获取签到状态（首页缓存60秒，避免每次刷新都查库）
+// 使用 CacheHelper::remember 简化缓存读写逻辑
+$xnx_checkin = array(
+    'is_checkin' => 0,
+    'continuous_days' => 0,
+    'total_days' => 0,
+    'total_credits' => 0,
+    'reward_preview' => '1~10',
+    'reward' => 0,
+    'is_top3' => 0,
+    'top3_rank' => 0,
+);
+if (!empty($uid)) {
+    // CacheHelper::remember 自动处理缓存读写，插件前缀 'checkin' 生成键名 p_checkin_status_{uid}
+    $xnx_checkin = CacheHelper::remember('status_' . $uid, 60, function() use ($uid) {
+        $checkinService = new CheckinService();
+        $status = $checkinService->getCheckinStatus($uid);
+        $result = array(
+            'is_checkin' => 0,
+            'continuous_days' => 0,
+            'total_days' => 0,
+            'total_credits' => 0,
+            'reward_preview' => '1~10',
+            'reward' => 0,
+            'is_top3' => 0,
+            'top3_rank' => 0,
+        );
+        if (!empty($status)) {
+            $result['is_checkin'] = !empty($status['is_checkin']) ? 1 : 0;
+            $result['continuous_days'] = intval($status['continuous_days'] ?? 0);
+            $result['total_days'] = intval($status['total_days'] ?? 0);
+            $result['reward_preview'] = $status['reward_preview'] ?? '1~10';
+            $result['reward'] = intval($status['reward'] ?? 0);
+            $result['is_top3'] = intval($status['is_top3'] ?? 0);
+            $result['top3_rank'] = intval($status['top3_rank'] ?? 0);
+
+            $user = user_read($uid);
+            $result['total_credits'] = intval($user['credits'] ?? 0);
+        }
+        return $result;
+    }, 'checkin');
+}
+
+// 输出签到链接按钮
+if (empty($uid)) {
+    // 未登录：跳转登录
+    echo '<a role="button" class="btn btn-outline-primary rounded-pill" style="flex:1 1 0" href="' . user_login_url() . '" hx-boost="false"><i class="ti ti-calendar-check me-1"></i>' . lang('xnx_checkin_daily') . '</a>';
+} elseif (!empty($xnx_checkin['is_checkin'])) {
+    // 已签到：跳转签到页面
+    echo '<a role="button" class="btn btn-outline-secondary rounded-pill" style="flex:1 1 0" href="/?xnx_checkin.htm"><i class="ti ti-circle-check me-1"></i>已签到</a>';
+} else {
+    // 未签到：跳转签到页面
+    echo '<a role="button" class="btn btn-outline-primary rounded-pill" style="flex:1 1 0" href="/?xnx_checkin.htm"><i class="ti ti-calendar-check me-1"></i>' . lang('xnx_checkin_btn') . '</a>';
+}
+?>

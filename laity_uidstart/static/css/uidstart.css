@@ -1,0 +1,26 @@
+.laity-uidstart-admin{max-width:720px}
+.laity-uidstart-admin .lus-head{display:flex;align-items:center;gap:.65rem;margin-bottom:1rem}
+.laity-uidstart-admin .lus-title-icon{display:inline-flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border-radius:.65rem;background:rgba(47,179,68,.14);color:#2fb344;font-size:1.25rem;flex:0 0 auto}
+.laity-uidstart-admin .lus-stat{height:100%}
+.laity-uidstart-admin .lus-form-row{display:flex;gap:.5rem;flex-wrap:wrap}
+.laity-uidstart-admin .lus-input{max-width:220px}
+.laity-uidstart-admin .lus-notes{padding-left:1.1rem}
+.laity-uidstart-admin .lus-notes li{margin:.25rem 0}
+@media (max-width:575.98px){
+ .laity-uidstart-admin .lus-input{max-width:none;flex:1 1 140px}
+ .laity-uidstart-admin .lus-form-row .btn{flex:0 0 auto}
+}
+.laity-uidstart-admin .lus-search-wrap{position:relative}
+.laity-uidstart-admin .lus-suggest{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:1050;background:#fff;border:1px solid #e3e6ea;border-radius:.65rem;box-shadow:0 .5rem 1.5rem rgba(0,0,0,.12);overflow:hidden;max-height:320px;overflow-y:auto}
+.laity-uidstart-admin .lus-suggest-row{display:flex;align-items:center;gap:.55rem;width:100%;padding:.55rem .7rem;background:#fff;border:0;border-bottom:1px solid #f0f2f4;text-align:left}
+.laity-uidstart-admin .lus-suggest-row:last-child{border-bottom:0}
+.laity-uidstart-admin .lus-suggest-row:not(:disabled):hover{background:#f4f8ff}
+.laity-uidstart-admin .lus-suggest-row:disabled{opacity:.45}
+.laity-uidstart-admin .lus-suggest-main{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.laity-uidstart-admin .lus-suggest-empty{padding:.6rem .7rem;color:#6c757d;font-size:.875rem}
+.laity-uidstart-admin .lus-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+.laity-uidstart-admin .lus-selected{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:#f4f8ff;border:1px solid #dbe7fb;border-radius:.65rem;padding:.5rem .7rem}
+.lus-modal-mask{position:fixed;inset:0;z-index:2000;background:rgba(15,23,32,.45);display:flex;align-items:center;justify-content:center;padding:1rem}
+.lus-modal{background:#fff;color:#1c2733;border-radius:1rem;box-shadow:0 1rem 3rem rgba(0,0,0,.25);width:100%;max-width:440px;padding:1.1rem}
+.lus-modal-actions{display:flex;gap:.6rem;margin-top:1rem}
+.lus-modal-actions .btn{flex:1 1 0;min-height:44px}

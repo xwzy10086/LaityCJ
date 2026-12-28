@@ -1,0 +1,83 @@
+<?php /* 大奖卡：常显入口，未开启/未设置也展示「暂未开启」而不是整块隐藏 */ ?>
+<?php if(!empty($laity_prize)) { $laity_prize_on = !empty($laity_prize['enabled']); ?>
+<div class="lv-prize-card<?php echo $laity_prize_on ? '' : ' lv-prize-card--off';?>" data-laity-prize-card>
+	<div class="lv-prize-card__head">
+		<span class="lv-prize-card__title"><i class="ti ti-trophy me-1"></i><?php echo esc_html($laity_prize['title']);?></span>
+		<span class="lv-prize-card__round"><?php echo str_replace('{n}', intval($laity_prize['round']), lang('laity_vanity_prize_round'));?></span>
+	</div>
+	<?php if($laity_prize_on) { ?>
+	<div class="lv-prize-card__number" data-laity-prize-number><?php echo esc_html($laity_prize['number']);?></div>
+	<div class="mb-2"><?php echo VanityService::badgeHtml($laity_prize['number'], $laity_prize['rarity'], $laity_prize['pattern_label']);?>
+		<span class="small text-body-secondary ms-1"><?php echo esc_html(VanityService::rarityMeta($laity_prize['rarity'])['name']);?><?php echo $laity_prize['pattern_label'] !== '' ? ' · ' . esc_html($laity_prize['pattern_label']) : '';?></span></div>
+	<?php } else { ?>
+	<div class="lv-prize-card__number lv-prize-card__number--off">??????</div>
+	<div class="mb-2 small text-body-secondary"><?php echo lang('laity_vanity_prize_disabled_hint');?></div>
+	<?php } ?>
+	<div class="lv-prize-card__meta">
+		<span><?php echo lang('laity_vanity_prize_chance');?> <strong><?php echo esc_html($laity_prize['chance_text']);?>%</strong></span>
+		<span><?php echo intval($laity_prize['cost']) > 0 ? str_replace(array('{n}', '{label}'), array(intval($laity_prize['cost']), esc_html($laity_credits_label)), lang('laity_vanity_prize_cost')) : lang('laity_vanity_prize_cost_free');?></span>
+		<span><?php echo str_replace('{n}', intval($laity_prize['participants']), lang('laity_vanity_prize_participants'));?></span>
+		<span class="lv-prize-card__meta-break" aria-hidden="true"></span>
+		<span><?php echo lang('laity_vanity_prize_once');?></span>
+		<?php if(!empty($laity_prize['extra_enabled'])) { ?><span><i class="ti ti-ticket me-1"></i><?php echo str_replace(array('{cost}', '{label}', '{n}'), array(intval($laity_prize['extra_cost']), esc_html($laity_credits_label), intval($laity_prize['extra_max'])), lang('laity_vanity_prize_extra_meta'));?></span><?php } ?>
+	</div>
+	<div class="lv-prize-card__time small text-body-secondary">
+		<?php if(!$laity_prize_on) { ?>
+			<?php echo lang('laity_vanity_prize_disabled');?>
+		<?php } elseif($laity_prize['status'] === 'not_started') { ?>
+			<?php echo lang('laity_vanity_prize_not_started');?> · <?php echo str_replace('{time}', date('Y-m-d H:i', intval($laity_prize['start'])), lang('laity_vanity_prize_starts_at'));?>
+			<span class="laity-vanity-state laity-vanity-state--on" data-laity-countdown="<?php echo intval($laity_prize['start']);?>"></span>
+		<?php } elseif($laity_prize['status'] === 'won') { ?>
+			<?php echo str_replace('{name}', esc_html($laity_prize['winner_name']), lang('laity_vanity_prize_won_by'));?>
+		<?php } elseif($laity_prize['status'] === 'ended') { ?>
+			<?php echo lang('laity_vanity_prize_ended');?><?php echo intval($laity_prize['end']) > 0 ? ' · ' . str_replace('{time}', date('Y-m-d H:i', intval($laity_prize['end'])), lang('laity_vanity_prize_ends_at')) : '';?>
+		<?php } elseif(intval($laity_prize['end']) > 0) { ?>
+			<?php echo str_replace('{time}', date('Y-m-d H:i', intval($laity_prize['end'])), lang('laity_vanity_prize_ends_at'));?>
+			<span class="laity-vanity-state laity-vanity-state--on" data-laity-countdown="<?php echo intval($laity_prize['end']);?>"></span>
+		<?php } else { ?>
+			<?php echo lang('laity_vanity_prize_no_end');?>
+		<?php } ?>
+		<?php if($laity_prize_on && intval($laity_prize['extended_count']) > 0 && intval($laity_prize['end']) > 0 && in_array($laity_prize['status'], array('running', 'not_started'), true)) { ?>
+			<span class="lv-prize-card__extended"><i class="ti ti-clock me-1"></i><?php echo str_replace('{time}', date('Y-m-d H:i', intval($laity_prize['end'])), lang('laity_vanity_prize_extended_until'));?></span>
+		<?php } ?>
+	</div>
+	<div class="lv-prize-card__action">
+		<?php if(!$laity_prize_on) { ?>
+			<button type="button" class="btn btn-secondary lv-prize-card__btn" disabled><i class="ti ti-ticket me-1"></i><?php echo lang('laity_vanity_prize_disabled');?></button>
+		<?php } elseif(!empty($laity_prize['my_draw']) && !empty($laity_prize['my_draw']['is_winner'])) { ?>
+			<div class="lv-prize-card__won"><i class="ti ti-sparkles me-1"></i><?php echo lang('laity_vanity_prize_my_won');?></div>
+			<form method="post" action="<?php echo url('laity_vanity', array('tab' => $laity_tab));?>">
+				<?php echo CsrfService::input();?><input type="hidden" name="op" value="wear"><input type="hidden" name="number_id" value="<?php echo intval($laity_prize['number_id']);?>">
+				<button type="submit" class="btn btn-primary"><i class="ti ti-crown me-1"></i><?php echo lang('laity_vanity_prize_wear_now');?></button>
+			</form>
+		<?php } elseif(!empty($laity_prize['my_draw'])) { ?>
+			<div class="lv-prize-card__miss"><i class="ti ti-mood-smile me-1"></i><?php echo lang('laity_vanity_prize_my_miss');?></div>
+			<?php if($laity_prize['status'] === 'running' && !empty($laity_prize['extra_enabled']) && intval($laity_prize['extra_remaining']) > 0) { ?>
+			<form method="post" action="<?php echo url('laity_vanity', array('tab' => $laity_tab));?>" data-laity-confirm="<?php echo esc_attr(str_replace(array('{cost}', '{label}', '{n}'), array(intval($laity_prize['extra_cost']), $laity_credits_label, intval($laity_prize['extra_remaining'])), lang('laity_vanity_prize_extra_confirm')));?>">
+				<?php echo CsrfService::input();?><input type="hidden" name="op" value="prize_extra_draw">
+				<button type="submit" class="btn btn-warning lv-prize-card__btn"><i class="ti ti-ticket me-1"></i><?php echo str_replace(array('{cost}', '{label}'), array(intval($laity_prize['extra_cost']), esc_html($laity_credits_label)), lang('laity_vanity_prize_extra_btn'));?></button>
+			</form>
+			<div class="lv-prize-card__miss-hint"><?php echo str_replace('{n}', intval($laity_prize['extra_remaining']), lang('laity_vanity_prize_extra_remaining'));?></div>
+			<?php } elseif($laity_prize['status'] === 'running' && !empty($laity_prize['extra_enabled'])) { ?>
+			<button type="button" class="btn btn-secondary lv-prize-card__btn" disabled><i class="ti ti-ticket me-1"></i><?php echo lang('laity_vanity_prize_extra_used_up');?></button>
+			<?php } else { ?>
+			<div class="lv-prize-card__miss-hint"><?php echo lang('laity_vanity_prize_my_miss_hint');?></div>
+			<?php } ?>
+		<?php } elseif($laity_prize['status'] === 'running' && !empty($uid)) { ?>
+			<form method="post" action="<?php echo url('laity_vanity', array('tab' => $laity_tab));?>" data-laity-confirm="<?php echo esc_attr(lang('laity_vanity_prize_once') . '，' . (intval($laity_prize['cost']) > 0 ? '确认花费 ' . intval($laity_prize['cost']) . ' ' . $laity_credits_label . ' 抽一次？' : '确认免费抽一次？'));?>">
+				<?php echo CsrfService::input();?><input type="hidden" name="op" value="prize_draw">
+				<button type="submit" class="btn btn-primary lv-prize-card__btn"><i class="ti ti-ticket me-1"></i><?php echo lang('laity_vanity_prize_draw_btn');?></button>
+			</form>
+		<?php } elseif($laity_prize['status'] === 'running' && empty($uid)) { ?>
+			<a class="btn btn-primary lv-prize-card__btn" href="<?php echo user_login_url();?>"><?php echo lang('laity_vanity_prize_login');?></a>
+		<?php } elseif($laity_prize['status'] === 'not_started') { ?>
+			<button type="button" class="btn btn-secondary" disabled><?php echo lang('laity_vanity_prize_not_started');?></button>
+		<?php } elseif($laity_prize['status'] === 'won') { ?>
+			<button type="button" class="btn btn-secondary" disabled><?php echo str_replace('{name}', esc_html($laity_prize['winner_name']), lang('laity_vanity_prize_won_by'));?></button>
+		<?php } else { ?>
+			<button type="button" class="btn btn-secondary" disabled><?php echo lang('laity_vanity_prize_ended');?></button>
+		<?php } ?>
+	</div>
+</div>
+<?php include _include(APP_PATH . 'plugin/laity_vanity/view/htm/vanity_prize_people.htm');?>
+<?php } ?>

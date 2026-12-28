@@ -1,0 +1,63 @@
+<?php
+// 帖子列表批量预取抽奖帖状态（防 N+1），标题后小图标用：进行中绿色，已开奖/已结束红色
+if (class_exists('LotteryService', false)) {
+    $xnx_lottery_list_tids = array();
+    if (!empty($threadlist) && is_array($threadlist)) {
+        foreach ($threadlist as $xnx_lottery_lt) {
+            if (!empty($xnx_lottery_lt['tid'])) $xnx_lottery_list_tids[] = intval($xnx_lottery_lt['tid']);
+        }
+    }
+    if (!empty($toplist) && is_array($toplist)) {
+        foreach ($toplist as $xnx_lottery_lt) {
+            if (!empty($xnx_lottery_lt['tid'])) $xnx_lottery_list_tids[] = intval($xnx_lottery_lt['tid']);
+        }
+    }
+    $GLOBALS['xnx_lottery_tid_statuses'] = !empty($xnx_lottery_list_tids)
+        ? LotteryService::getLotteryTidStatuses($xnx_lottery_list_tids) : array();
+    // 置顶区(thread_top_list)无标题 hook 且在本列表之前渲染，用脚本补图标；恰好一次
+    if (!empty($GLOBALS['xnx_lottery_tid_statuses'])) {
+        $xnx_lottery_tpl_pairs = array();
+        foreach ($GLOBALS['xnx_lottery_tid_statuses'] as $xnx_lottery_tpl_tid => $xnx_lottery_tpl_status) {
+            $xnx_lottery_tpl_pairs[] = intval($xnx_lottery_tpl_tid) . ':' . intval($xnx_lottery_tpl_status);
+        }
+        echo '<template data-xnx-lottery-tid-statuses="' . esc_attr(implode(',', $xnx_lottery_tpl_pairs)) . '" data-xnx-lottery-title="' . esc_attr(lang('xnx_lottery_card_title')) . '" data-xnx-lottery-title-open="' . esc_attr(lang('xnx_lottery_admin_activity_status_0')) . '" data-xnx-lottery-title-drawn="' . esc_attr(lang('xnx_lottery_admin_activity_status_1')) . '" data-xnx-lottery-title-ended="' . esc_attr(lang('xnx_lottery_admin_activity_status_2')) . '"></template>';
+?>
+<script>
+(function(){
+    function place(){
+        document.querySelectorAll('template[data-xnx-lottery-tid-statuses]').forEach(function(tpl){
+            var baseTitle = tpl.getAttribute('data-xnx-lottery-title') || '';
+            (tpl.getAttribute('data-xnx-lottery-tid-statuses') || '').split(',').forEach(function(pair){
+                var parts = pair.split(':');
+                var tid = parts[0], status = parseInt(parts[1] || '0', 10);
+                if (!tid) return;
+                var stateTitle = status === 0 ? tpl.getAttribute('data-xnx-lottery-title-open')
+                    : (status === 1 ? tpl.getAttribute('data-xnx-lottery-title-drawn')
+                    : tpl.getAttribute('data-xnx-lottery-title-ended'));
+                var title = baseTitle + (stateTitle ? ' · ' + stateTitle : '');
+                document.querySelectorAll('.thread-top-list li[data-tid="' + tid + '"] .subject a').forEach(function(a){
+                    var li = a.closest('li');
+                    if (li && li.querySelector('.xnx-lottery-title-icon')) return;
+                    var icon = document.createElement('i');
+                    icon.className = 'ti ti-gift xnx-lottery-title-icon ms-1';
+                    icon.style.color = status === 0 ? '#2fb344' : '#dc3545';
+                    icon.style.verticalAlign = '-0.1em';
+                    icon.title = title;
+                    icon.setAttribute('aria-label', title);
+                    a.after(icon);
+                });
+            });
+        });
+    }
+    place();
+    if (!window.__xnxLotteryTitleIconBound) {
+        window.__xnxLotteryTitleIconBound = true;
+        document.addEventListener('htmx:afterSwap', place);
+    }
+})();
+</script>
+<?php
+    }
+    unset($xnx_lottery_list_tids, $xnx_lottery_lt, $xnx_lottery_tpl_pairs, $xnx_lottery_tpl_tid, $xnx_lottery_tpl_status);
+}
+?>

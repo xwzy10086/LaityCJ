@@ -1,0 +1,97 @@
+<?php
+/**
+ * 打赏插件 - 帖子页下方打赏信息
+ * hook: thread_plugin_body.htm
+ *
+ * 布局：
+ *  - 打赏榜卡片（独立 card）
+ *    - header：图标 + 标题 + "共X次打赏 累计Y积分" + 全站榜链接
+ *    - 表格：用户 | 留言 | 金额
+ */
+$s = class_exists('LaityTipService', false) ? LaityTipService::getSettings() : array();
+if (!empty($s['enabled']) && !empty($s['show_in_thread'])) {
+    global $conf;
+    $laity_tip_tid        = isset($tid) ? intval($tid) : 0;
+    $laity_tip_thread_uid = isset($thread['uid']) ? intval($thread['uid']) : 0;
+    $laity_tip_count      = LaityTipService::getThreadCount($laity_tip_tid);
+    $laity_tip_total      = LaityTipService::getThreadTotal($laity_tip_tid);
+    $laity_tip_show_count = 10; // 固定最多展示10条卡内滚动，超过10条才查看全部
+    $laity_tip_top        = LaityTipService::getThreadTop($laity_tip_tid, $laity_tip_show_count);
+    // 统计与榜单是两份缓存：有打赏却榜单为空时绕过缓存直查一次，保证记录一定显示
+    if (empty($laity_tip_top) && $laity_tip_count > 0) {
+        $laity_tip_top = LaityTipService::getThreadTop($laity_tip_tid, $laity_tip_show_count, true);
+    }
+    $laity_tip_top_total  = LaityTipService::getThreadTopTotal($laity_tip_tid);
+    // 自动识别后台 setting（credits_name/golds_name/rmbs_name）
+    $laity_tip_credit_lbl = LaityTipService::getCreditLabel(!empty($s['credit_type']) ? $s['credit_type'] : 'credits');
+    ?>
+
+    <?php // ===== 卡片：打赏榜 ===== ?>
+    <div class="x-card card laity-tip-section laity-tip-leaderboard-card" id="laityTipLeaderboardCard" data-tid="<?php echo $laity_tip_tid;?>" data-credit-type="<?php echo esc_attr(!empty($s['credit_type']) ? $s['credit_type'] : 'credits');?>" data-label-url="<?php echo url('laity-tip-label-' . $laity_tip_tid);?>" data-view-all-url="<?php echo url('laity-tip-rank-' . $laity_tip_tid);?>" data-card-url="<?php echo url('laity-tip-card-' . $laity_tip_tid);?>" data-show-count="<?php echo intval($laity_tip_show_count);?>" data-tip-count="<?php echo intval($laity_tip_top_total);?>">
+        <div class="card-body py-2 px-3">
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-2 laity-tip-leaderboard-header">
+                <i class="ti ti-trophy text-warning"></i>
+                <strong class="small"><?php echo lang('laity_tip_leaderboard');?></strong>
+                <small class="text-body-secondary laity-tip-leaderboard-stats" data-count="<?php echo intval($laity_tip_count);?>" data-total="<?php echo intval($laity_tip_total);?>" data-label="<?php echo esc_attr($laity_tip_credit_lbl);?>">
+                    <?php echo lang('laity_tip_total', array('count' => intval($laity_tip_count), 'total' => intval($laity_tip_total), 'label' => esc_html($laity_tip_credit_lbl)));?>
+                </small>
+                <?php if (!empty($s['enable_ranking_page'])): ?>
+                <span class="ms-auto d-inline-flex gap-2">
+                    <a href="<?php echo url('laity-tip-rank');?>" class="small text-decoration-none laity-tip-rank-link"><?php echo lang('laity_tip_route_rank');?></a>
+                </span>
+                <?php endif; ?>
+            </div>
+            <?php if(empty($laity_tip_top)): ?>
+            <div class="text-body-secondary small text-center py-2 laity-tip-empty"><?php echo lang('laity_tip_no_records');?></div>
+            <?php else: ?>
+            <!-- 滚动外层容器，限制高度最多显示，超出滚动 -->
+            <div class="laity-tip-scroll" style="max-height:188px;overflow-y:auto;overflow-x:hidden;padding-right:2px;">
+                <div class="laity-tip-leaderboard-table">
+                    <div class="laity-tip-leaderboard-thead">
+                        <div class="laity-tip-col-rank"><?php echo lang('laity_tip_rank_index');?></div>
+                        <div class="laity-tip-col-user"><?php echo lang('laity_tip_col_user');?></div>
+                        <div class="laity-tip-col-msg"><?php echo lang('laity_tip_col_message');?></div>
+                        <div class="laity-tip-col-amount text-end"><?php echo lang('laity_tip_col_amount');?></div>
+                    </div>
+                    <?php $laity_tip_rank_no = 0; foreach($laity_tip_top as $r): $laity_tip_rank_no++; $i = $laity_tip_rank_no - 1;
+                        // 读取打赏人信息
+                        $fu = LaityTipService::readUserRobust(intval($r['from_uid'])); // 系统格式化用户（含 avatar_url/display_name）
+                        // 头部优先 receiver 头像；receiver 没数据或没头像时，用 viewer ($user) 兜底
+                        $fu_avatar_html = LaityTipService::formatAvatarFromData($fu, 'sm', array('fallback_uid' => 0));
+                    ?>
+                    <div class="laity-tip-leaderboard-row<?php echo $i < 3 ? ' is-top is-top-' . ($i + 1) : '';?>" data-tip-id="<?php echo intval($r['id']);?>">
+                        <div class="laity-tip-col-rank"><span class="laity-tip-rank-no"><?php echo $i + 1;?></span></div>
+                        <div class="laity-tip-col-user">
+                            <?php if($fu): ?>
+                            <a href="<?php echo user_url($fu['uid']);?>" class="d-inline-flex align-items-center gap-2 text-decoration-none text-body laity-tip-col-user-link">
+                                <span class="laity-tip-rank-avatar"><?php echo $fu_avatar_html;?></span>
+                                <span class="text-truncate laity-tip-username"><?php echo esc_html(!empty($fu['display_name']) ? $fu['display_name'] : (!empty($fu['username']) ? $fu['username'] : ('UID ' . intval($fu['uid']))));?></span>
+                            </a>
+                            <?php else: ?>
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <span class="laity-tip-rank-avatar"><?php echo $fu_avatar_html;?></span>
+                                <span class="text-truncate laity-tip-username">UID <?php echo intval($r['from_uid']);?></span>
+                            </span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="laity-tip-col-msg<?php echo !empty($r['message']) ? ' has-msg' : ' no-msg';?>">
+                            <?php if(!empty($r['message'])): ?>
+                            <span class="text-body-secondary laity-tip-msg-text"><?php echo esc_html($r['message']);?></span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="laity-tip-col-amount text-end">
+                            <span class="badge laity-tip-credits-badge">+<?php echo number_format(intval($r['credits']));?> <?php echo esc_html($laity_tip_credit_lbl);?></span>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php if($laity_tip_top_total > 10): ?>
+            <div class="text-end mt-2 laity-tip-view-all">
+                <a href="<?php echo url('laity-tip-rank-' . $laity_tip_tid);?>" class="small text-body-secondary text-decoration-none"><?php echo lang('laity_tip_view_all');?> &raquo;</a>
+            </div>
+            <?php endif; ?>
+            <?php endif; ?>
+        </div>
+    </div>
+<?php } ?>

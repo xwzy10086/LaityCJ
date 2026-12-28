@@ -1,0 +1,22 @@
+{
+    "name": "礼物打赏",
+    "brief": "在礼物中心搜索用户名或UID送礼物：鲜花、棒棒糖、跑车、飞机、嘉年华全屏特效，礼物墙与土豪/魅力排行榜",
+    "version": "1.0.15",
+    "bbs_version": "1.1",
+    "type": "plugin",
+    "author": "laity",
+    "hooks_rank": {
+        "model_inc_file.php": 10,
+        "index_route_case_end.php": 10,
+        "admin_index_route_case_end.php": 10,
+        "lang_zh_cn_bbs.php": 10,
+        "header_link_after.htm": 10,
+        "footer_js_after.htm": 10,
+        "admin_header_css_after.htm": 10,
+        "admin_footer_js_after.htm": 10,
+        "thread_message_after.htm": 10,
+        "plugin_notice_count.php": 10
+    },
+    "overwrites_rank": {},
+    "dependencies": {}
+}

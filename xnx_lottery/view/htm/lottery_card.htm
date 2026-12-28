@@ -1,0 +1,328 @@
+<?php
+// 抽奖卡片模板（轻量布局，不用 Bootstrap card）
+// 此模板被 thread_message_after.htm 通过 _include() 包含
+// 编译后拼进 thread.htm 顶层作用域，禁止使用 return，用 if 包裹整个逻辑
+// 上下文变量（来自 thread.htm）：$thread, $tid, $uid, $gid, $user, $page
+// 由调用方传入：$lottery_activity, $lottery_winners, $lottery_is_participant,
+//               $lottery_can_draw, $lottery_can_join, $lottery_prizes
+// 奖品显示名统一用 LotteryService::formatPrizeName() 生成（按 prize.type 区分）
+
+if (!empty($lottery_activity)) {
+    $_lt_activity = $lottery_activity;
+    $_lt_tid = intval($_lt_activity['tid']);
+    $_lt_aid = intval($_lt_activity['id']);
+    $_lt_status = intval($_lt_activity['status']);
+    $_lt_draw_mode = intval($_lt_activity['draw_mode']);
+    $_lt_draw_time = intval($_lt_activity['draw_time']);
+    $_lt_participants = intval($_lt_activity['participants_count']);
+    $_lt_winners = isset($lottery_winners) ? $lottery_winners : array();
+    $_lt_prizes = isset($lottery_prizes) ? $lottery_prizes : array();
+    $_lt_is_participant = !empty($lottery_is_participant);
+    $_lt_can_draw = !empty($lottery_can_draw);
+    $_lt_can_join = !empty($lottery_can_join);
+    $_lt_now = time();
+    $_lt_card_id = 'lottery-card-' . $_lt_tid;
+    $_lt_is_open = ($_lt_status === 0);
+    $_lt_winner_count = intval(isset($_lt_activity['winner_count']) ? $_lt_activity['winner_count'] : 0);
+    $_lt_exclude_author = !empty($_lt_activity['exclude_author']);
+    // 已参与用户头像列表（由 thread_message_after.htm 查询传入）
+    $_lt_pa_avatars = isset($lottery_participant_avatars) ? $lottery_participant_avatars : array();
+    $_lt_pa_avatar_count = count($_lt_pa_avatars);
+    if ($_lt_participants < $_lt_pa_avatar_count) $_lt_participants = $_lt_pa_avatar_count;
+
+    // 倒计时秒数（自动开奖模式且未开奖）
+    $_lt_countdown_secs = 0;
+    if ($_lt_is_open && $_lt_draw_mode === 1 && $_lt_draw_time > 0) {
+        $_lt_countdown_secs = max(0, $_lt_draw_time - $_lt_now);
+    }
+
+    // 计算奖品展示数据（统一处理 name/icon/bg）
+    $_lt_prize_display = array();
+    foreach ($_lt_prizes as $_lt_prize) {
+        $_lt_p_type = isset($_lt_prize['type']) ? $_lt_prize['type'] : 'custom';
+        $_lt_p_name = LotteryService::formatPrizeName($_lt_prize);
+        $_lt_p_icon = isset($_lt_prize['icon']) ? $_lt_prize['icon'] : '';
+        $_lt_p_image = LotteryService::sanitizePrizeImage(isset($_lt_prize['image']) ? $_lt_prize['image'] : '');
+
+        // 颜色与图标
+        if ($_lt_p_type === 'credits') {
+            $_lt_p_bg = 'bg-warning-subtle';
+            $_lt_p_text = 'text-warning-emphasis';
+            $_lt_p_icon_default = 'ti-coin';
+            $_lt_p_amt = isset($_lt_prize['amount']) ? intval($_lt_prize['amount']) : 0;
+        } elseif ($_lt_p_type === 'medal') {
+            $_lt_p_bg = 'bg-danger-subtle';
+            $_lt_p_text = 'text-danger-emphasis';
+            $_lt_p_icon_default = 'ti-medal';
+            $_lt_p_amt = 0;
+        } else {
+            $_lt_p_bg = 'bg-primary-subtle';
+            $_lt_p_text = 'text-primary-emphasis';
+            $_lt_p_icon_default = 'ti-gift';
+            $_lt_p_amt = 0;
+        }
+        $_lt_p_icon_class = preg_match('#^ti-[a-z0-9\-]+$#i', $_lt_p_icon) ? $_lt_p_icon : $_lt_p_icon_default;
+        $_lt_prize_display[] = array(
+            'type' => $_lt_p_type,
+            'name' => $_lt_p_name,
+            'image' => $_lt_p_image,
+            'icon' => $_lt_p_icon_class,
+            'bg' => $_lt_p_bg,
+            'text' => $_lt_p_text,
+            'amount' => $_lt_p_amt,
+        );
+    }
+
+    // 状态徽章（手动开奖模式下，有开奖权限时在 badge 后追加「立即开奖」按钮）
+    $_lt_state_badge = '';
+    if ($_lt_is_open) {
+        if ($_lt_draw_mode === 1 && $_lt_draw_time > 0) {
+            if ($_lt_countdown_secs > 0) {
+                $_lt_state_badge = '<span class="badge bg-warning text-dark"><i class="ti ti-clock me-1"></i>' . esc_html(lang('xnx_lottery_card_countdown')) . ': <span class="lottery-countdown" data-draw-time="' . intval($_lt_draw_time) . '" data-server-time="' . intval($_lt_now) . '">' . esc_html(LotteryService::formatCountdown($_lt_countdown_secs)) . '</span></span>';
+            } else {
+                $_lt_state_badge = '<span class="badge bg-info"><i class="ti ti-refresh me-1"></i>' . esc_html(lang('xnx_lottery_card_drawn_label')) . '</span>';
+            }
+        } else {
+            $_lt_state_badge = '<span class="badge bg-secondary"><i class="ti ti-hand-click me-1"></i>' . esc_html(lang('xnx_lottery_card_waiting_draw')) . '</span>';
+            // 在「等待手动开奖」badge 后追加立即开奖按钮（有权限时）
+            if ($_lt_can_draw) {
+                $_lt_state_badge .= ' <button type="button" class="btn btn-sm btn-warning xnx-lottery-draw-btn align-middle" data-tid="' . intval($_lt_tid) . '" data-draw-url="' . esc_attr(url('lottery-drawthread')) . '" data-csrf-token="' . esc_attr(CsrfService::getToken()) . '" data-confirm-msg="' . esc_attr(lang('xnx_lottery_card_draw_now')) . '?" data-draw-title="' . esc_attr(lang('xnx_lottery_card_draw_now')) . '" data-ok-text="' . esc_attr(lang('confirm')) . '" data-cancel-text="' . esc_attr(lang('close')) . '"><i class="ti ti-trophy me-1"></i>' . esc_html(lang('xnx_lottery_card_draw_now')) . '</button>';
+            }
+        }
+    } else {
+        $_lt_state_badge = '<span class="badge bg-success"><i class="ti ti-check me-1"></i>' . esc_html(lang('xnx_lottery_card_ended')) . '</span>';
+    }
+?>
+<div id="<?php echo esc_attr($_lt_card_id); ?>" class="lottery-block xnx-lottery-card rounded-3 border overflow-hidden mb-3"
+    data-tid="<?php echo intval($_lt_tid); ?>"
+    data-status="<?php echo intval($_lt_status); ?>"
+    data-draw-mode="<?php echo intval($_lt_draw_mode); ?>"
+    data-draw-time="<?php echo intval($_lt_draw_time); ?>"
+    data-server-time="<?php echo intval($_lt_now); ?>"
+    data-refresh-url="<?php echo esc_attr(url('lottery-refreshcard')); ?>"
+    data-status-url="<?php echo esc_attr(url('lottery-cardstatus')); ?>">
+    <style>
+    .xnx-lottery-card,.xnx-lottery-card *{box-sizing:border-box}
+    .xnx-lottery-card .xnx-lottery-body{padding:.85rem}
+    .xnx-lottery-card .xnx-lottery-prize{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;padding:.2rem .25rem;border-radius:.55rem}
+    .xnx-lottery-card .xnx-lottery-prize-list{gap:.25rem;margin-bottom:.4rem;align-items:center}
+    .xnx-lottery-card .xnx-lottery-prize-image{width:fit-content;max-width:100%;margin:0 auto .2rem;line-height:0}
+    .xnx-lottery-card .xnx-lottery-prize-image img{display:block;width:auto;height:auto;max-width:min(238px,calc(100vw - 4.5rem));max-height:157px;object-fit:contain;border-radius:.45rem}
+    .xnx-lottery-card .xnx-lottery-prize-name{width:fit-content;max-width:min(238px,calc(100vw - 4.5rem));margin-left:auto;margin-right:auto;text-align:center;font-size:.85rem;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.45}
+    .xnx-lottery-card .xnx-lottery-participants-row{display:flex!important;align-items:center!important;gap:.45rem;flex-wrap:wrap}
+    .xnx-lottery-card .xnx-lottery-participants-label{display:inline-flex!important;align-items:center!important;gap:.3rem;flex:0 0 auto;white-space:nowrap;line-height:1.3}
+    .xnx-lottery-card .xnx-lottery-participants-label .ti{flex:0 0 auto}
+    .xnx-lottery-card .xnx-lottery-participants-label .xnx-lottery-participants{margin:0}
+    .xnx-lottery-card .xnx-lottery-winner-name{overflow-wrap:anywhere;word-break:break-word}
+    .xnx-lottery-card ul.xnx-lottery-winners,.xnx-lottery-card ul.xnx-lottery-winners li{list-style:none!important;list-style-type:none!important;margin:0;padding-left:0}
+    .xnx-lottery-card ul.xnx-lottery-winners li::marker{content:none!important}
+    .xnx-lottery-card .xnx-lottery-winner-row{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:.5rem;flex-wrap:wrap;text-align:left}
+    .xnx-lottery-card .xnx-lottery-winner-avatar{flex:0 0 auto;display:inline-flex!important;align-items:center;line-height:0}
+    .xnx-lottery-card .xnx-lottery-winner-avatar .avatar-wrap{width:32px!important;height:32px!important;flex:0 0 auto}
+    .xnx-lottery-card .xnx-lottery-winner-avatar img{width:32px!important;height:32px!important;object-fit:cover;display:block}
+    .xnx-lottery-card .xnx-lottery-winner-row .xnx-lottery-winner-name{flex:0 1 auto;margin:0!important;color:inherit;text-align:left;line-height:1.3}
+    .xnx-lottery-card .xnx-lottery-grant-badge{flex:0 1 auto;font-size:.72rem;font-weight:600;line-height:1.3;padding:.14rem .45rem;border-radius:999px;white-space:normal;overflow-wrap:anywhere}
+    .xnx-lottery-card .xnx-lottery-grant-ok{background:#e6f4ea;color:#137333}
+    .xnx-lottery-card .xnx-lottery-grant-wait{background:#fef7e0;color:#b06000}
+    .xnx-lottery-card .xnx-lottery-participant-avatars{display:inline-flex;align-items:center;gap:.25rem}
+    .xnx-lottery-card .xnx-lottery-participant-avatars a{flex:0 0 auto;display:inline-flex;line-height:0}
+    .xnx-lottery-card .xnx-lottery-participant-avatars .avatar-wrap{width:24px!important;height:24px!important}
+    .xnx-lottery-card .xnx-lottery-participant-avatars img{width:24px!important;height:24px!important;object-fit:cover;display:block}
+    .xnx-lottery-card .badge{white-space:normal;overflow-wrap:anywhere}
+    @media(max-width:575.98px){.xnx-lottery-card .xnx-lottery-body{padding:.7rem}.xnx-lottery-card .xnx-lottery-prize{padding:.18rem .22rem}.xnx-lottery-card .xnx-lottery-prize-image img{max-height:127px}}
+    </style>
+    <!-- Header：纯色 banner，不用 card-header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 px-3 py-2 text-white"
+         style="background: linear-gradient(135deg, var(--bs-warning) 0%, var(--bs-orange) 100%);">
+        <span class="fw-bold d-flex align-items-center">
+            <i class="ti ti-gift me-2"></i>
+            <?php echo esc_html(lang('xnx_lottery_card_title')); ?>
+        </span>
+        <?php echo $_lt_state_badge; ?>
+    </div>
+
+    <!-- Body：padding 容器 -->
+    <div class="xnx-lottery-body">
+        <!-- 规则提示区域 -->
+        <div class="d-flex flex-wrap gap-3 mb-2 small text-muted">
+            <span><i class="ti ti-trophy me-1"></i><?php echo esc_html(lang('xnx_lottery_winner_count')); ?>: <strong class="text-body"><?php echo intval($_lt_winner_count); ?></strong> <?php echo esc_html(lang('xnx_lottery_card_persons')); ?></span>
+            <span><i class="ti ti-clock me-1"></i><?php echo esc_html(lang('xnx_lottery_draw_mode')); ?>: <strong class="text-body"><?php echo esc_html($_lt_draw_mode === 1 ? lang('xnx_lottery_draw_mode_auto') : lang('xnx_lottery_draw_mode_manual')); ?></strong></span>
+            <?php if ($_lt_exclude_author) { ?>
+            <span><i class="ti ti-user-off me-1"></i><?php echo esc_html(lang('xnx_lottery_exclude_author')); ?></span>
+            <?php } ?>
+        </div>
+        <hr class="my-2">
+        <?php if ($_lt_is_open) { ?>
+        <!-- 未开奖：奖品区独立一行，下方参与人数 + 开奖按钮 -->
+        <div>
+            <!-- 奖品区：图片与名称上下分开 -->
+            <div class="d-flex flex-column w-100 xnx-lottery-prize-list">
+            <?php foreach ($_lt_prize_display as $_lt_pd) { ?>
+                <div class="xnx-lottery-prize rounded-3 <?php echo esc_attr($_lt_pd['bg']); ?> border">
+                    <?php if (!empty($_lt_pd['image'])) { ?>
+                    <div class="xnx-lottery-prize-image">
+                        <img src="<?php echo esc_attr($_lt_pd['image']); ?>" alt="" class="rounded" onerror="this.parentNode.style.display='none'">
+                    </div>
+                    <?php } ?>
+                    <div class="xnx-lottery-prize-name fw-bold <?php echo esc_attr($_lt_pd['text']); ?>" title="<?php echo esc_attr($_lt_pd['name']); ?>">
+                        <?php if (empty($_lt_pd['image'])) { ?><i class="ti <?php echo esc_attr($_lt_pd['icon']); ?> me-1"></i><?php } ?><?php echo esc_html($_lt_pd['name']); ?>
+                    </div>
+                </div>
+            <?php } ?>
+            </div>
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+            <!-- 中间：参与人数 + 头像列表（水平间隔，避免叠加看不清） -->
+            <div class="xnx-lottery-participants-row flex-grow-1 min-w-0">
+                <span class="xnx-lottery-participants-label"><i class="ti ti-users text-muted"></i><span><?php echo esc_html(lang('xnx_lottery_card_participants')); ?></span><strong class="text-body xnx-lottery-participants"><?php echo intval($_lt_participants); ?></strong></span>
+                <?php if ($_lt_pa_avatar_count > 0) { ?>
+                <span class="xnx-lottery-participant-avatars">
+                <?php foreach ($_lt_pa_avatars as $_lt_i => $_lt_pa) { ?>
+                    <a href="<?php echo esc_attr($_lt_pa['user_url']); ?>" class="lottery-participant text-decoration-none" title="<?php echo esc_attr($_lt_pa['username']); ?>">
+                        <?php echo avatar_component_from_data($_lt_pa['avatar_url'], 'xs', '', '', 0, array('show_group_icon' => false, '_uid' => isset($_lt_pa['uid']) ? $_lt_pa['uid'] : 0)); ?>
+                    </a>
+                <?php } ?>
+                </span>
+                <?php if ($_lt_participants > $_lt_pa_avatar_count) { ?>
+                <span class="badge bg-light text-secondary rounded-pill px-2">+<?php echo intval($_lt_participants - $_lt_pa_avatar_count); ?></span>
+                <?php } ?>
+                <?php } ?>
+            </div>
+
+            <!-- 右侧：参与状态/开奖按钮 -->
+            <div class="flex-shrink-0">
+                <?php if (empty($uid)) { ?>
+                <a href="<?php echo esc_attr(user_login_url()); ?>" class="btn btn-sm btn-outline-primary">
+                    <i class="ti ti-login me-1"></i><?php echo esc_html(lang('xnx_lottery_login_required')); ?>
+                </a>
+                <?php } elseif (!$_lt_can_join) { ?>
+                <span class="badge bg-secondary px-2 py-1">
+                    <i class="ti ti-lock me-1"></i><?php echo esc_html(lang('xnx_lottery_card_group_not_allowed')); ?>
+                </span>
+                <?php } elseif ($_lt_is_participant) { ?>
+                <span class="badge bg-success px-2 py-1">
+                    <i class="ti ti-check me-1"></i><?php echo esc_html(lang('xnx_lottery_card_joined')); ?>
+                </span>
+                <?php } else { ?>
+                <button type="button" class="btn btn-sm btn-primary lottery-join-reply-btn"
+                    data-toast-msg="<?php echo esc_attr(lang('xnx_lottery_card_reply_toast')); ?>">
+                    <i class="ti ti-message-reply me-1"></i><?php echo esc_html(lang('xnx_lottery_card_join')); ?>
+                </button>
+                <small class="text-muted d-block mt-1" style="font-size:0.7rem"><?php echo esc_html(lang('xnx_lottery_card_reply_to_join')); ?></small>
+                <?php } ?>
+            </div>
+            </div>
+        </div>
+
+        <?php } else { ?>
+        <!-- 已开奖：奖品区独立一行，下方参与人数与中奖名单 -->
+        <div class="mb-2">
+            <!-- 奖品：图片与名称上下分开 -->
+            <div class="d-flex flex-column w-100 xnx-lottery-prize-list">
+            <?php foreach ($_lt_prize_display as $_lt_pd) { ?>
+                <div class="xnx-lottery-prize rounded-3 <?php echo esc_attr($_lt_pd['bg']); ?> border">
+                    <?php if (!empty($_lt_pd['image'])) { ?>
+                    <div class="xnx-lottery-prize-image">
+                        <img src="<?php echo esc_attr($_lt_pd['image']); ?>" alt="" class="rounded" onerror="this.parentNode.style.display='none'">
+                    </div>
+                    <?php } ?>
+                    <div class="xnx-lottery-prize-name fw-bold <?php echo esc_attr($_lt_pd['text']); ?>" title="<?php echo esc_attr($_lt_pd['name']); ?>">
+                        <?php if (empty($_lt_pd['image'])) { ?><i class="ti <?php echo esc_attr($_lt_pd['icon']); ?> me-1"></i><?php } ?><?php echo esc_html($_lt_pd['name']); ?>
+                    </div>
+                </div>
+            <?php } ?>
+            </div>
+
+            <!-- 参与人数 -->
+            <div class="xnx-lottery-participants-row text-muted small">
+                <span class="xnx-lottery-participants-label"><i class="ti ti-users"></i><span><?php echo esc_html(lang('xnx_lottery_card_participants')); ?></span><strong class="text-body xnx-lottery-participants"><?php echo intval($_lt_participants); ?></strong></span>
+                <?php if ($_lt_pa_avatar_count > 0) { ?>
+                <span class="xnx-lottery-participant-avatars">
+                <?php foreach ($_lt_pa_avatars as $_lt_i => $_lt_pa) { ?>
+                    <a href="<?php echo esc_attr($_lt_pa['user_url']); ?>" class="lottery-participant text-decoration-none" title="<?php echo esc_attr($_lt_pa['username']); ?>">
+                        <?php echo avatar_component_from_data($_lt_pa['avatar_url'], 'xs', '', '', 0, array('show_group_icon' => false, '_uid' => isset($_lt_pa['uid']) ? $_lt_pa['uid'] : 0)); ?>
+                    </a>
+                <?php } ?>
+                </span>
+                <?php if ($_lt_participants > $_lt_pa_avatar_count) { ?>
+                <span class="badge bg-light text-secondary rounded-pill px-2">+<?php echo intval($_lt_participants - $_lt_pa_avatar_count); ?></span>
+                <?php } ?>
+                <?php } ?>
+            </div>
+        </div>
+
+        <!-- 中奖名单 -->
+        <div>
+            <div class="text-muted small mb-2 d-flex align-items-center">
+                <i class="ti ti-trophy me-1"></i>
+                <?php echo esc_html(lang('xnx_lottery_card_winners')); ?>
+            </div>
+            <?php if (empty($_lt_winners)) { ?>
+            <p class="text-muted small mb-0">
+                <i class="ti ti-info-circle me-1"></i>
+                <?php echo esc_html(lang('xnx_lottery_card_no_winners')); ?>
+            </p>
+            <?php } else {
+                $_lt_winners_count = count($_lt_winners);
+                // 中奖者 <= 5 直接列表，否则用 Bootstrap carousel 滚动
+                if ($_lt_winners_count <= 5) {
+            ?>
+            <ul class="list-unstyled mb-0 xnx-lottery-winners">
+                <?php foreach ($_lt_winners as $_lt_w) {
+                    // 中奖名单只展示中奖人，不展示奖品/介绍
+                    $_lt_w_uid = intval($_lt_w['uid']);
+                    $_lt_w_user = !empty($_lt_w_uid) ? user_read_cache($_lt_w_uid) : array();
+                    $_lt_w_uname = !empty($_lt_w_user['display_name']) ? $_lt_w_user['display_name'] : (!empty($_lt_w_user['username']) ? $_lt_w_user['username'] : ('UID:' . $_lt_w_uid));
+                ?>
+                <li class="py-1">
+                    <div class="xnx-lottery-winner-row">
+                        <a href="<?php echo esc_attr(user_url($_lt_w_uid)); ?>" class="text-decoration-none xnx-lottery-winner-avatar">
+                            <?php echo avatar_component_from_data(isset($_lt_w_user['avatar_url']) ? $_lt_w_user['avatar_url'] : '', 'xs', isset($_lt_w_user['group_icon_class']) ? $_lt_w_user['group_icon_class'] : '', isset($_lt_w_user['group_color']) ? $_lt_w_user['group_color'] : '', isset($_lt_w_user['gid']) ? $_lt_w_user['gid'] : 0, array('_uid' => intval($_lt_w_uid))); ?>
+                        </a>
+                        <a href="<?php echo esc_attr(user_url($_lt_w_uid)); ?>" class="text-decoration-none fw-bold xnx-lottery-winner-name"><?php echo esc_html($_lt_w_uname); ?></a>
+                        <?php $_lt_gs_text = isset($_lt_w['grant_status_text']) ? trim(strval($_lt_w['grant_status_text'])) : ''; $_lt_gs_ok = !(isset($_lt_w['grant_status']) && intval($_lt_w['grant_status']) !== 1); $_lt_gs_label = $_lt_gs_text !== '' ? $_lt_gs_text : lang($_lt_gs_ok ? 'xnx_lottery_admin_granted' : 'xnx_lottery_admin_grant_pending'); ?>
+                        <span class="xnx-lottery-grant-badge <?php echo $_lt_gs_ok ? 'xnx-lottery-grant-ok' : 'xnx-lottery-grant-wait'; ?>"><?php echo esc_html($_lt_gs_label); ?></span>
+                    </div>
+                </li>
+                <?php } ?>
+            </ul>
+            <?php } else {
+                $_lt_carousel_id = 'lottery-winners-carousel-' . $_lt_tid;
+            ?>
+            <div id="<?php echo esc_attr($_lt_carousel_id); ?>" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3500">
+                <div class="carousel-inner">
+                    <?php
+                    // ponytail: 用独立计数器判断首个 item，不依赖数组 key
+                    // （getActivityWinners 调 db_find(..., 'id') 用 winner.id 作 key，从 1 开始，=== 0 永不成立）
+                    $_lt_carousel_idx = 0;
+                    foreach ($_lt_winners as $_lt_w) {
+                        $_lt_active = ($_lt_carousel_idx === 0) ? 'active' : '';
+                        $_lt_carousel_idx++;
+                        // 中奖名单只展示中奖人，不展示奖品/介绍
+                        $_lt_w_uid = intval($_lt_w['uid']);
+                        $_lt_w_user = !empty($_lt_w_uid) ? user_read_cache($_lt_w_uid) : array();
+                        $_lt_w_uname = !empty($_lt_w_user['display_name']) ? $_lt_w_user['display_name'] : (!empty($_lt_w_user['username']) ? $_lt_w_user['username'] : ('UID:' . $_lt_w_uid));
+                    ?>
+                    <div class="carousel-item <?php echo esc_attr($_lt_active); ?>">
+                        <div class="py-1">
+                            <div class="xnx-lottery-winner-row">
+                                <a href="<?php echo esc_attr(user_url($_lt_w_uid)); ?>" class="text-decoration-none xnx-lottery-winner-avatar">
+                                    <?php echo avatar_component_from_data(isset($_lt_w_user['avatar_url']) ? $_lt_w_user['avatar_url'] : '', 'xs', isset($_lt_w_user['group_icon_class']) ? $_lt_w_user['group_icon_class'] : '', isset($_lt_w_user['group_color']) ? $_lt_w_user['group_color'] : '', isset($_lt_w_user['gid']) ? $_lt_w_user['gid'] : 0, array('_uid' => intval($_lt_w_uid))); ?>
+                                </a>
+                                <a href="<?php echo esc_attr(user_url($_lt_w_uid)); ?>" class="text-decoration-none fw-bold xnx-lottery-winner-name"><?php echo esc_html($_lt_w_uname); ?></a>
+                        <?php $_lt_gs_text = isset($_lt_w['grant_status_text']) ? trim(strval($_lt_w['grant_status_text'])) : ''; $_lt_gs_ok = !(isset($_lt_w['grant_status']) && intval($_lt_w['grant_status']) !== 1); $_lt_gs_label = $_lt_gs_text !== '' ? $_lt_gs_text : lang($_lt_gs_ok ? 'xnx_lottery_admin_granted' : 'xnx_lottery_admin_grant_pending'); ?>
+                        <span class="xnx-lottery-grant-badge <?php echo $_lt_gs_ok ? 'xnx-lottery-grant-ok' : 'xnx-lottery-grant-wait'; ?>"><?php echo esc_html($_lt_gs_label); ?></span>
+                            </div>
+                        </div>
+                    </div>
+                    <?php } ?>
+                </div>
+            </div>
+            <?php } ?>
+            <?php } ?>
+        </div>
+        <?php } ?>
+    </div>
+</div>
+
+<?php
+}

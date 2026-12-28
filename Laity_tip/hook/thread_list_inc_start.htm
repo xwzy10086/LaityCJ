@@ -1,0 +1,72 @@
+<?php
+// 帖子列表批量预取累计打赏金额（防 N+1），标题后 ti-coin 小图标+金额用；没被打赏不显示
+if (class_exists('LaityTipService', false)) {
+    $laity_tip_list_tids = array();
+    if (!empty($threadlist) && is_array($threadlist)) {
+        foreach ($threadlist as $laity_tip_lt) {
+            if (!empty($laity_tip_lt['tid'])) $laity_tip_list_tids[] = intval($laity_tip_lt['tid']);
+        }
+    }
+    if (!empty($toplist) && is_array($toplist)) {
+        foreach ($toplist as $laity_tip_lt) {
+            if (!empty($laity_tip_lt['tid'])) $laity_tip_list_tids[] = intval($laity_tip_lt['tid']);
+        }
+    }
+    $GLOBALS['laity_tip_tid_totals'] = !empty($laity_tip_list_tids)
+        ? LaityTipService::getThreadTipTotals($laity_tip_list_tids) : array();
+    // 置顶区(thread_top_list)无标题 hook 且在本列表之前渲染，用脚本补徽章；恰好一次
+    if (!empty($GLOBALS['laity_tip_tid_totals']) && !empty($toplist)) {
+        $laity_tip_tpl_pairs = array();
+        foreach ($GLOBALS['laity_tip_tid_totals'] as $laity_tip_tpl_tid => $laity_tip_tpl_total) {
+            $laity_tip_tpl_pairs[] = intval($laity_tip_tpl_tid) . ':' . intval($laity_tip_tpl_total);
+        }
+        $laity_tip_tpl_title = str_replace(
+            array('{total}', '{label}'),
+            array('{total}', LaityTipService::getCreditLabel()),
+            lang('laity_tip_title_total')
+        );
+        echo '<template data-laity-tip-tid-totals="' . esc_attr(implode(',', $laity_tip_tpl_pairs))
+            . '" data-laity-tip-title-tpl="' . esc_attr($laity_tip_tpl_title) . '"></template>';
+?>
+<script>
+(function(){
+    function fmt(n){ return String(parseInt(n, 10) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    function place(){
+        document.querySelectorAll('template[data-laity-tip-tid-totals]').forEach(function(tpl){
+            var titleTpl = tpl.getAttribute('data-laity-tip-title-tpl') || '';
+            (tpl.getAttribute('data-laity-tip-tid-totals') || '').split(',').forEach(function(pair){
+                var parts = pair.split(':');
+                var tid = parts[0], total = parseInt(parts[1] || '0', 10);
+                if (!tid || !(total > 0)) return;
+                document.querySelectorAll('.thread-top-list li[data-tid="' + tid + '"] .subject a').forEach(function(a){
+                    var li = a.closest('li');
+                    if (li && li.querySelector('.laity-tip-title-badge')) return;
+                    var title = titleTpl.replace('{total}', fmt(total));
+                    var badge = document.createElement('span');
+                    badge.className = 'laity-tip-title-badge';
+                    badge.title = title;
+                    badge.setAttribute('aria-label', title);
+                    var icon = document.createElement('i');
+                    icon.className = 'ti ti-coin';
+                    var num = document.createElement('span');
+                    num.textContent = fmt(total);
+                    badge.appendChild(icon);
+                    badge.appendChild(num);
+                    a.after(badge);
+                });
+            });
+        });
+    }
+    place();
+    if (!window.__laityTipTitleBadgeBound) {
+        window.__laityTipTitleBadgeBound = true;
+        document.addEventListener('htmx:afterSwap', place);
+    }
+})();
+</script>
+<?php
+        unset($laity_tip_tpl_pairs, $laity_tip_tpl_tid, $laity_tip_tpl_total, $laity_tip_tpl_title);
+    }
+    unset($laity_tip_list_tids, $laity_tip_lt);
+}
+?>

@@ -1,0 +1,294 @@
+<?php
+// xnx_lottery Tab 内容 hook（注入到发帖页/编辑主帖页特殊主题 Tab 容器的 pane 区域）
+// 发帖页：启用帖子抽奖、当前用户组有权限时输出空表单
+// 编辑主帖页：仅当该帖已存在抽奖活动时输出，回填已保存配置；不可修改时字段置灰
+// Tab 方案后：suffix 固定为 'd'，无 enabled 开关，字段默认显示，无 card 包裹
+// 版块白名单显隐交给 post.htm 的 JS 通过 data-allow-forums 属性动态控制（PHP 端不判断版块）
+$is_lottery_post_create = (!empty($route) && $route == 'thread' && $action == 'create');
+$is_lottery_post_update = (!empty($route) && $route == 'post' && $action == 'update' && !empty($isfirst));
+if (!empty($isfirst) && ($is_lottery_post_create || $is_lottery_post_update)) {
+    if (!class_exists('LotteryService', false)) {
+        include_once APP_PATH . 'plugin/xnx_lottery/model/LotteryService.php';
+    }
+    if (class_exists('LotteryService', false) && LotteryService::isThreadLotteryEnabled()) {
+
+        // 检查当前用户组是否有发起权限
+        $lottery_settings = LotteryService::getSettings();
+        $lottery_allow_groups = isset($lottery_settings['allow_groups']) ? $lottery_settings['allow_groups'] : array();
+        $lottery_can_create = empty($lottery_allow_groups) || in_array(intval($gid), $lottery_allow_groups, true);
+
+        // 版块白名单（传给前端 data-allow-forums 由 JS 动态显隐）
+        $lottery_allow_forums = isset($lottery_settings['allow_forums']) && is_array($lottery_settings['allow_forums']) ? $lottery_settings['allow_forums'] : array();
+
+        // 编辑页：读取已保存活动配置 + 判断可改性
+        $lottery_existing_activity = null;
+        $lottery_can_edit = true;
+        $lottery_edit_config_json = '';
+        if ($is_lottery_post_update) {
+            $lottery_existing_activity = LotteryService::getActivityByTid(intval($tid));
+            if (empty($lottery_existing_activity)) {
+                // 编辑页无抽奖活动，不输出 pane（与 tab_nav 一致）
+                $lottery_can_create = false;
+            } else {
+                // 可修改条件：进行中且无人参与
+                $lottery_can_edit = (intval($lottery_existing_activity['status']) === 0 && intval($lottery_existing_activity['participants_count']) === 0);
+                // 解析奖品（单奖品设计，取 prizes[0]）
+                $lottery_prizes_raw = json_decode($lottery_existing_activity['prizes'], true);
+                $lottery_prize = (!empty($lottery_prizes_raw) && is_array($lottery_prizes_raw[0])) ? $lottery_prizes_raw[0] : array();
+                // 反算 draw_hours（从 draw_time - create_time）
+                $lottery_draw_hours = 24;
+                if (intval($lottery_existing_activity['draw_time']) > 0 && intval($lottery_existing_activity['create_time']) > 0) {
+                    $lottery_draw_hours = max(1, intval(ceil((intval($lottery_existing_activity['draw_time']) - intval($lottery_existing_activity['create_time'])) / 3600)));
+                }
+                // 构建回填 JSON
+                $lottery_edit_config = array(
+                    'prize_type' => isset($lottery_prize['type']) ? $lottery_prize['type'] : 'credits',
+                    'credits_type' => isset($lottery_prize['credits_type']) ? $lottery_prize['credits_type'] : 'credits',
+                    'amount' => isset($lottery_prize['amount']) ? intval($lottery_prize['amount']) : 0,
+                    'name' => isset($lottery_prize['name']) ? $lottery_prize['name'] : '',
+                    'image' => isset($lottery_prize['image']) ? $lottery_prize['image'] : '',
+                    'winner_count' => intval($lottery_existing_activity['winner_count']),
+                    'draw_mode' => intval($lottery_existing_activity['draw_mode']),
+                    'draw_hours' => $lottery_draw_hours,
+                    'allow_groups' => json_decode($lottery_existing_activity['allow_groups'], true) ?: array(),
+                    'exclude_author' => intval($lottery_existing_activity['exclude_author']),
+                );
+                $lottery_edit_config_json = xn_json_encode($lottery_edit_config);
+            }
+        }
+
+        // ponytail: 版块白名单显隐交给 post.htm JS（data-allow-forums），PHP 端始终渲染 pane
+        if ($lottery_can_create) {
+
+            // 获取用户组列表
+            $lottery_grouplist = group_list_cache();
+            if (!is_array($lottery_grouplist)) $lottery_grouplist = array();
+
+            // CSRF token 和上传 URL（供 JS 读取）
+            $lottery_csrf_token = CsrfService::getToken();
+            $lottery_upload_url = url('lottery-uploadimage');
+
+            // 后台限制项（前端校验用）
+            $lottery_winner_count_min = intval(isset($lottery_settings['winner_count_min']) ? $lottery_settings['winner_count_min'] : 1);
+            $lottery_winner_count_max = intval(isset($lottery_settings['winner_count_max']) ? $lottery_settings['winner_count_max'] : 100);
+            $lottery_prize_credits_min = intval(isset($lottery_settings['prize_credits_min']) ? $lottery_settings['prize_credits_min'] : 1);
+            $lottery_prize_credits_max = intval(isset($lottery_settings['prize_credits_max']) ? $lottery_settings['prize_credits_max'] : 1000);
+            $lottery_prize_credits_types = isset($lottery_settings['prize_credits_types']) ? $lottery_settings['prize_credits_types'] : array('credits', 'golds', 'rmbs');
+
+            // 构建奖品积分类型 option HTML（仅显示后台允许的类型；积分名统一从后台设置获取）
+            $lottery_credits_type_options = '';
+            foreach (array('credits', 'golds', 'rmbs') as $_ct) {
+                if (!in_array($_ct, $lottery_prize_credits_types, true)) continue;
+                $_label = LotteryService::getCreditsTypeLabel($_ct);
+                $lottery_credits_type_options .= '<option value="' . $_ct . '">' . esc_html($_label) . '</option>';
+            }
+            // 如果没有允许的类型，默认显示 credits（避免 select 为空）
+            if ($lottery_credits_type_options === '') {
+                $_default_label = LotteryService::getCreditsTypeLabel('credits');
+                $lottery_credits_type_options = '<option value="credits">' . esc_html($_default_label) . '</option>';
+            }
+
+            // 弹窗提示文字（预生成，避免 JS 端拼接 lang）
+            $lottery_confirm_prize_credits_msg = lang('xnx_lottery_confirm_prize_credits');
+
+            // Tab 方案后单实例，suffix 固定为 'd'
+            $lottery_suffix = 'd';
+
+            // 白名单 JSON（供 JS 切换版块时动态显隐 Tab）
+            $lottery_allow_forums_attr = empty($lottery_allow_forums) ? '' : esc_attr(xn_json_encode(array_map('intval', $lottery_allow_forums)));
+
+            // 编辑页不可修改时字段置灰
+            $lottery_field_disabled = ($is_lottery_post_update && !$lottery_can_edit) ? ' disabled' : '';
+            // 编辑页积分相关字段（奖品/winner_count）始终置灰，避免积分补扣/退还复杂性
+            $lottery_field_disabled_credits = $is_lottery_post_update ? ' disabled' : $lottery_field_disabled;
+            // 编辑页回填配置 data 属性
+            $lottery_edit_config_attr = $lottery_edit_config_json ? esc_attr($lottery_edit_config_json) : '';
+            $lottery_readonly_flag = ($is_lottery_post_update && !$lottery_can_edit) ? '1' : '0';
+?>
+<div class="special-topic-pane" id="pane-lottery" data-allow-forums="<?php echo $lottery_allow_forums_attr;?>" data-edit-config="<?php echo $lottery_edit_config_attr;?>" data-readonly="<?php echo $lottery_readonly_flag;?>" style="display:none;">
+    <input type="hidden" id="lottery_data" name="lottery_data" value="">
+    <div class="lottery-config" data-suffix="<?php echo $lottery_suffix; ?>" data-upload-url="<?php echo esc_attr($lottery_upload_url); ?>" data-csrf-token="<?php echo esc_attr($lottery_csrf_token); ?>" data-confirm-prize-credits="<?php echo esc_attr($lottery_confirm_prize_credits_msg); ?>" data-winner-count-min="<?php echo intval($lottery_winner_count_min);?>" data-winner-count-max="<?php echo intval($lottery_winner_count_max);?>" data-prize-credits-min="<?php echo intval($lottery_prize_credits_min);?>" data-prize-credits-max="<?php echo intval($lottery_prize_credits_max);?>" data-original-draw-time="<?php echo (!empty($lottery_existing_activity) && $is_lottery_post_update) ? intval($lottery_existing_activity['draw_time']) : 0;?>" data-original-draw-hours="<?php echo (!empty($lottery_existing_activity) && $is_lottery_post_update && isset($lottery_draw_hours)) ? intval($lottery_draw_hours) : 0;?>">
+
+        <!-- 单奖品配置 -->
+        <div class="mb-2">
+            <label class="form-label small fw-semibold mb-1"><?php echo lang('xnx_lottery_prize_type'); ?></label>
+            <select class="form-select form-select-sm lottery-prize-type"<?php echo $lottery_field_disabled_credits; ?>>
+                <option value="credits"><?php echo lang('xnx_lottery_prize_type_credits'); ?></option>
+                <option value="custom"><?php echo lang('xnx_lottery_prize_type_custom'); ?></option>
+            </select>
+        </div>
+
+        <div class="mb-2 lottery-field-credits-type">
+            <label class="form-label small mb-1"><?php echo lang('xnx_lottery_prize_credits_type'); ?></label>
+            <select class="form-select form-select-sm lottery-prize-credits-type"<?php echo $lottery_field_disabled_credits; ?>>
+                <?php echo $lottery_credits_type_options; ?>
+            </select>
+        </div>
+        <div class="mb-2 lottery-field-credits-amount">
+            <label class="form-label small mb-1"><?php echo lang('xnx_lottery_prize_amount'); ?>(<?php echo intval($lottery_prize_credits_min);?>-<?php echo intval($lottery_prize_credits_max);?>)</label>
+            <input type="number" class="form-control form-control-sm lottery-prize-credits-amount" min="<?php echo intval($lottery_prize_credits_min);?>" max="<?php echo intval($lottery_prize_credits_max);?>" value="<?php echo intval($lottery_prize_credits_min);?>"<?php echo $lottery_field_disabled_credits; ?>>
+        </div>
+        <div class="mb-2 lottery-field-custom-name" style="display:none">
+            <label class="form-label small mb-1"><?php echo lang('xnx_lottery_prize_name'); ?></label>
+            <input type="text" class="form-control form-control-sm lottery-prize-custom-name" maxlength="100"<?php echo $lottery_field_disabled_credits; ?>>
+        </div>
+        <div class="mb-2 lottery-field-custom-image">
+            <label class="form-label small mb-1"><?php echo lang('xnx_lottery_prize_image'); ?></label>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary lottery-prize-image-upload"<?php echo $lottery_field_disabled_credits; ?>><i class="ti ti-upload me-1"></i><?php echo lang('xnx_lottery_prize_image_upload'); ?></button>
+                <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" class="d-none lottery-prize-image-file"<?php echo $lottery_field_disabled_credits; ?>>
+                <input type="hidden" class="lottery-prize-image-url"<?php echo $lottery_field_disabled_credits; ?>>
+            </div>
+            <div class="xnx-lottery-prize-image mt-2">
+                <img class="lottery-prize-image-preview rounded" alt="" style="width:100%;height:auto;max-height:240px;object-fit:contain;display:none">
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-danger lottery-prize-image-remove mt-1" style="display:none"<?php echo $lottery_field_disabled_credits; ?>><i class="ti ti-trash"></i></button>
+            <div class="form-text small"><?php echo lang('xnx_lottery_upload_hint'); ?></div>
+        </div>
+
+        <div class="mb-2">
+            <label class="form-label small mb-1"><?php echo lang('xnx_lottery_winner_count'); ?>(<?php echo intval($lottery_winner_count_min);?>-<?php echo intval($lottery_winner_count_max);?>)</label>
+            <input type="number" class="form-control form-control-sm lottery-winner-count" min="<?php echo intval($lottery_winner_count_min);?>" max="<?php echo intval($lottery_winner_count_max);?>" value="<?php echo intval($lottery_winner_count_min);?>"<?php echo $lottery_field_disabled_credits; ?>>
+        </div>
+
+        <!-- 发起扣费提示（实时计算） -->
+        <div class="alert alert-info py-1 px-2 small mb-2 lottery-create-cost-tip" style="display:none">
+            <i class="ti ti-info-circle me-1"></i><span class="lottery-create-cost-text"></span>
+        </div>
+
+        <div class="mb-2">
+            <label class="form-label small mb-1"><?php echo lang('xnx_lottery_draw_mode'); ?></label>
+            <select class="form-select form-select-sm lottery-draw-mode"<?php echo $lottery_field_disabled; ?>>
+                <option value="0"><?php echo lang('xnx_lottery_draw_mode_manual'); ?></option>
+                <option value="1"><?php echo lang('xnx_lottery_draw_mode_auto'); ?></option>
+            </select>
+        </div>
+
+        <div class="mb-2 lottery-field-draw-hours" style="display:none">
+            <label class="form-label small mb-1"><?php echo lang('xnx_lottery_draw_hours'); ?></label>
+            <input type="number" class="form-control form-control-sm lottery-draw-hours" min="1" value="24"<?php echo $lottery_field_disabled; ?>>
+        </div>
+
+        <div class="mb-2">
+            <label class="form-label small mb-1"><?php echo lang('xnx_lottery_allow_groups'); ?></label>
+            <div class="d-flex flex-wrap gap-1">
+<?php   foreach ($lottery_grouplist as $lottery_g) {
+            $lottery_gid = intval($lottery_g['gid']);
+?>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input lottery-group" type="checkbox" value="<?php echo $lottery_gid; ?>" id="lottery-group-<?php echo $lottery_gid; ?>-<?php echo $lottery_suffix; ?>"<?php echo $lottery_field_disabled; ?>>
+                    <label class="form-check-label small" for="lottery-group-<?php echo $lottery_gid; ?>-<?php echo $lottery_suffix; ?>"><?php echo esc_html($lottery_g['name']); ?></label>
+                </div>
+<?php   } ?>
+            </div>
+            <div class="form-text small"><?php echo lang('xnx_lottery_allow_groups_help'); ?></div>
+        </div>
+
+        <div class="form-check mb-0">
+            <input class="form-check-input lottery-exclude-author" type="checkbox" id="lottery-exclude-author-<?php echo $lottery_suffix; ?>"<?php echo $lottery_field_disabled; ?>>
+            <label class="form-check-label small" for="lottery-exclude-author-<?php echo $lottery_suffix; ?>"><?php echo lang('xnx_lottery_exclude_author'); ?></label>
+        </div>
+<?php   if ($is_lottery_post_update && !$lottery_can_edit) { ?>
+        <!-- 不可修改提示 -->
+        <div class="alert alert-secondary py-1 px-2 small mt-2 mb-0">
+            <i class="ti ti-lock me-1"></i><?php echo lang('xnx_lottery_edit_locked_hint'); ?>
+        </div>
+<?php   } ?>
+    </div>
+</div>
+<?php
+            // 注入 LOTTERY_LANG 全局变量（Tab 单实例，总是输出）
+            $_lottery_lang = array(
+                'confirm_create_cost'    => lang('xnx_lottery_confirm_create_cost'),
+                'create_cost_tip'        => lang('xnx_lottery_create_cost_tip'),
+                'winner_count_range'     => lang('xnx_lottery_post_winner_count_range'),
+                'prize_credits_range'    => lang('xnx_lottery_post_prize_credits_range'),
+                'prize_name_required'    => lang('xnx_lottery_post_prize_name_required'),
+                'confirm_title'          => lang('xnx_lottery_confirm_deduct_title'),
+                'confirm_ok'             => lang('xnx_lottery_confirm_deduct_ok'),
+                'confirm_cancel'         => lang('xnx_lottery_cancel'),
+                'upload_uploading'       => lang('xnx_lottery_upload_uploading'),
+                'upload_success'         => lang('xnx_lottery_upload_success'),
+                'upload_fail'            => lang('xnx_lottery_upload_fail'),
+                'upload_too_large'       => lang('xnx_lottery_upload_too_large'),
+                'upload_not_image'       => lang('xnx_lottery_upload_not_image'),
+            );
+            echo '<script>window.LOTTERY_LANG = ' . json_encode($_lottery_lang) . ';</script>';
+
+            // 编辑页配置回填 JS
+            if ($is_lottery_post_update && $lottery_edit_config_json) {
+?>
+<script>
+(function(){
+    var pane = document.getElementById('pane-lottery');
+    if (!pane) return;
+    var raw = pane.getAttribute('data-edit-config');
+    if (!raw) return;
+    var config;
+    try { config = JSON.parse(raw); } catch(e) { return; }
+    var cfg = pane.querySelector('.lottery-config');
+    if (!cfg) return;
+
+    function setVal(cls, val) {
+        var el = cfg.querySelector('.' + cls);
+        if (el) el.value = val;
+    }
+    function setChecked(cls, val) {
+        var el = cfg.querySelector('.' + cls);
+        if (el) el.checked = !!val;
+    }
+
+    // 奖品类型
+    setVal('lottery-prize-type', config.prize_type || 'credits');
+    // 触发 change 显隐对应字段
+    var prizeTypeEl = cfg.querySelector('.lottery-prize-type');
+    if (prizeTypeEl) {
+        var evt = new Event('change', {bubbles: true});
+        prizeTypeEl.dispatchEvent(evt);
+    }
+
+    if (config.prize_type === 'custom') {
+        setVal('lottery-prize-custom-name', config.name || '');
+        var imgInput = cfg.querySelector('.lottery-prize-image-url');
+        var imgPreview = cfg.querySelector('.lottery-prize-image-preview');
+        if (imgInput) imgInput.value = config.image || '';
+        if (imgPreview && config.image) {
+            imgPreview.src = config.image;
+            imgPreview.style.display = '';
+            var rmBtn = cfg.querySelector('.lottery-prize-image-remove');
+            if (rmBtn) rmBtn.style.display = '';
+        }
+    } else {
+        setVal('lottery-prize-credits-type', config.credits_type || 'credits');
+        setVal('lottery-prize-credits-amount', config.amount || 0);
+    }
+
+    setVal('lottery-winner-count', config.winner_count || 1);
+    setVal('lottery-draw-mode', config.draw_mode || 0);
+
+    // 触发 draw_mode change 显隐 draw_hours
+    var drawModeEl = cfg.querySelector('.lottery-draw-mode');
+    if (drawModeEl) {
+        var evt2 = new Event('change', {bubbles: true});
+        drawModeEl.dispatchEvent(evt2);
+    }
+    if (config.draw_mode == 1) {
+        setVal('lottery-draw-hours', config.draw_hours || 24);
+    }
+
+    // 允许用户组
+    var allowGroups = config.allow_groups || [];
+    var groupChks = cfg.querySelectorAll('.lottery-group');
+    for (var i = 0; i < groupChks.length; i++) {
+        groupChks[i].checked = (allowGroups.length === 0) || (allowGroups.indexOf(parseInt(groupChks[i].value, 10)) !== -1);
+    }
+
+    setChecked('lottery-exclude-author', config.exclude_author || 0);
+})();
+</script>
+<?php
+            }
+        }
+    }
+}
+?>

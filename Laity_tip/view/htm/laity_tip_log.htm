@@ -1,0 +1,133 @@
+<?php include _include(ADMIN_PATH . 'view/htm/header.inc.htm'); ?>
+
+<div class="row" data-laity-tip-partial="1" id="laityTipAdminLog">
+    <div class="col-12">
+        <div class="card x-card mb-4">
+            <div class="card-header d-flex align-items-center">
+                <i class="ti ti-list me-2"></i>
+                <h3 class="card-title mb-0"><?php echo lang('laity_tip_route_log');?></h3>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-2 align-items-end mb-3 laity-tip-ajax-form" action="<?php echo url('laity-tip-log');?>">
+                    <div class="col-md-2">
+                        <label class="form-label small"><?php echo lang('laity_tip_col_status');?></label>
+                        <select name="status" class="form-select">
+                            <option value="-1" <?php echo $status == -1 ? 'selected' : '';?>><?php echo lang('laity_tip_all');?></option>
+                            <option value="1" <?php echo $status == 1 ? 'selected' : '';?>><?php echo lang('laity_tip_status_active');?></option>
+                            <option value="0" <?php echo $status == 0 ? 'selected' : '';?>><?php echo lang('laity_tip_status_revoked');?></option>
+                            <option value="3" <?php echo $status == 3 ? 'selected' : '';?>><?php echo lang('laity_tip_status_processing');?></option>
+                            <option value="4" <?php echo $status == 4 ? 'selected' : '';?>><?php echo lang('laity_tip_status_failed');?></option>
+                            <option value="5" <?php echo $status == 5 ? 'selected' : '';?>><?php echo lang('laity_tip_status_revoking');?></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small"><?php echo lang('laity_tip_col_from');?> UID</label>
+                        <input type="number" name="uid" class="form-control" value="<?php echo $fuid;?>" min="0">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small"><?php echo lang('laity_tip_col_thread');?> TID</label>
+                        <input type="number" name="tid" class="form-control" value="<?php echo $ftid;?>" min="0">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-outline-primary"><i class="ti ti-filter me-1"></i><?php echo lang('laity_tip_filter');?></button>
+                        <a href="<?php echo url('laity-tip-log');?>" class="btn btn-outline-secondary ms-1 laity-tip-ajax-link"><?php echo lang('laity_tip_filter_reset');?></a>
+                    </div>
+                </form>
+
+                <?php if(empty($list)): ?>
+                <div class="text-center text-body-secondary py-5">
+                    <i class="ti ti-inbox fs-1 d-block mb-2"></i>
+                    <p class="mb-0"><?php echo lang('laity_tip_no_records');?></p>
+                </div>
+                <?php else: ?>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th><?php echo lang('laity_tip_col_from');?></th>
+                                <th><?php echo lang('laity_tip_col_to');?></th>
+                                <th><?php echo lang('laity_tip_col_thread');?></th>
+                                <th class="text-end"><?php echo lang('laity_tip_col_amount');?></th>
+                                <th><?php echo lang('laity_tip_col_message');?></th>
+                                <th><?php echo lang('laity_tip_col_time');?></th>
+                                <th><?php echo lang('laity_tip_col_status');?></th>
+                                <th><?php echo lang('laity_tip_col_action');?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach((array)$list as $r):
+                                $tid = intval($r['tid']);
+                                $t = isset($threads[$tid]) ? $threads[$tid] : null;
+                                $fu = isset($users[intval($r['from_uid'])]) ? $users[intval($r['from_uid'])] : null;
+                                $tu = isset($users[intval($r['to_uid'])]) ? $users[intval($r['to_uid'])] : null;
+                            ?>
+                            <tr>
+                                <td><?php echo intval($r['id']);?></td>
+                                <td><?php if($fu):?><a href="<?php echo user_url($fu['uid']);?>" class="text-decoration-none"><?php echo esc_html(!empty($fu['display_name']) ? $fu['display_name'] : (!empty($fu['username']) ? $fu['username'] : ('UID ' . intval($fu['uid']))));?></a><?php else:?><span class="text-body-secondary"><?php echo intval($r['from_uid']);?></span><?php endif;?></td>
+                                <td><?php if($tu):?><a href="<?php echo user_url($tu['uid']);?>" class="text-decoration-none"><?php echo esc_html(!empty($tu['display_name']) ? $tu['display_name'] : (!empty($tu['username']) ? $tu['username'] : ('UID ' . intval($tu['uid']))));?></a><?php else:?><span class="text-body-secondary"><?php echo intval($r['to_uid']);?></span><?php endif;?></td>
+                                <td><?php if($t):?><a href="<?php echo thread_url($tid);?>" class="text-truncate d-inline-block" style="max-width:200px"><?php echo esc_html($t['subject']);?></a><?php else:?><span class="text-body-secondary">[<?php echo $tid;?>]</span><?php endif;?></td>
+                                <td class="text-end fw-semibold text-warning"><?php echo intval($r['credits']);?></td>
+                                <td class="text-body-secondary small"><?php echo esc_html($r['message']);?></td>
+                                <td class="text-body-secondary small"><?php echo humandate($r['create_date']);?></td>
+                                <td>
+                                    <?php $_st = intval($r['status']); if($_st === 1): ?>
+                                    <span class="badge bg-success-subtle text-success"><?php echo lang('laity_tip_status_active');?></span>
+                                    <?php elseif($_st === 3): ?><span class="badge bg-warning-subtle text-warning"><?php echo lang('laity_tip_status_processing');?></span>
+                                    <?php elseif($_st === 5): ?><span class="badge bg-warning-subtle text-warning"><?php echo lang('laity_tip_status_revoking');?></span>
+                                    <?php elseif($_st === 4): ?><span class="badge bg-danger-subtle text-danger"><?php echo lang('laity_tip_status_failed');?></span>
+                                    <?php else: ?>
+                                    <span class="badge bg-secondary-subtle text-secondary"><?php echo lang('laity_tip_status_revoked');?></span>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <?php if(intval($r['status']) === 1): ?>
+                                    <button type="button" class="btn btn-sm btn-outline-danger laity-tip-revoke-btn" data-confirm-label="<?php echo esc_attr(lang('laity_tip_revoke_reason'));?>" data-ok-label="<?php echo esc_attr(lang('laity_tip_revoke_ok'));?>" data-err-label="<?php echo esc_attr(lang('laity_tip_update_failed'));?>" data-revoked-label="<?php echo esc_attr(lang('laity_tip_status_revoked'));?>" data-network-label="<?php echo esc_attr(lang('laity_tip_network_error'));?>"
+                                        data-id="<?php echo intval($r['id']);?>"
+                                        data-url="<?php echo route_url('laity_tip_revoke', array('id' => intval($r['id'])));?>">
+                                        <i class="ti ti-rotate me-1"></i><?php echo lang('laity_tip_revoke');?>
+                                    </button>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <?php endif; ?>
+            </div>
+            <?php if(!empty($pagination)): ?>
+            <div class="card-footer"><?php echo $pagination;?></div>
+            <?php endif; ?>
+        </div>
+
+        <?php if(!empty($pending_list) || !empty($stale_list)): ?>
+        <div class="card x-card mb-4">
+            <div class="card-header d-flex align-items-center"><i class="ti ti-alert-triangle me-2 text-warning"></i><h3 class="card-title mb-0"><?php echo lang('laity_tip_pending_title');?> (<?php echo intval($pending_total);?>)</h3></div>
+            <div class="card-body">
+                <?php if(!empty($pending_list)): ?>
+                <div class="table-responsive"><table class="table table-hover align-middle">
+                    <thead><tr><th>ID</th><th><?php echo lang('laity_tip_col_from');?> UID</th><th class="text-end"><?php echo lang('laity_tip_col_amount');?></th><th><?php echo lang('laity_tip_col_message');?></th><th><?php echo lang('laity_tip_col_time');?></th><th><?php echo lang('laity_tip_col_action');?></th></tr></thead>
+                    <tbody><?php foreach((array)$pending_list as $pr): ?>
+                    <tr><td><?php echo intval($pr['id']);?></td><td><?php echo intval($pr['uid']);?></td>
+                    <td class="text-end fw-semibold"><?php echo ($pr['action'] === 'sub' ? '-' : '+') . intval($pr['amount']);?> <small class="text-body-secondary"><?php echo esc_html($pr['credit_type']);?></small></td>
+                    <td class="small text-body-secondary"><?php echo esc_html($pr['reason']);?>（<?php echo lang('laity_tip_retry_times', array('count' => intval($pr['retry_count'])));?>）</td>
+                    <td class="small text-body-secondary"><?php echo humandate($pr['create_date']);?></td>
+                    <td><button type="button" class="btn btn-sm btn-outline-warning laity-tip-pending-retry" data-err-label="<?php echo esc_attr(lang('laity_tip_update_failed'));?>" data-network-label="<?php echo esc_attr(lang('laity_tip_network_error'));?>" data-url="<?php echo url('laity-tip-pending-retry-' . intval($pr['id']));?>"><i class="ti ti-refresh me-1"></i><?php echo lang('laity_tip_pending_retry');?></button></td></tr>
+                    <?php endforeach; ?></tbody>
+                </table></div>
+                <?php endif; ?>
+                <?php if(!empty($stale_list)): ?>
+                <div class="alert alert-warning small mt-3 mb-0"><strong><?php echo lang('laity_tip_stale_title');?>：</strong>
+                <?php foreach((array)$stale_list as $sr): ?>#<?php echo intval($sr['id']);?>（<?php echo intval($sr['from_uid']);?>→<?php echo intval($sr['to_uid']);?>，<?php echo intval($sr['credits']);?>） <?php endforeach; ?>
+                </div>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php endif; ?>
+    </div>
+</div>
+
+<!-- 撤销/对账重试/筛选分页无刷新逻辑在 static/js/laity_tip.js（事件委托，局部刷新后仍有效） -->
+
+<?php include _include(ADMIN_PATH . 'view/htm/footer.inc.htm'); ?>

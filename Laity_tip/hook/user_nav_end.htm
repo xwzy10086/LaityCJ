@@ -1,0 +1,30 @@
+<?php
+/**
+ * 打赏插件 - 用户主页 Tab 导航
+ * hook: user_nav_end.htm
+ *
+ * 注意：XIUNOX 插件 Hook 文件禁止使用 return;
+ * 这里使用条件包裹，避免影响 user.php 主页面后续模板输出。
+ */
+$s = class_exists('LaityTipService', false) ? LaityTipService::getSettings() : array();
+
+if (
+    !empty($s['enabled'])
+    && !empty($uid)
+    && !empty($_uid)
+    && intval($uid) === intval($_uid)
+) {
+    // 判断当前是否在打赏相关页面（sent/received 都激活同一个主 tab）
+    $_laity_is_tip_page = (
+        !empty($active_tab)
+        && in_array($active_tab, array('tip_sent', 'tip_received'), true)
+    );
+?>
+<li class="nav-item">
+    <a class="nav-link<?php echo $_laity_is_tip_page ? ' active' : '';?>" href="<?php echo url('laity-tip-sent');?>" data-active="laity-tip">
+        <i class="ti ti-coin me-1"></i><?php echo lang('laity_tip_nav_tip');?>
+    </a>
+</li>
+<?php
+}
+?>

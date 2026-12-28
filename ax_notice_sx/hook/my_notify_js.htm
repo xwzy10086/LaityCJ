@@ -1,0 +1,59 @@
+<?php $ax_notify_base = isset($conf['base_path']) ? $conf['base_path'] : ''; ?>
+<style>.ax-notify-emoji{width:20px;height:20px;vertical-align:-4px;margin:0 1px}</style>
+<script>
+(function(){
+var base=<?php echo json_encode($ax_notify_base);?>;
+var imgLabel=<?php echo json_encode(lang('ax_notice_sx_image_placeholder'));?>;
+var emojiAlt=<?php echo json_encode(lang('ax_notice_sx_emoji'));?>;
+var re=/\[aximg(?:=\d+x\d+)?\]\d{6}\/[a-zA-Z0-9_]+\.(?:jpg|png|webp|gif|bmp|avif)\[\/aximg\]|\[img=(\d{1,2})\]/g;
+function convertNode(node){
+  var text=node.nodeValue;
+  if(!text||(text.indexOf('[img=')<0&&text.indexOf('[aximg')<0))return;
+  re.lastIndex=0;
+  var frag=document.createDocumentFragment(),last=0,m,changed=false;
+  while((m=re.exec(text))!==null){
+    if(m[1]!==undefined){
+      var id=parseInt(m[1],10);
+      if(id<1||id>48)continue;
+    }
+    changed=true;
+    if(m.index>last)frag.appendChild(document.createTextNode(text.slice(last,m.index)));
+    if(m[1]!==undefined){
+      var img=document.createElement('img');
+      img.className='ax-notify-emoji';
+      img.src=base+'/plugin/ax_notice_sx/ppimg/'+parseInt(m[1],10)+'.png';
+      img.alt=emojiAlt;
+      frag.appendChild(img);
+    }else{
+      frag.appendChild(document.createTextNode(imgLabel));
+    }
+    last=m.index+m[0].length;
+  }
+  if(!changed)return;
+  if(last<text.length)frag.appendChild(document.createTextNode(text.slice(last)));
+  node.parentNode.replaceChild(frag,node);
+}
+function convert(root){
+  if(!root||!root.querySelectorAll)return;
+  var cards=root.classList&&root.classList.contains('notice-card')?[root]:root.querySelectorAll('.notice-card');
+  Array.prototype.forEach.call(cards,function(card){
+    var walker=document.createTreeWalker(card,NodeFilter.SHOW_TEXT,null,false);
+    var nodes=[],n;
+    while((n=walker.nextNode())!==null){
+      var p=n.parentNode;
+      if(p&&(p.tagName==='SCRIPT'||p.tagName==='STYLE'))continue;
+      nodes.push(n);
+    }
+    nodes.forEach(convertNode);
+  });
+}
+convert(document);
+if(window.MutationObserver){
+  var timer=null;
+  new MutationObserver(function(){
+    if(timer)return;
+    timer=setTimeout(function(){timer=null;convert(document);},50);
+  }).observe(document.body,{childList:true,subtree:true});
+}
+})();
+</script>

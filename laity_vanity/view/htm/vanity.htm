@@ -1,0 +1,282 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<?php ob_start();?>
+<div class="x-card card laity-vanity-page" data-laity-container>
+	<div class="card-body">
+		<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+			<h5 class="fw-bold mb-0"><i class="ti ti-crown me-1"></i>靓号中心</h5>
+			<div class="small text-body-secondary">
+				<?php if(!empty($uid)) { ?>
+					我的<?php echo esc_html($laity_credits_label);?>：<strong class="text-primary"><?php echo intval($laity_balance);?></strong>
+					<?php if($laity_worn) { ?> · 佩戴中 <?php echo VanityService::badgeHtml($laity_worn['number'], $laity_worn['rarity'], $laity_worn['pattern_label']);?><?php } ?>
+				<?php } else { ?>
+					<a href="<?php echo user_login_url();?>">登录后购买/抽号/竞拍</a>
+				<?php } ?>
+			</div>
+		</div>
+		<ul class="nav nav-pills flex-wrap gap-1 mb-3">
+			<?php $laity_tabs = array('shop' => array('ti-shopping-cart', '靓号商城'), 'draw' => array('ti-dice', '随机抽号'), 'prize' => array('ti-trophy', lang('laity_vanity_prize_tab')), 'auction' => array('ti-gavel', '竞拍大厅'), 'mine' => array('ti-user', '我的靓号'), 'rank' => array('ti-trophy', '排行榜'), 'records' => array('ti-list', '我的记录'));?>
+			<?php foreach($laity_tabs as $laity_key => $laity_label) { ?>
+			<li class="nav-item"><a class="nav-link<?php echo $laity_tab === $laity_key ? ' active' : '';?>" href="<?php echo url('laity_vanity', array('tab' => $laity_key));?>"><i class="ti <?php echo $laity_label[0];?> me-1"></i><?php echo $laity_label[1];?></a></li>
+			<?php } ?>
+		</ul>
+
+		<form method="get" action="<?php echo url('laity_vanity');?>" class="row g-2 mb-3 laity-vanity-get laity-vanity-filter">
+			<input type="hidden" name="tab" value="<?php echo esc_attr($laity_tab);?>">
+			<div class="col-8 col-md-4"><input type="text" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" name="search_number" class="form-control" placeholder="输入靓号查佩戴者，如 8 或 8888" value="<?php echo esc_attr($laity_search_number);?>"></div>
+			<div class="col-4 col-md-2"><button type="submit" class="btn btn-outline-primary w-100"><i class="ti ti-search me-1"></i>查询</button></div>
+		</form>
+		<?php if($laity_search_number !== '') { ?>
+			<?php if($laity_search_result) { ?>
+			<div class="alert alert-info py-2">靓号 <?php echo VanityService::badgeHtml($laity_search_result['number']['number'], $laity_search_result['number']['rarity'], $laity_search_result['number']['pattern_label']);?>
+				当前由 <a href="<?php echo user_url(intval($laity_search_result['user']['uid']));?>"><?php echo esc_html($laity_search_result['user']['display_name']);?></a> 佩戴</div>
+			<?php } else { ?>
+			<div class="alert alert-secondary py-2">未找到佩戴靓号 <?php echo esc_html($laity_search_number);?> 的用户（未佩戴的号码不公开拥有者）。</div>
+			<?php } ?>
+		<?php } ?>
+
+		<?php if($laity_tab === 'shop') { ?>
+			<?php if(empty($laity_settings['shop_enabled'])) { ?><div class="alert alert-info">靓号商城已关闭。</div><?php } ?>
+			<form method="get" action="<?php echo url('laity_vanity');?>" class="row g-2 mb-3 laity-vanity-get laity-vanity-filter">
+				<input type="hidden" name="tab" value="shop">
+				<div class="col-6 col-md-2"><input type="text" inputmode="numeric" name="keyword" class="form-control" placeholder="号码关键词" value="<?php echo esc_attr($laity_filters['keyword']);?>"></div>
+				<div class="col-6 col-md-2"><select name="digits" class="form-select"><option value="0">全部位数</option><?php for($laity_d = 1; $laity_d <= 12; $laity_d++) { ?><option value="<?php echo $laity_d;?>"<?php echo intval($laity_filters['digits']) === $laity_d ? ' selected' : '';?>><?php echo $laity_d;?> 位</option><?php } ?></select></div>
+				<div class="col-6 col-md-2"><select name="rarity" class="form-select"><option value="0">全部稀有度</option><?php for($laity_r = 1; $laity_r <= 5; $laity_r++) { $laity_meta = VanityService::rarityMeta($laity_r); ?><option value="<?php echo $laity_r;?>"<?php echo intval($laity_filters['rarity']) === $laity_r ? ' selected' : '';?>><?php echo esc_html($laity_meta['name']);?></option><?php } ?></select></div>
+				<div class="col-6 col-md-2"><select name="pattern" class="form-select"><option value="">全部规律</option><?php foreach(VanityPatternService::patternOptions() as $laity_pk => $laity_pv) { ?><option value="<?php echo esc_attr($laity_pk);?>"<?php echo $laity_filters['pattern'] === $laity_pk ? ' selected' : '';?>><?php echo esc_html($laity_pv);?></option><?php } ?></select></div>
+				<div class="col-6 col-md-2"><select name="sort" class="form-select">
+					<?php $laity_sorts = array('rarity_desc' => '稀有度优先', 'price_asc' => '价格从低到高', 'price_desc' => '价格从高到低', 'new' => '最新上架', 'digits_asc' => '位数从少到多');?>
+					<?php foreach($laity_sorts as $laity_sk => $laity_sv) { ?><option value="<?php echo esc_attr($laity_sk);?>"<?php echo $laity_filters['sort'] === $laity_sk ? ' selected' : '';?>><?php echo $laity_sv;?></option><?php } ?>
+				</select></div>
+				<div class="col-6 col-md-2 laity-vanity-price-range">
+					<input type="number" min="0" name="min_price" class="form-control" placeholder="最低价" value="<?php echo esc_attr($laity_filters['min_price']);?>">
+					<input type="number" min="0" name="max_price" class="form-control" placeholder="最高价" value="<?php echo esc_attr($laity_filters['max_price']);?>">
+				</div>
+				<div class="col-12"><button type="submit" class="btn btn-primary"><i class="ti ti-filter me-1"></i>筛选</button>
+				<span class="small text-body-secondary ms-2">共 <?php echo intval($laity_shop['total']);?> 个在售靓号</span></div>
+			</form>
+			<?php if(empty($laity_shop['list'])) { ?>
+				<div class="text-center text-body-secondary py-5"><i class="ti ti-crown fs-1 d-block mb-2"></i>暂无符合条件的在售靓号</div>
+			<?php } else { ?>
+			<div class="row g-3">
+				<?php foreach($laity_shop['list'] as $laity_row) { $laity_meta = VanityService::rarityMeta($laity_row['rarity']); ?>
+				<div class="col-6 col-md-4 col-xl-3">
+					<div class="card h-100 laity-vanity-card">
+						<div class="card-body text-center">
+							<div class="laity-vanity-number"><?php echo esc_html($laity_row['number']);?></div>
+							<div class="mb-2"><?php echo VanityService::badgeHtml($laity_row['number'], $laity_row['rarity'], $laity_row['pattern_label']);?></div>
+							<div class="small text-body-secondary"><?php echo esc_html($laity_meta['name']);?> · <?php echo esc_html($laity_row['pattern_label']);?> · <?php echo intval($laity_row['digits']);?> 位</div>
+							<div class="fw-bold text-primary my-2"><?php echo intval($laity_row['price']);?> <?php echo esc_html($laity_credits_label);?></div>
+							<div class="laity-vanity-card__foot">
+							<?php if(!empty($uid) && !empty($laity_settings['shop_enabled'])) { ?>
+							<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'shop'));?>" data-laity-confirm="确认花费 <?php echo intval($laity_row['price']);?> <?php echo esc_attr($laity_credits_label);?> 购买靓号 <?php echo esc_attr($laity_row['number']);?>？">
+								<?php echo CsrfService::input();?>
+								<input type="hidden" name="op" value="buy">
+								<input type="hidden" name="number_id" value="<?php echo intval($laity_row['id']);?>">
+								<input type="hidden" name="idem" value="<?php echo esc_attr($laity_idem_new());?>">
+								<button type="submit" class="btn btn-primary w-100"><i class="ti ti-shopping-cart me-1"></i>立即购买</button>
+							</form>
+							<?php } elseif(empty($uid)) { ?>
+							<a class="btn btn-outline-primary w-100" href="<?php echo user_login_url();?>">登录购买</a>
+							<?php } ?>
+							</div>
+						</div>
+					</div>
+				</div>
+				<?php } ?>
+			</div>
+			<?php $laity_pagination = pagination(url('laity_vanity', array_merge(array('tab' => 'shop'), $laity_filters)) . '&page={page}', $laity_shop['total'], $laity_page, 24);?>
+			<?php if($laity_pagination) { ?><nav class="m-2" aria-label="<?php echo lang('page_navigation');?>"><ul class="pagination pagination-boxed justify-content-end flex-wrap"><?php echo $laity_pagination;?></ul></nav><?php } ?>
+			<?php } ?>
+
+		<?php } elseif($laity_tab === 'draw') { ?>
+			<?php if(empty($laity_settings['draw_enabled'])) { ?><div class="alert alert-info">随机抽号已关闭。</div><?php } ?>
+			<?php if(!empty($laity_settings['draw_ticker_enabled'])) { ?>
+			<div class="lv-draw-ticker" data-laity-draw-ticker>
+				<span class="lv-draw-ticker__label"><i class="ti ti-sparkles me-1"></i><?php echo lang('laity_vanity_draw_ticker_title');?></span>
+				<?php if(empty($laity_draw_ticker)) { ?>
+				<span class="lv-draw-ticker__empty"><?php echo lang('laity_vanity_draw_ticker_empty');?></span>
+				<?php } else { ?>
+				<div class="lv-draw-ticker__viewport" data-laity-ticker-viewport>
+					<div class="lv-draw-ticker__track" data-laity-ticker-track>
+						<div class="lv-draw-ticker__group" data-laity-ticker-group>
+						<?php foreach($laity_draw_ticker as $laity_ticker_row) { ?>
+							<a class="lv-draw-ticker__item" href="<?php echo user_url(intval($laity_ticker_row['uid']));?>">
+								<?php if(function_exists('avatar_component_from_data')) { echo avatar_component_from_data($laity_ticker_row['avatar_url'], 'xs', $laity_ticker_row['group_icon_class'], $laity_ticker_row['group_color'], $laity_ticker_row['gid'], array('_uid' => intval($laity_ticker_row['uid']))); } elseif(!empty($laity_ticker_row['avatar_url'])) { ?><img src="<?php echo esc_attr($laity_ticker_row['avatar_url']);?>" alt="" width="20" height="20" class="rounded-circle lv-draw-ticker__avatar" loading="lazy"><?php } ?>
+								<strong class="lv-draw-ticker__name"><?php echo esc_html($laity_ticker_row['display_name']);?></strong>
+								<span class="text-body-secondary"><?php echo lang('laity_vanity_draw_ticker_got');?></span>
+								<?php if(!empty($laity_ticker_row['is_prize'])) { ?><span class="lv-draw-ticker__prize"><i class="ti ti-trophy"></i><?php echo lang('laity_vanity_prize_badge');?></span><?php } ?>
+								<?php echo VanityService::badgeHtml($laity_ticker_row['number'], $laity_ticker_row['rarity'], $laity_ticker_row['pattern_label']);?>
+								<span class="text-body-secondary"><?php echo esc_html(VanityService::rarityMeta($laity_ticker_row['rarity'])['name']);?></span>
+								<span class="text-body-secondary lv-draw-ticker__time"><?php echo esc_html($laity_ticker_row['time_text']);?></span>
+							</a>
+						<?php } ?>
+						</div>
+					</div>
+				</div>
+				<?php } ?>
+			</div>
+			<?php } ?>
+			<div class="row g-3">
+				<div class="col-md-7">
+					<div class="card laity-vanity-card"><div class="card-body text-center py-4">
+						<i class="ti ti-dice fs-1 text-primary"></i>
+						<h5 class="fw-bold mt-2">随机抽靓号</h5>
+						<p class="text-body-secondary small mb-1">单抽 <?php echo intval($laity_settings['draw_price']);?> <?php echo esc_html($laity_credits_label);?> ·
+							<?php echo intval($laity_settings['draw_multi_count']);?> 连抽 <?php echo intval($laity_settings['draw_multi_price']);?> <?php echo esc_html($laity_credits_label);?></p>
+						<p class="text-body-secondary small">今日已抽 <?php echo intval($laity_draw_today);?><?php echo intval($laity_settings['draw_daily_limit']) > 0 ? ' / ' . intval($laity_settings['draw_daily_limit']) : '';?> 次 ·
+							保底进度 <?php echo intval($laity_state['pity_count']);?><?php echo intval($laity_settings['pity_threshold']) > 0 ? ' / ' . intval($laity_settings['pity_threshold']) : '';?>
+							（保底必出<?php echo esc_html(VanityService::rarityMeta($laity_settings['pity_rarity'])['name']);?>及以上）</p>
+						<div class="laity-vanity-draw-result my-3" data-laity-draw-result>?</div>
+						<?php if(!empty($uid) && !empty($laity_settings['draw_enabled'])) { ?>
+						<div class="laity-vanity-draw-actions">
+							<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'draw'));?>" data-laity-confirm="确认花费 <?php echo intval($laity_settings['draw_price']);?> <?php echo esc_attr($laity_credits_label);?> 单抽一次？">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="draw"><input type="hidden" name="idem" value="<?php echo esc_attr($laity_idem_new());?>">
+								<button type="submit" class="btn btn-primary"><i class="ti ti-dice me-1"></i>单抽</button>
+							</form>
+							<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'draw'));?>" data-laity-confirm="确认花费 <?php echo intval($laity_settings['draw_multi_price']);?> <?php echo esc_attr($laity_credits_label);?> 进行 <?php echo intval($laity_settings['draw_multi_count']);?> 连抽？">
+								<?php echo CsrfService::input();?><input type="hidden" name="op" value="draw_multi"><input type="hidden" name="idem" value="<?php echo esc_attr($laity_idem_new());?>">
+								<button type="submit" class="btn btn-outline-primary"><i class="ti ti-sparkles me-1"></i><?php echo intval($laity_settings['draw_multi_count']);?> 连抽</button>
+							</form>
+						</div>
+						<?php } elseif(empty($uid)) { ?>
+						<a class="btn btn-primary" href="<?php echo user_login_url();?>">登录抽号</a>
+						<?php } ?>
+						<p class="small text-body-secondary mt-3 mb-0">抽到的号码可佩戴展示，也可在「我的靓号」按回收比例退回<?php echo esc_html($laity_credits_label);?>。</p>
+					</div></div>
+				</div>
+				<div class="col-md-5">
+					<div class="card h-100"><div class="card-body">
+						<h6 class="fw-bold">稀有度概率与奖池库存</h6>
+						<ul class="list-group list-group-flush">
+						<?php for($laity_r = 5; $laity_r >= 1; $laity_r--) { $laity_meta = VanityService::rarityMeta($laity_r); ?>
+							<li class="list-group-item d-flex justify-content-between align-items-center px-0">
+								<span><?php echo VanityService::badgeHtml($laity_meta['name'], $laity_r);?></span>
+								<span class="small text-body-secondary">概率 <?php echo esc_html($laity_probabilities[$laity_r]);?>% · 库存 <?php echo intval($laity_pool[$laity_r]);?></span>
+							</li>
+						<?php } ?>
+						</ul>
+						<p class="small text-body-secondary mb-0 mt-2">概率以服务端配置为准；某稀有度奖池为空时按其余稀有度权重重新归一化抽取，保底稀有度无库存时会提示且不扣费。</p>
+					</div></div>
+				</div>
+			</div>
+
+		<?php } elseif($laity_tab === 'prize') { ?>
+			<?php if(!empty($laity_settings['draw_ticker_enabled']) && !empty($laity_draw_ticker)) { ?>
+			<div class="lv-draw-ticker" data-laity-draw-ticker>
+				<span class="lv-draw-ticker__label"><i class="ti ti-sparkles me-1"></i><?php echo lang('laity_vanity_draw_ticker_title');?></span>
+				<div class="lv-draw-ticker__viewport" data-laity-ticker-viewport>
+					<div class="lv-draw-ticker__track" data-laity-ticker-track>
+						<div class="lv-draw-ticker__group" data-laity-ticker-group>
+						<?php foreach($laity_draw_ticker as $laity_ticker_row) { ?>
+							<a class="lv-draw-ticker__item" href="<?php echo user_url(intval($laity_ticker_row['uid']));?>">
+								<strong class="lv-draw-ticker__name"><?php echo esc_html($laity_ticker_row['display_name']);?></strong>
+								<span class="text-body-secondary"><?php echo lang('laity_vanity_draw_ticker_got');?></span>
+								<?php if(!empty($laity_ticker_row['is_prize'])) { ?><span class="lv-draw-ticker__prize"><i class="ti ti-trophy"></i><?php echo lang('laity_vanity_prize_badge');?></span><?php } ?>
+								<?php echo VanityService::badgeHtml($laity_ticker_row['number'], $laity_ticker_row['rarity'], $laity_ticker_row['pattern_label']);?>
+								<span class="text-body-secondary lv-draw-ticker__time"><?php echo esc_html($laity_ticker_row['time_text']);?></span>
+							</a>
+						<?php } ?>
+						</div>
+					</div>
+				</div>
+			</div>
+			<?php } ?>
+			<?php include _include(APP_PATH . 'plugin/laity_vanity/view/htm/vanity_prize_card.htm');?>
+		<?php } elseif($laity_tab === 'auction') { ?>
+			<?php if(empty($laity_settings['auction_enabled'])) { ?><div class="alert alert-info">靓号竞拍已关闭。</div><?php } ?>
+			<?php if(empty($laity_auctions['list'])) { ?>
+				<div class="text-center text-body-secondary py-5"><i class="ti ti-gavel fs-1 d-block mb-2"></i>暂无进行中的竞拍</div>
+			<?php } else { ?>
+			<div class="row g-3" data-laity-auction-list data-poll-url="<?php echo esc_attr(url('laity_vanity', array('tab' => 'auction')));?>">
+				<?php foreach($laity_auctions['list'] as $laity_auction) { $laity_nrow = $laity_auction['number_row']; $laity_meta = VanityService::rarityMeta(isset($laity_nrow['rarity']) ? $laity_nrow['rarity'] : 1); $laity_min_bid = intval($laity_auction['leader_uid']) > 0 ? intval($laity_auction['current_price']) + intval($laity_auction['step']) : intval($laity_auction['start_price']); ?>
+				<div class="col-md-6 col-xl-4">
+					<div class="card h-100 laity-vanity-card" data-laity-auction-card="<?php echo intval($laity_auction['id']);?>"><div class="card-body">
+						<div class="text-center">
+							<div class="laity-vanity-number"><?php echo esc_html($laity_auction['number']);?></div>
+							<div class="mb-2"><?php echo VanityService::badgeHtml($laity_auction['number'], isset($laity_nrow['rarity']) ? $laity_nrow['rarity'] : 1, isset($laity_nrow['pattern_label']) ? $laity_nrow['pattern_label'] : '');?></div>
+						</div>
+						<ul class="list-unstyled small mb-2">
+							<li>卖家：<span data-laity-seller><?php if(!empty($laity_auction['seller'])) { ?><?php echo esc_html($laity_auction['seller']['display_name']);?>（用户上架）<?php } else { ?>官方竞拍<?php } ?></span></li>
+							<li>起拍价：<strong data-laity-start-price><?php echo intval($laity_auction['start_price']);?></strong> <?php echo esc_html($laity_credits_label);?></li>
+							<li>加价幅度：<strong data-laity-step><?php echo intval($laity_auction['step']);?></strong> <?php echo esc_html($laity_credits_label);?></li>
+							<?php if(intval($laity_auction['buyout_price']) > 0) { ?><li>一口价：<strong data-laity-buyout><?php echo intval($laity_auction['buyout_price']);?></strong> <?php echo esc_html($laity_credits_label);?></li><?php } ?>
+							<li>当前价：<strong class="text-primary" data-laity-current-price><?php echo intval($laity_auction['leader_uid']) > 0 ? intval($laity_auction['current_price']) : intval($laity_auction['start_price']);?></strong> <?php echo esc_html($laity_credits_label);?><span class="text-body-secondary" data-laity-no-bid><?php echo intval($laity_auction['leader_uid']) > 0 ? '' : '（暂无出价）';?></span></li>
+							<li class="d-flex align-items-center gap-2 mt-1 lv-auction-leader" data-laity-leader-row>
+								<span class="text-body-secondary flex-shrink-0">最高出价人：</span>
+								<a class="d-inline-flex align-items-center gap-2 text-decoration-none fw-semibold lv-auction-leader__link" data-laity-leader-link href="<?php echo !empty($laity_auction['leader']['profile_url']) ? esc_attr($laity_auction['leader']['profile_url']) : '#';?>"<?php echo empty($laity_auction['leader']) ? ' hidden' : '';?>>
+									<span class="flex-shrink-0" data-laity-leader-avatar><?php if(!empty($laity_auction['leader'])) { if(function_exists('avatar_component_from_data')) { echo avatar_component_from_data($laity_auction['leader']['avatar_url'], 'xs', $laity_auction['leader']['group_icon_class'], $laity_auction['leader']['group_color'], $laity_auction['leader']['gid'], array('_uid' => intval($laity_auction['leader_uid']))); } elseif(!empty($laity_auction['leader']['avatar_url'])) { ?><img src="<?php echo esc_attr($laity_auction['leader']['avatar_url']);?>" alt="" width="24" height="24" class="rounded-circle lv-auction-leader__avatar" loading="lazy"><?php } } ?></span>
+									<span class="lv-auction-leader__name" data-laity-leader-name><?php echo !empty($laity_auction['leader']) ? esc_html($laity_auction['leader']['display_name']) : '';?></span>
+								</a>
+								<span class="text-body-secondary" data-laity-leader-empty<?php echo !empty($laity_auction['leader']) ? ' hidden' : '';?>>暂无出价</span>
+							</li>
+							<li class="mt-1">结束时间：<span data-laity-ends-text><?php echo date('Y-m-d H:i', intval($laity_auction['ends_date']));?></span>
+								<span class="laity-vanity-state laity-vanity-state--on" data-laity-countdown="<?php echo intval($laity_auction['ends_date']);?>"></span></li>
+							<li data-laity-auction-status class="text-body-secondary"></li>
+						</ul>
+						<?php if(!empty($laity_auction['history'])) { ?>
+						<div class="small text-body-secondary border-top pt-2 mb-2">
+							<?php foreach($laity_auction['history'] as $laity_bid) { ?>
+							<div><?php echo esc_html(mb_substr($laity_bid['display_name'], 0, 1));?>*** 出价 <?php echo intval($laity_bid['amount']);?> · <?php echo date('m-d H:i', intval($laity_bid['create_date']));?></div>
+							<?php } ?>
+						</div>
+						<?php } ?>
+						<?php $laity_is_seller = !empty($uid) && isset($laity_auction['seller_uid']) && intval($laity_auction['seller_uid']) === intval($uid);?>
+					<?php $laity_is_leader = !empty($uid) && intval($laity_auction['leader_uid']) === intval($uid);?>
+					<?php if($laity_is_seller) { ?>
+					<div class="small text-body-secondary text-center laity-vanity-card__foot">这是你上架的竞拍，不能出价；无人出价时可在「我的靓号」取消上架。</div>
+					<?php } elseif($laity_is_leader) { ?>
+					<div class="small text-body-secondary text-center laity-vanity-card__foot">你已是当前最高出价者。</div>
+					<?php } elseif(!empty($uid) && !empty($laity_settings['auction_enabled']) && time() >= intval($laity_auction['starts_date'])) { ?>
+						<form method="post" action="<?php echo url('laity_vanity', array('tab' => 'auction'));?>" class="laity-vanity-inline-form laity-vanity-card__foot" data-laity-confirm="出价将冻结对应<?php echo esc_attr($laity_credits_label);?>，被超越后自动退回，确认出价？">
+							<?php echo CsrfService::input();?>
+							<input type="hidden" name="op" value="bid">
+							<input type="hidden" name="auction_id" value="<?php echo intval($laity_auction['id']);?>">
+							<input type="hidden" name="idem" value="<?php echo esc_attr($laity_idem_new());?>">
+							<input type="number" name="amount" class="form-control" data-laity-bid-amount min="<?php echo $laity_min_bid;?>" step="1" value="<?php echo $laity_min_bid;?>" required>
+							<button type="submit" class="btn btn-primary text-nowrap"><i class="ti ti-gavel me-1"></i>出价</button>
+						</form>
+						<div class="small text-body-secondary mt-1">我的<?php echo esc_html($laity_credits_label);?>余额：<?php echo intval($laity_balance);?>，出价前会自动校验，余额不足将参与失败。</div>
+						<?php } elseif(empty($uid)) { ?>
+						<a class="btn btn-outline-primary w-100 laity-vanity-card__foot" href="<?php echo user_login_url();?>">登录竞拍</a>
+						<?php } elseif(time() < intval($laity_auction['starts_date'])) { ?>
+						<div class="small text-body-secondary text-center">尚未开始（<?php echo date('Y-m-d H:i', intval($laity_auction['starts_date']));?>）</div>
+						<?php } ?>
+					</div></div>
+				</div>
+				<?php } ?>
+			</div>
+			<?php $laity_pagination = pagination(url('laity_vanity', array('tab' => 'auction')) . '&page={page}', $laity_auctions['total'], $laity_page, 20);?>
+			<?php if($laity_pagination) { ?><nav class="m-2" aria-label="<?php echo lang('page_navigation');?>"><ul class="pagination pagination-boxed justify-content-end flex-wrap"><?php echo $laity_pagination;?></ul></nav><?php } ?>
+			<?php } ?>
+
+		<?php } elseif($laity_tab === 'rank') { ?>
+			<form method="get" action="<?php echo url('laity_vanity');?>" class="row g-2 mb-3 laity-vanity-get laity-vanity-filter">
+				<input type="hidden" name="tab" value="rank">
+				<div class="col-6 col-md-3"><select name="rarity" class="form-select"><option value="0">全部稀有度</option>
+				<?php for($laity_r = 1; $laity_r <= 5; $laity_r++) { ?><option value="<?php echo $laity_r;?>"<?php echo (isset($laity_rank_rarity) ? $laity_rank_rarity : 0) === $laity_r ? ' selected' : '';?>><?php echo esc_html(VanityService::rarityMeta($laity_r)['name']);?></option><?php } ?></select></div>
+				<div class="col-6 col-md-2"><button type="submit" class="btn btn-primary w-100">筛选</button></div>
+			</form>
+			<?php if(!empty($laity_my_rank)) { ?>
+			<div class="alert alert-primary d-flex align-items-center gap-2 py-2 laity-vanity-my-rank">
+				<i class="ti ti-trophy"></i><span>我的排名：第 <strong><?php echo intval($laity_my_rank['rank']);?></strong> 名</span>
+				<?php echo VanityService::badgeHtml($laity_my_rank['number'], $laity_my_rank['rarity'], $laity_my_rank['pattern_label']);?>
+			</div>
+			<?php } ?>
+			<?php if(empty($laity_rank)) { ?>
+				<div class="text-center text-body-secondary py-5"><i class="ti ti-trophy fs-1 d-block mb-2"></i>暂无用户拥有靓号上榜</div>
+			<?php } else { ?>
+			<div class="list-group">
+				<?php foreach($laity_rank as $laity_idx => $laity_row) { ?>
+				<div class="list-group-item d-flex align-items-center gap-2 gap-md-3 flex-wrap laity-vanity-rank-row">
+					<span class="laity-vanity-rank<?php echo $laity_idx < 3 ? ' laity-vanity-rank--top' : '';?>"><?php echo $laity_idx + 1;?></span>
+					<?php echo VanityService::badgeHtml($laity_row['number'], $laity_row['rarity'], $laity_row['pattern_label']);?>
+					<span class="small text-body-secondary"><?php echo esc_html(VanityService::rarityMeta($laity_row['rarity'])['name']);?> · <?php echo esc_html($laity_row['pattern_label']);?><?php if(!empty($laity_row['own_count']) && intval($laity_row['own_count']) > 1) { ?> · 共 <?php echo intval($laity_row['own_count']);?> 个<?php } ?></span>
+					<span class="ms-auto d-inline-flex align-items-center gap-2 laity-vanity-rank-owner"><?php if(!empty($laity_row['owner'])) { ?><a href="<?php echo user_url(intval($laity_row['owner_uid']));?>" class="d-inline-flex align-items-center gap-2 text-decoration-none"><?php if(function_exists('avatar_component_from_data')) { echo avatar_component_from_data($laity_row['owner']['avatar_url'], 'sm', $laity_row['owner']['group_icon_class'], $laity_row['owner']['group_color'], $laity_row['owner']['gid'], array('_uid' => intval($laity_row['owner_uid']))); } elseif(!empty($laity_row['owner']['avatar_url'])) { ?><img src="<?php echo esc_attr($laity_row['owner']['avatar_url']);?>" alt="" width="32" height="32" class="rounded-circle" loading="lazy"><?php } ?><span class="laity-vanity-rank-name"><?php echo esc_html($laity_row['owner']['display_name']);?></span></a><?php } ?></span>
+				</div>
+				<?php } ?>
+			</div>
+			<?php } ?>
+		<?php } ?>
+	</div>
+</div>
+<?php $main_content = ob_get_clean(); include _include(APP_PATH.'view/htm/layout_three_column.inc.htm');?>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

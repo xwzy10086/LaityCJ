@@ -1,0 +1,27 @@
+<?php
+// 帖子页批量预取认证展示数据（含二级回复作者，避免逐个查询）；
+// 二级回复区核心无用户名 hook，把回复作者的认证图标以 template 下发，由 verify.js 插到名字后面。
+if (class_exists('VerifyService', false) && !empty($postlist)) {
+	$laity_verify_uids = array();
+	foreach ($postlist as $laity_verify_p) $laity_verify_uids[] = intval($laity_verify_p['uid']);
+	if (!empty($thread['uid'])) $laity_verify_uids[] = intval($thread['uid']);
+	$laity_verify_reply_uids = array();
+	if (!empty($reply_map) && is_array($reply_map)) {
+		foreach ($reply_map as $laity_verify_replies) {
+			if (!is_array($laity_verify_replies)) continue;
+			foreach ($laity_verify_replies as $laity_verify_r) {
+				if (!empty($laity_verify_r['uid'])) $laity_verify_reply_uids[intval($laity_verify_r['uid'])] = true;
+			}
+		}
+	}
+	foreach (array_keys($laity_verify_reply_uids) as $laity_verify_ru) $laity_verify_uids[] = $laity_verify_ru;
+	VerifyService::prefetchDisplay($laity_verify_uids);
+	foreach (array_keys($laity_verify_reply_uids) as $laity_verify_ru) {
+		$laity_verify_icon = VerifyService::displayIconHtml($laity_verify_ru);
+		if ($laity_verify_icon !== '') {
+			echo '<template data-laity-verify-icon-for="' . $laity_verify_ru . '">' . $laity_verify_icon . '</template>';
+		}
+	}
+	unset($laity_verify_uids, $laity_verify_p, $laity_verify_reply_uids, $laity_verify_replies, $laity_verify_r, $laity_verify_ru, $laity_verify_icon);
+}
+?>

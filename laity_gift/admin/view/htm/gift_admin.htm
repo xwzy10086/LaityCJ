@@ -1,0 +1,237 @@
+<div class="x-card card laity-gift-admin" data-laity-container>
+	<div class="card-body">
+		<div class="lg-admin-head">
+			<h5 class="fw-bold mb-0"><i class="ti ti-gift me-1"></i>礼物打赏管理</h5>
+			<a class="btn btn-outline-primary btn-sm" href="<?php echo url('../laity_gift');?>" target="_blank"><i class="ti ti-external-link me-1"></i>前台礼物中心</a>
+		</div>
+		<ul class="nav nav-pills flex-wrap gap-1 lg-admin-tabs">
+			<?php $laity_admin_tabs = array('dashboard' => '数据统计', 'gifts' => '礼物管理', 'orders' => '送礼记录', 'settings' => '功能设置', 'logs' => '审计日志');?>
+			<?php foreach($laity_admin_tabs as $laity_key => $laity_label) { ?>
+			<li class="nav-item"><a class="nav-link<?php echo $laity_admin_tab === $laity_key ? ' active' : '';?>" data-laity-partial href="<?php echo esc_attr($laity_admin_url($laity_key));?>"><?php echo $laity_label;?><?php if($laity_key === 'orders' && GiftService::pendingPayoutCount() > 0) { ?> <span class="badge bg-danger"><?php echo GiftService::pendingPayoutCount();?></span><?php } ?></a></li>
+			<?php } ?>
+		</ul>
+
+		<?php if($laity_admin_tab === 'dashboard') { ?>
+			<div class="row g-3 mb-3">
+				<?php $laity_cards = array(
+					array('今日送礼次数', intval($laity_stats['today_count']), 'ti-gift'),
+					array('今日送出总额', number_format(intval($laity_stats['today_amount'])), 'ti-coin'),
+					array('累计送礼次数', intval($laity_stats['total_count']), 'ti-list'),
+					array('累计送出总额', number_format(intval($laity_stats['total_amount'])), 'ti-crown'),
+					array('待补发到账', intval($laity_stats['pending_payout']), 'ti-alert-triangle'),
+					array('礼物种类', intval($laity_stats['gift_count']), 'ti-sparkles'),
+				);?>
+				<?php foreach($laity_cards as $laity_card) { ?>
+				<div class="col-6 col-md-4 col-xl-2"><div class="card h-100 lg-admin-stat"><div class="card-body text-center">
+					<i class="ti <?php echo $laity_card[2];?> fs-3 text-primary"></i>
+					<div class="fs-4 fw-bold"><?php echo esc_html($laity_card[1]);?></div>
+					<div class="small text-body-secondary"><?php echo $laity_card[0];?></div>
+				</div></div></div>
+				<?php } ?>
+			</div>
+			<div class="alert alert-light border small mb-0">
+				当前币种：<strong><?php echo esc_html($laity_fee_label);?></strong>，
+				收礼人分成 <strong><?php echo intval($laity_settings['receiver_percent']);?>%</strong>，
+				全屏特效 <strong><?php echo !empty($laity_settings['effect_enabled']) ? '开启' : '关闭';?></strong>。
+				<?php if(intval($laity_stats['pending_payout']) > 0) { ?>
+				<a data-laity-partial href="<?php echo esc_attr($laity_admin_url('orders', array('order_status' => '2')));?>">有 <?php echo intval($laity_stats['pending_payout']);?> 笔到账待补发，去处理</a>
+				<?php } ?>
+			</div>
+
+		<?php } elseif($laity_admin_tab === 'gifts') { ?>
+			<div class="card mb-3"><div class="card-body">
+				<h6 class="fw-bold lg-section-title">新增礼物</h6>
+				<form method="post" action="<?php echo esc_attr($laity_admin_url('gifts'));?>" class="row g-2 align-items-end">
+					<?php echo CsrfService::input();?><input type="hidden" name="op" value="save_gift"><input type="hidden" name="gift_id" value="0">
+					<div class="col-6 col-md-2"><label class="form-label small">名称</label><input class="form-control" name="name" maxlength="20" required placeholder="如：火箭"></div>
+					<div class="col-4 col-md-1"><label class="form-label small">图标（选填）</label><input class="form-control text-center" name="icon" maxlength="8" placeholder="自定义" value=""></div>
+					<div class="col-8 col-md-3"><label class="form-label small">特效</label>
+						<select class="form-select" name="effect">
+						<?php foreach(GiftService::effectOptions() as $laity_ek => $laity_el) { ?>
+							<option value="<?php echo $laity_ek;?>"><?php echo $laity_el;?></option>
+						<?php } ?>
+						</select></div>
+					<div class="col-6 col-md-2"><label class="form-label small">价格（<?php echo esc_html($laity_fee_label);?>）</label><input class="form-control" type="number" name="price" min="0" value="100" required></div>
+					<div class="col-3 col-md-1"><label class="form-label small">排序</label><input class="form-control" type="number" name="sort" value="99"></div>
+					<div class="col-3 col-md-1"><label class="form-label small d-block">上架</label>
+						<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="enabled" value="1" checked></div></div>
+					<div class="col-12 col-md-2"><button type="submit" class="btn btn-primary w-100"><i class="ti ti-plus me-1"></i>新增</button></div>
+				</form>
+			</div></div>
+			<?php foreach($laity_gifts_all as $laity_g) { ?>
+			<div class="card mb-2"><div class="card-body py-2">
+				<form method="post" action="<?php echo esc_attr($laity_admin_url('gifts'));?>" class="row g-2 align-items-end">
+					<?php echo CsrfService::input();?><input type="hidden" name="op" value="save_gift"><input type="hidden" name="gift_id" value="<?php echo intval($laity_g['id']);?>">
+					<div class="col-6 col-md-2"><label class="form-label small">名称</label><input class="form-control" name="name" maxlength="20" required value="<?php echo esc_attr($laity_g['name']);?>"></div>
+					<div class="col-4 col-md-2"><label class="form-label small">插画 / 图标（选填）</label><div class="d-flex align-items-center gap-2"><?php echo GiftService::artHtml($laity_g['effect'], $laity_g['icon'], 'lg-gift-admin-art');?><input class="form-control text-center" name="icon" maxlength="8" placeholder="自定义" value="<?php echo $laity_g['effect'] === 'none' ? esc_attr($laity_g['icon']) : '';?>"></div></div>
+					<div class="col-8 col-md-3"><label class="form-label small">特效</label>
+						<select class="form-select" name="effect">
+						<?php foreach(GiftService::effectOptions() as $laity_ek => $laity_el) { ?>
+							<option value="<?php echo $laity_ek;?>"<?php echo $laity_g['effect'] === $laity_ek ? ' selected' : '';?>><?php echo $laity_el;?></option>
+						<?php } ?>
+						</select></div>
+					<div class="col-6 col-md-2"><label class="form-label small">价格</label><input class="form-control" type="number" name="price" min="0" required value="<?php echo intval($laity_g['price']);?>"></div>
+					<div class="col-3 col-md-1"><label class="form-label small">排序</label><input class="form-control" type="number" name="sort" value="<?php echo intval($laity_g['sort']);?>"></div>
+					<div class="col-3 col-md-1"><label class="form-label small d-block">上架</label>
+						<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="enabled" value="1"<?php echo !empty($laity_g['enabled']) ? ' checked' : '';?>></div></div>
+					<div class="col-12 col-md-2 d-flex gap-1">
+						<button type="submit" class="btn btn-primary flex-fill">保存</button>
+					</div>
+				</form>
+				<form method="post" action="<?php echo esc_attr($laity_admin_url('gifts'));?>" class="mt-1 text-end"
+					data-laity-confirm="确定删除礼物「<?php echo esc_attr($laity_g['name']);?>」吗？历史送礼记录会保留。">
+					<?php echo CsrfService::input();?><input type="hidden" name="op" value="delete_gift"><input type="hidden" name="gift_id" value="<?php echo intval($laity_g['id']);?>">
+					<button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash me-1"></i>删除</button>
+				</form>
+			</div></div>
+			<?php } ?>
+			<?php if(empty($laity_gifts_all)) { ?><div class="text-body-secondary small">暂无礼物，用上方表单新增。</div><?php } ?>
+
+		<?php } elseif($laity_admin_tab === 'orders') { ?>
+			<form method="get" action="<?php echo esc_attr($laity_admin_url('orders'));?>" class="row g-2 mb-3 align-items-end">
+				<input type="hidden" name="tab" value="orders">
+				<div class="col-6 col-md-3"><label class="form-label small">状态</label>
+					<select class="form-select" name="order_status">
+						<option value="">全部状态</option>
+						<?php foreach(array(1 => '已完成', 2 => '待补发', 0 => '处理中', 3 => '已失败/退款') as $laity_sk => $laity_sl) { ?>
+						<option value="<?php echo $laity_sk;?>"<?php echo (string)$laity_order_status === (string)$laity_sk ? ' selected' : '';?>><?php echo $laity_sl;?></option>
+						<?php } ?>
+					</select></div>
+				<div class="col-6 col-md-4"><label class="form-label small">关键词（用户名/礼物/订单号）</label>
+					<input class="form-control" name="order_keyword" value="<?php echo esc_attr($laity_order_keyword);?>"></div>
+				<div class="col-12 col-md-2"><button type="submit" class="btn btn-primary w-100">筛选</button></div>
+			</form>
+			<?php if(empty($laity_orders['list'])) { ?>
+			<div class="text-body-secondary small py-3">暂无送礼记录</div>
+			<?php } else { ?>
+			<div class="table-responsive"><table class="table table-sm align-middle lg-table">
+				<thead><tr><th>订单</th><th>送礼人 → 收礼人</th><th>礼物</th><th>总额 / 到账</th><th>留言</th><th>状态</th><th>时间</th><th></th></tr></thead>
+				<tbody>
+				<?php foreach($laity_orders['list'] as $laity_o) {
+					$laity_sn = !empty($laity_o['sender_nick']) ? $laity_o['sender_nick'] : $laity_o['sender_name'];
+					$laity_rn = !empty($laity_o['receiver_nick']) ? $laity_o['receiver_nick'] : $laity_o['receiver_name'];
+				?>
+				<tr>
+					<td class="small text-body-secondary"><?php echo esc_html($laity_o['order_no']);?></td>
+					<td><?php echo esc_html($laity_sn);?> → <?php echo esc_html($laity_rn);?></td>
+					<td><?php echo GiftService::artHtml(isset($laity_o['effect']) ? $laity_o['effect'] : 'none', $laity_o['gift_icon'], 'lg-gift-row-art');?> <?php echo esc_html($laity_o['gift_name']);?> x<?php echo intval($laity_o['qty']);?></td>
+					<td><?php echo number_format(intval($laity_o['total']));?> / <?php echo number_format(intval($laity_o['receiver_amount']));?></td>
+					<td class="text-body-secondary"><?php echo $laity_o['message'] !== '' ? esc_html($laity_o['message']) : '—';?></td>
+					<td><span class="badge <?php echo intval($laity_o['status']) === 1 ? 'bg-success' : (intval($laity_o['status']) === 2 ? 'bg-danger' : 'bg-secondary');?>"><?php echo GiftService::orderStatusLabel($laity_o['status']);?></span></td>
+					<td class="small text-body-secondary"><?php echo date('Y-m-d H:i', intval($laity_o['create_date']));?></td>
+					<td>
+					<?php if(intval($laity_o['status']) === 2) { ?>
+						<form method="post" action="<?php echo esc_attr($laity_admin_url('orders'));?>"
+							data-laity-confirm="确定补发这笔到账吗？">
+							<?php echo CsrfService::input();?><input type="hidden" name="op" value="retry_payout"><input type="hidden" name="order_id" value="<?php echo intval($laity_o['id']);?>">
+							<button type="submit" class="btn btn-sm btn-primary">补发</button>
+						</form>
+					<?php } ?>
+					</td>
+				</tr>
+				<?php } ?>
+				</tbody></table></div>
+			<?php $laity_pagination = pagination($laity_admin_url('orders', array('order_status' => $laity_order_status, 'order_keyword' => $laity_order_keyword)) . '&page={page}', $laity_orders['total'], $laity_page, 20);?>
+			<?php if($laity_pagination) { ?><nav class="mt-3" aria-label="分页"><ul class="pagination pagination-boxed justify-content-center"><?php echo $laity_pagination;?></ul></nav><?php } ?>
+			<?php } ?>
+
+		<?php } elseif($laity_admin_tab === 'settings') { ?>
+			<form method="post" action="<?php echo esc_attr($laity_admin_url('settings'));?>" data-laity-ajax-save>
+				<?php echo CsrfService::input();?><input type="hidden" name="op" value="save_settings">
+				<div class="card mb-3"><div class="card-body">
+					<h6 class="fw-bold lg-section-title">基础与资金</h6>
+					<div class="row g-3">
+						<div class="col-6 col-md-3"><div class="lg-switch-card"><label class="form-label">启用礼物打赏</label>
+							<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="enabled" value="1"<?php echo !empty($laity_settings['enabled']) ? ' checked' : '';?>></div></div></div>
+						<div class="col-6 col-md-3"><label class="form-label">币种</label>
+							<select class="form-select" name="fee_type">
+								<option value="golds"<?php echo $laity_settings['fee_type'] === 'golds' ? ' selected' : '';?>><?php echo esc_html(!empty($conf['golds_name']) ? $conf['golds_name'] : '金币');?></option>
+								<option value="credits"<?php echo $laity_settings['fee_type'] === 'credits' ? ' selected' : '';?>><?php echo esc_html(!empty($conf['credits_name']) ? $conf['credits_name'] : '积分');?></option>
+								<option value="rmbs"<?php echo $laity_settings['fee_type'] === 'rmbs' ? ' selected' : '';?>><?php echo esc_html(!empty($conf['rmbs_name']) ? $conf['rmbs_name'] : 'RMB');?></option>
+							</select></div>
+						<div class="col-6 col-md-3"><label class="form-label">收礼人分成 %</label>
+							<input class="form-control" type="number" name="receiver_percent" min="0" max="100" value="<?php echo intval($laity_settings['receiver_percent']);?>">
+							<div class="form-text">100 = 全额到账，差额为平台回收</div></div>
+						<div class="col-6 col-md-3"><div class="lg-switch-card"><label class="form-label">全屏特效</label>
+							<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="effect_enabled" value="1"<?php echo !empty($laity_settings['effect_enabled']) ? ' checked' : '';?>></div></div></div>
+					</div>
+				</div></div>
+				<div class="card mb-3"><div class="card-body">
+					<h6 class="fw-bold lg-section-title">展示</h6><div class="small text-body-secondary mb-2">送礼只在礼物中心进行（搜索用户名或 UID），帖子页与主页无送礼入口。</div>
+					<div class="row g-3">
+						<?php foreach(array('wall_thread' => '帖子页礼物墙') as $laity_sk => $laity_sl) { ?>
+						<div class="col-6 col-md-3"><div class="lg-switch-card"><label class="form-label"><?php echo $laity_sl;?></label>
+							<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="<?php echo $laity_sk;?>" value="1"<?php echo !empty($laity_settings[$laity_sk]) ? ' checked' : '';?>></div></div></div>
+						<?php } ?>
+					</div>
+				</div></div>
+				<div class="card mb-3"><div class="card-body">
+					<h6 class="fw-bold lg-section-title">限制与发现页</h6>
+					<div class="row g-3">
+						<div class="col-6 col-md-3"><label class="form-label">单次最大数量</label>
+							<input class="form-control" type="number" name="max_qty" min="1" value="<?php echo intval($laity_settings['max_qty']);?>"></div>
+						<div class="col-6 col-md-3"><label class="form-label">每日送出总额上限</label>
+							<input class="form-control" type="number" name="daily_max_amount" min="0" value="<?php echo intval($laity_settings['daily_max_amount']);?>">
+							<div class="form-text">0 = 不限</div></div>
+						<div class="col-6 col-md-3"><label class="form-label">每日送礼次数上限</label>
+							<input class="form-control" type="number" name="daily_max_count" min="0" value="<?php echo intval($laity_settings['daily_max_count']);?>">
+							<div class="form-text">0 = 不限</div></div>
+						<div class="col-6 col-md-3"><label class="form-label">留言最大字数</label>
+							<input class="form-control" type="number" name="message_max" min="0" max="200" value="<?php echo intval($laity_settings['message_max']);?>"></div>
+						<div class="col-6 col-md-3"><label class="form-label">可送礼用户组 gid</label>
+							<input class="form-control" name="allowed_gids" value="<?php echo esc_attr($laity_settings['allowed_gids']);?>" placeholder="留空 = 全部">
+							<div class="form-text">逗号分隔，如 100,101</div></div>
+						<div class="col-6 col-md-3"><label class="form-label">发现页名称</label>
+							<input class="form-control" name="discover_name" value="<?php echo esc_attr($laity_settings['discover_name']);?>"></div>
+						<div class="col-6 col-md-3"><label class="form-label">发现页图标</label>
+							<div class="d-flex align-items-center gap-2">
+							<i class="ti <?php echo esc_attr($laity_settings['discover_icon']);?> fs-4" data-laity-icon-preview></i>
+							<select class="form-select" name="discover_icon">
+							<?php foreach(GiftService::iconOptions() as $laity_ik => $laity_il) { ?>
+								<option value="<?php echo $laity_ik;?>"<?php echo $laity_settings['discover_icon'] === $laity_ik ? ' selected' : '';?>><?php echo $laity_il;?></option>
+							<?php } ?>
+							</select></div></div>
+						<div class="col-6 col-md-3"><label class="form-label">发现页排序</label>
+							<input class="form-control" type="number" name="discover_rank" value="<?php echo intval($laity_settings['discover_rank']);?>"></div>
+					</div>
+				</div></div>
+				<button type="submit" class="btn btn-primary lg-save-btn"><i class="ti ti-device-floppy me-1"></i>保存设置</button>
+			</form>
+
+		<?php } elseif($laity_admin_tab === 'logs') { ?>
+			<form method="get" action="<?php echo esc_attr($laity_admin_url('logs'));?>" class="row g-2 mb-3 align-items-end">
+				<input type="hidden" name="tab" value="logs">
+				<div class="col-6 col-md-3"><label class="form-label small">用户 UID</label>
+					<input class="form-control" type="number" name="log_uid" value="<?php echo intval($laity_log_filters['uid']) ?: '';?>"></div>
+				<div class="col-6 col-md-3"><label class="form-label small">动作</label>
+					<select class="form-select" name="log_action">
+						<option value="">全部动作</option>
+						<?php foreach(GiftService::logActionLabels() as $laity_ak => $laity_al) { ?>
+						<option value="<?php echo $laity_ak;?>"<?php echo $laity_log_filters['action'] === $laity_ak ? ' selected' : '';?>><?php echo $laity_al;?></option>
+						<?php } ?>
+					</select></div>
+				<div class="col-12 col-md-2"><button type="submit" class="btn btn-primary w-100">筛选</button></div>
+			</form>
+			<?php if(empty($laity_logs['list'])) { ?>
+			<div class="text-body-secondary small py-3">暂无审计日志</div>
+			<?php } else { ?>
+			<div class="table-responsive"><table class="table table-sm align-middle lg-table">
+				<thead><tr><th>动作</th><th>用户</th><th>操作人</th><th>金额</th><th>详情</th><th>时间</th></tr></thead>
+				<tbody>
+				<?php foreach($laity_logs['list'] as $laity_l) { ?>
+				<tr>
+					<td><?php echo esc_html($laity_l['action_label']);?></td>
+					<td><?php echo esc_html($laity_l['display_name']);?></td>
+					<td><?php echo esc_html($laity_l['actor_name']);?></td>
+					<td><?php echo intval($laity_l['amount']) ? number_format(intval($laity_l['amount'])) : '—';?></td>
+					<td class="text-body-secondary"><?php echo esc_html($laity_l['detail_text']);?></td>
+					<td class="small text-body-secondary"><?php echo date('Y-m-d H:i', intval($laity_l['create_date']));?></td>
+				</tr>
+				<?php } ?>
+				</tbody></table></div>
+			<?php $laity_pagination = pagination($laity_admin_url('logs', array('log_uid' => intval($laity_log_filters['uid']), 'log_action' => $laity_log_filters['action'])) . '&page={page}', $laity_logs['total'], $laity_page, 30);?>
+			<?php if($laity_pagination) { ?><nav class="mt-3" aria-label="分页"><ul class="pagination pagination-boxed justify-content-center"><?php echo $laity_pagination;?></ul></nav><?php } ?>
+			<?php } ?>
+		<?php } ?>
+	</div>
+</div>

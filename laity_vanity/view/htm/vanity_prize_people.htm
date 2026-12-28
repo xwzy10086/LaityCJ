@@ -1,0 +1,82 @@
+<?php /* 大奖中奖人 + 本轮抽奖人员 + 历届中奖人（抽号页/大奖页大奖卡下方共用） */ ?>
+<?php
+$laity_pp_people = isset($laity_prize_people) && is_array($laity_prize_people) ? $laity_prize_people : array('list' => array(), 'total' => 0, 'page' => 1, 'per_page' => 24);
+$laity_pp_past = isset($laity_prize_past_winners) && is_array($laity_prize_past_winners) ? $laity_prize_past_winners : array();
+$laity_pp_has_winner = !empty($laity_prize['winner_uid']);
+$laity_pp_show = $laity_pp_has_winner || !empty($laity_prize['enabled']) || intval($laity_pp_people['total']) > 0 || !empty($laity_pp_past);
+?>
+<?php if($laity_pp_show) { ?>
+<div class="lv-prize-people" data-laity-prize-people>
+	<?php if($laity_pp_has_winner) { ?>
+	<div class="lv-prize-winner">
+		<i class="ti ti-sparkles lv-prize-winner__spark lv-prize-winner__spark--l" aria-hidden="true"></i>
+		<i class="ti ti-sparkles lv-prize-winner__spark lv-prize-winner__spark--r" aria-hidden="true"></i>
+		<span class="lv-prize-winner__crown" aria-hidden="true"><i class="ti ti-crown"></i></span>
+		<a class="lv-prize-winner__user" href="<?php echo user_url(intval($laity_prize['winner_uid']));?>">
+			<span class="lv-prize-winner__avatarwrap">
+				<?php if(function_exists('avatar_component_from_data')) { echo avatar_component_from_data($laity_prize['winner_avatar_url'], 'md', $laity_prize['winner_group_icon_class'], $laity_prize['winner_group_color'], $laity_prize['winner_gid'], array('_uid' => intval($laity_prize['winner_uid']))); } elseif(!empty($laity_prize['winner_avatar_url'])) { ?><img src="<?php echo esc_attr($laity_prize['winner_avatar_url']);?>" alt="" width="40" height="40" class="rounded-circle lv-prize-people__avatar" loading="lazy"><?php } ?>
+				<span class="lv-prize-winner__corner"><i class="ti ti-trophy"></i><?php echo lang('laity_vanity_prize_result_win');?></span>
+			</span>
+			<span class="lv-prize-winner__who">
+				<strong class="lv-prize-people__name lv-prize-winner__name"><?php echo esc_html($laity_prize['winner_name']);?></strong>
+				<span class="lv-prize-winner__congrats"><?php echo str_replace('{name}', esc_html($laity_prize['winner_name']), lang('laity_vanity_prize_winner_congrats'));?></span>
+			</span>
+		</a>
+		<span class="lv-prize-winner__prize">
+			<span class="lv-prize-winner__number"><?php echo esc_html($laity_prize['number']);?></span>
+			<?php echo VanityService::badgeHtml($laity_prize['number'], $laity_prize['rarity'], $laity_prize['pattern_label']);?>
+		</span>
+		<span class="lv-prize-winner__meta"><?php echo str_replace('{n}', intval($laity_prize['round']), lang('laity_vanity_prize_round'));?> · <?php echo str_replace('{n}', intval($laity_prize['participants']), lang('laity_vanity_prize_participants'));?><?php echo intval($laity_prize['won_date']) > 0 ? ' · ' . esc_html(VanityDrawService::relativeTime(intval($laity_prize['won_date']))) . ' · ' . date('Y-m-d H:i', intval($laity_prize['won_date'])) : '';?></span>
+	</div>
+	<?php } elseif(!empty($laity_prize['enabled'])) { ?>
+	<div class="lv-prize-winner lv-prize-winner--waiting">
+		<span class="lv-prize-winner__label"><i class="ti ti-trophy me-1"></i><?php echo lang('laity_vanity_prize_winner_title');?></span>
+		<span class="lv-prize-winner__waiting-text"><?php echo lang('laity_vanity_prize_winner_waiting');?></span>
+	</div>
+	<?php } ?>
+
+	<div class="lv-prize-people__head">
+		<span class="lv-prize-people__title"><i class="ti ti-users me-1"></i><?php echo lang('laity_vanity_prize_people_title');?></span>
+		<span class="lv-prize-people__total"><?php echo str_replace('{n}', intval(isset($laity_pp_people['people_total']) ? $laity_pp_people['people_total'] : $laity_pp_people['total']), lang('laity_vanity_prize_people_total'));?><?php echo intval($laity_pp_people['total']) > intval(isset($laity_pp_people['people_total']) ? $laity_pp_people['people_total'] : 0) ? ' · ' . str_replace('{n}', intval($laity_pp_people['total']), lang('laity_vanity_prize_people_entries')) : '';?></span>
+	</div>
+	<?php if(empty($laity_pp_people['list'])) { ?>
+	<div class="lv-prize-people__empty"><?php echo lang('laity_vanity_prize_people_empty');?></div>
+	<?php } else { ?>
+	<div class="lv-prize-people__grid">
+		<?php foreach($laity_pp_people['list'] as $laity_pp) { ?>
+		<a class="lv-prize-person<?php echo !empty($laity_pp['is_winner']) ? ' lv-prize-person--win' : ' lv-prize-person--miss';?><?php echo !empty($laity_pp['is_me']) ? (!empty($laity_pp['is_winner']) ? ' lv-prize-person--me-win' : ' lv-prize-person--me') : '';?>" href="<?php echo user_url(intval($laity_pp['uid']));?>" title="<?php echo esc_attr($laity_pp['display_name'] . ' · ' . date('Y-m-d H:i', intval($laity_pp['create_date'])));?>">
+			<span class="lv-prize-person__avatarwrap"><?php if(function_exists('avatar_component_from_data')) { echo avatar_component_from_data($laity_pp['avatar_url'], 'sm', $laity_pp['group_icon_class'], $laity_pp['group_color'], $laity_pp['gid'], array('_uid' => intval($laity_pp['uid']))); } elseif(!empty($laity_pp['avatar_url'])) { ?><img src="<?php echo esc_attr($laity_pp['avatar_url']);?>" alt="" width="32" height="32" class="rounded-circle lv-prize-people__avatar" loading="lazy"><?php } ?></span>
+			<span class="lv-prize-person__main">
+				<span class="lv-prize-person__name-row"><strong class="lv-prize-people__name"><?php echo esc_html($laity_pp['display_name']);?></strong><?php if(!empty($laity_pp['is_extra'])) { ?><span class="lv-prize-extra-badge"><?php echo lang('laity_vanity_prize_extra_badge');?></span><?php } ?></span>
+				<span class="lv-prize-person__time"><?php echo esc_html($laity_pp['time_text']);?></span>
+			</span>
+			<?php if(!empty($laity_pp['is_winner'])) { ?><span class="lv-prize-person__result lv-prize-person__result--win"><i class="ti ti-crown"></i><?php echo lang(!empty($laity_pp['is_me']) ? 'laity_vanity_prize_me_win' : 'laity_vanity_prize_result_win');?></span><?php } else { ?><span class="lv-prize-person__result lv-prize-person__result--miss"><i class="ti ti-mood-smile"></i><?php echo lang(!empty($laity_pp['is_me']) ? 'laity_vanity_prize_me_miss' : 'laity_vanity_prize_result_miss');?></span><?php } ?>
+		</a>
+		<?php } ?>
+	</div>
+	<?php $laity_pp_pagination = pagination(url('laity_vanity', array('tab' => $laity_tab)) . '&prize_page={page}', intval($laity_pp_people['total']), intval($laity_pp_people['page']), intval($laity_pp_people['per_page']));?>
+	<?php if($laity_pp_pagination) { ?><nav class="m-2" aria-label="<?php echo lang('page_navigation');?>"><ul class="pagination pagination-boxed justify-content-end flex-wrap"><?php echo $laity_pp_pagination;?></ul></nav><?php } ?>
+	<?php } ?>
+
+	<?php if(!empty($laity_pp_past)) { ?>
+	<div class="lv-prize-people__head lv-prize-people__head--past">
+		<span class="lv-prize-people__title"><i class="ti ti-history me-1"></i><?php echo lang('laity_vanity_prize_history_title');?></span>
+	</div>
+	<div class="lv-prize-history">
+		<?php foreach($laity_pp_past as $laity_pw) { ?>
+		<div class="lv-prize-history__row">
+			<i class="ti ti-crown lv-prize-history__crown" aria-hidden="true"></i>
+			<span class="lv-prize-history__round"><?php echo str_replace('{n}', intval($laity_pw['round']), lang('laity_vanity_prize_round'));?></span>
+			<a class="lv-prize-history__user" href="<?php echo user_url(intval($laity_pw['uid']));?>">
+				<?php if(function_exists('avatar_component_from_data')) { echo avatar_component_from_data($laity_pw['avatar_url'], 'xs', $laity_pw['group_icon_class'], $laity_pw['group_color'], $laity_pw['gid'], array('_uid' => intval($laity_pw['uid']))); } elseif(!empty($laity_pw['avatar_url'])) { ?><img src="<?php echo esc_attr($laity_pw['avatar_url']);?>" alt="" width="24" height="24" class="rounded-circle lv-prize-people__avatar" loading="lazy"><?php } ?>
+				<strong class="lv-prize-people__name"><?php echo esc_html($laity_pw['display_name']);?></strong>
+				<?php if(!empty($laity_pw['is_me'])) { ?><span class="lv-prize-person__me"><?php echo lang('laity_vanity_prize_me');?></span><?php } ?>
+			</a>
+			<?php echo VanityService::badgeHtml($laity_pw['number'], $laity_pw['rarity'], $laity_pw['pattern_label']);?>
+			<span class="lv-prize-history__time"><?php echo esc_html($laity_pw['time_text']);?> · <?php echo date('Y-m-d', intval($laity_pw['create_date']));?></span>
+		</div>
+		<?php } ?>
+	</div>
+	<?php } ?>
+</div>
+<?php } ?>

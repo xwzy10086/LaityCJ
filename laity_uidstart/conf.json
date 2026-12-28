@@ -1,0 +1,17 @@
+{
+    "name": "UID 起始号",
+    "brief": "自定义下一个注册用户的 UID，并可修改已有用户 UID",
+    "version": "1.1.1",
+    "bbs_version": "1.1",
+    "type": "plugin",
+    "author": "laity",
+    "hooks_rank": {
+        "lang_zh_cn_bbs.php": 10,
+        "lang_zh_tw_bbs.php": 10,
+        "lang_en_us_bbs.php": 10,
+        "admin_header_css_after.htm": 10,
+        "admin_footer_js_after.htm": 10
+    },
+    "overwrites_rank": {},
+    "dependencies": {}
+}

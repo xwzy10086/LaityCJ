@@ -1,0 +1,165 @@
+<?php
+!defined('DEBUG') AND exit('Forbidden');
+
+// 引入 header
+include _include(APP_PATH . 'view/htm/header.inc.htm');
+
+// 获取年份和月份
+$year = intval(param('year', date('Y')));
+$month = intval(param('month', date('m')));
+
+// 获取日历数据
+$calendarData = array();
+$checkinStatus = array();
+if (!empty($uid)) {
+    $checkinService = new CheckinService();
+    $calendarData = $checkinService->getCalendarData($uid, $year, $month);
+    $checkinStatus = $checkinService->getCheckinStatus($uid);
+}
+
+// 计算上个月和下个月
+$prevMonth = $month - 1;
+$prevYear = $year;
+if ($prevMonth < 1) {
+    $prevMonth = 12;
+    $prevYear--;
+}
+
+$nextMonth = $month + 1;
+$nextYear = $year;
+if ($nextMonth > 12) {
+    $nextMonth = 1;
+    $nextYear++;
+}
+?>
+
+<link rel="stylesheet" href="/plugin/xnx_checkin/view/css/checkin.css?v=1.0.10">
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-7 col-md-9 mx-auto">
+            <div class="card mt-3">
+                <div class="card-body pb-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="h5 mb-0 fw-bold">
+                            <i class="ti ti-calendar text-primary"></i> <?php echo lang('xnx_checkin_calendar'); ?>
+                        </h3>
+                        <a href="<?php echo index_url(); ?>" class="btn btn-sm btn-outline-secondary rounded-pill">
+                            <i class="ti ti-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="px-3 pb-3">
+                    <?php if (empty($uid)): ?>
+                        <div class="text-center py-5">
+                            <i class="ti ti-lock text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">请先登录</p>
+                            <a href="<?php echo user_login_url(); ?>" class="btn btn-primary rounded-pill px-4">
+                                <?php echo lang('login'); ?>
+                            </a>
+                        </div>
+                    <?php else: ?>
+                        <!-- 月份导航 -->
+                        <div class="d-flex justify-content-between align-items-center mb-3 mt-2">
+                            <a href="<?php echo url('xnx_checkin_calendar', array('year' => $prevYear, 'month' => $prevMonth)); ?>"
+                               class="btn btn-outline-secondary btn-sm rounded-pill" hx-boost="false">
+                                <i class="ti ti-chevron-left"></i> 上月
+                            </a>
+                            <h4 class="h6 mb-0 fw-bold"><?php echo $year; ?>年<?php echo $month; ?>月</h4>
+                            <a href="<?php echo url('xnx_checkin_calendar', array('year' => $nextYear, 'month' => $nextMonth)); ?>"
+                               class="btn btn-outline-secondary btn-sm rounded-pill" hx-boost="false">
+                                下月 <i class="ti ti-chevron-right"></i>
+                            </a>
+                        </div>
+
+                        <!-- 统计 -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="checkin-stat">
+                                    <div class="stat-label"><?php echo lang('xnx_checkin_continuous'); ?></div>
+                                    <div class="stat-num text-primary"><?php echo intval($checkinStatus['continuous_days'] ?? 0); ?></div>
+                                    <div class="stat-label"><?php echo lang('xnx_checkin_days'); ?></div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="checkin-stat">
+                                    <div class="stat-label"><?php echo lang('xnx_checkin_total'); ?></div>
+                                    <div class="stat-num text-success"><?php echo intval($checkinStatus['total_days'] ?? 0); ?></div>
+                                    <div class="stat-label"><?php echo lang('xnx_checkin_days'); ?></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 日历网格 -->
+                        <div class="x-card card ">
+                            <div class="card-body p-2">
+                                <!-- 星期标题 -->
+                                <div class="cal-grid mb-1">
+                                    <div class="cal-header-cell">日</div>
+                                    <div class="cal-header-cell">一</div>
+                                    <div class="cal-header-cell">二</div>
+                                    <div class="cal-header-cell">三</div>
+                                    <div class="cal-header-cell">四</div>
+                                    <div class="cal-header-cell">五</div>
+                                    <div class="cal-header-cell">六</div>
+                                </div>
+
+                                <!-- 日期网格 -->
+                                <div class="cal-grid">
+                                    <?php
+                                    $firstDayOfMonth = date('w', strtotime(sprintf('%04d-%02d-01', $year, $month)));
+                                    for ($i = 0; $i < $firstDayOfMonth; $i++):
+                                    ?>
+                                        <div class="cal-cell"><div class="cal-day cal-day-empty"></div></div>
+                                    <?php endfor; ?>
+
+                                    <?php
+                                    $checkinMap = $calendarData['checkin_map'] ?? array();
+                                    $daysInMonth = $calendarData['days_in_month'] ?? date('t', strtotime(sprintf('%04d-%02d-01', $year, $month)));
+
+                                    for ($day = 1; $day <= $daysInMonth; $day++):
+                                        $dateStr = sprintf('%04d%02d%02d', $year, $month, $day);
+                                        $isCheckin = isset($checkinMap[$dateStr]);
+                                        $isToday = (date('Ymd') == $dateStr);
+                                        $checkinInfo = $isCheckin ? $checkinMap[$dateStr] : null;
+                                    ?>
+                                        <div class="cal-cell">
+                                            <div class="cal-day <?php echo $isCheckin ? 'cal-day-checked' : ''; ?> <?php echo $isToday ? 'cal-day-today' : ''; ?>">
+                                                <?php if ($isCheckin): ?>
+                                                    <?php
+                                                    $moodEmojis = array('happy' => '😊', 'calm' => '😌', 'tired' => '😴', 'sad' => '😢', 'excited' => '🤩');
+                                                    $moodEmoji = ($checkinInfo && !empty($checkinInfo['mood']) && isset($moodEmojis[$checkinInfo['mood']])) ? $moodEmojis[$checkinInfo['mood']] : '';
+                                                    $credits = ($checkinInfo && intval($checkinInfo['credits']) > 0) ? ('+' . intval($checkinInfo['credits'])) : '';
+                                                    ?>
+                                                    <?php if ($moodEmoji): ?><span class="cal-mood"><?php echo $moodEmoji; ?></span><?php endif; ?>
+                                                    <?php if ($credits): ?><span class="cal-credits"><?php echo $credits; ?></span><?php endif; ?>
+                                                <?php else: ?>
+                                                    <?php echo $day; ?>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                    <?php endfor; ?>
+                                </div>
+
+                                <!-- 图例 -->
+                                <div class="d-flex justify-content-center gap-4 mt-3 pt-2 border-top small">
+                                    <div class="d-flex align-items-center">
+                                        <span class="cal-day cal-day-checked me-2" style="width: 20px; height: 20px; font-size: 0.5rem;">😊+5</span>
+                                        已签到
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="cal-day cal-day-today me-2" style="width: 20px; height: 20px; font-size: 0;"></span>
+                                        今天
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php include _include(APP_PATH . 'view/htm/footer.inc.htm'); ?>

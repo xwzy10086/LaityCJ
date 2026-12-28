@@ -1,0 +1,14 @@
+<?php
+// 抽奖帖标题后小图标：只图标无外圈，服务端渲染恰好一次（htmx 局部刷新重渲染不重复）
+// 进行中绿色，已开奖/已结束红色
+if (!empty($_thread['tid']) && isset($GLOBALS['xnx_lottery_tid_statuses'][intval($_thread['tid'])])) {
+    $xnx_lottery_icon_status = intval($GLOBALS['xnx_lottery_tid_statuses'][intval($_thread['tid'])]);
+    $xnx_lottery_icon_color = $xnx_lottery_icon_status === 0 ? '#2fb344' : '#dc3545';
+    $xnx_lottery_icon_title = lang('xnx_lottery_card_title') . ' · '
+        . lang('xnx_lottery_admin_activity_status_' . $xnx_lottery_icon_status);
+    echo '<i class="ti ti-gift xnx-lottery-title-icon ms-1" style="color:' . $xnx_lottery_icon_color
+        . ';vertical-align:-0.1em" title="' . esc_attr($xnx_lottery_icon_title)
+        . '" aria-label="' . esc_attr($xnx_lottery_icon_title) . '"></i>';
+    unset($xnx_lottery_icon_status, $xnx_lottery_icon_color, $xnx_lottery_icon_title);
+}
+?>

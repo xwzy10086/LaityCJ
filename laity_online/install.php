@@ -1,0 +1,4 @@
+<?php
+!defined('DEBUG') AND exit('Access Denied.');
+try{global $db;$pre=isset($db->tablepre)?$db->tablepre:'bbs_';if(function_exists('db_exec'))db_exec("CREATE TABLE IF NOT EXISTS `{$pre}laity_online` (`uid` int(11) unsigned NOT NULL,`last_active` int(11) unsigned NOT NULL DEFAULT '0',PRIMARY KEY (`uid`),KEY `last_active` (`last_active`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");}catch(Throwable $e){if(function_exists('xn_log'))xn_log('laity_online install: '.$e->getMessage(),'plugin_error');}
+try{if(function_exists('setting_get')&&function_exists('setting_set')){$s=setting_get('laity_online');$d=array('enabled'=>1,'minutes'=>5,'dot_size'=>10,'dot_color'=>'#22c55e');if(!is_array($s))setting_set('laity_online',$d);elseif(array_diff_key($d,$s))setting_set('laity_online',array_merge($d,$s));}}catch(Throwable $e){}

@@ -1,0 +1,31 @@
+{
+    "name": "任务中心",
+    "brief": "每日/每周/成就任务与活跃宝箱：签到、发帖、回帖、点赞、浏览得奖励",
+    "version": "1.0.6",
+    "bbs_version": "1.1",
+    "type": "plugin",
+    "author": "laity",
+    "hooks_rank": {
+        "model_inc_file.php": 10,
+        "index_route_case_end.php": 10,
+        "admin_index_route_case_end.php": 10,
+        "lang_zh_cn_bbs.php": 10,
+        "lang_zh_tw_bbs.php": 10,
+        "lang_en_us_bbs.php": 10,
+        "header_link_after.htm": 10,
+        "footer_js_after.htm": 10,
+        "admin_header_css_after.htm": 10,
+        "admin_footer_js_after.htm": 10,
+        "model_thread_create_end.php": 10,
+        "model_post_create_end.php": 10,
+        "model_post_like_create_end.php": 10,
+        "model_post_like_delete_end.php": 10,
+        "model_thread_delete_end.php": 10,
+        "model_thread_soft_delete_end.php": 10,
+        "model_post_delete_end.php": 10,
+        "thread_info_end.php": 10,
+        "my_sidebar_nav_credits_before.htm": 10
+    },
+    "overwrites_rank": {},
+    "dependencies": {}
+}

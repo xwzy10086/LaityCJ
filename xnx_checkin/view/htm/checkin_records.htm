@@ -1,0 +1,118 @@
+
+<div class="x-card card">
+    <div class="card-body">
+
+        <!-- 筛选表单：GET 提交时浏览器会丢弃 action URL 的 query string（路由参数），
+             必须用 JS 拦截 submit，手动拼接 base + 表单字段构建正确 URL -->
+        <form id="cr-search-form" class="row g-2 align-items-end mb-4" method="get" action="<?php echo esc_attr(url('plugin-setting-xnx_checkin-records')); ?>">
+            <input type="hidden" name="cr_page" value="1">
+            <div class="col-auto">
+                <label class="form-label small text-muted">UID</label>
+                <input type="number" class="form-control form-control-sm" name="cr_uid" value="<?php echo intval($cr_uid); ?>" placeholder="用户UID" min="0" style="width:120px;">
+            </div>
+            <div class="col-auto">
+                <label class="form-label small text-muted">开始日期</label>
+                <input type="date" class="form-control form-control-sm" name="cr_date_start" value="<?php echo esc_html($cr_date_start); ?>" style="width:160px;">
+            </div>
+            <div class="col-auto">
+                <label class="form-label small text-muted">结束日期</label>
+                <input type="date" class="form-control form-control-sm" name="cr_date_end" value="<?php echo esc_html($cr_date_end); ?>" style="width:160px;">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-outline-primary">
+                    <i class="ti ti-search"></i> 搜索
+                </button>
+                <a href="<?php echo url('plugin-setting-xnx_checkin-records'); ?>" class="btn btn-sm btn-outline-secondary">重置</a>
+            </div>
+        </form>
+
+        <!-- 记录总数 -->
+        <div class="text-muted small mb-2">共 <?php echo intval($checkin_records_total); ?> 条记录</div>
+
+        <!-- 记录列表 -->
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>UID</th>
+                        <th>用户名</th>
+                        <th>签到日期</th>
+                        <th>心情</th>
+                        <th>奖励</th>
+                        <th>连续天数</th>
+                        <th>Top3</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php if (!empty($checkin_records)) { ?>
+                    <?php foreach ($checkin_records as $r) { ?>
+                    <tr>
+                        <td><?php echo intval($r['logid']); ?></td>
+                        <td><?php echo intval($r['uid']); ?></td>
+                        <td><?php echo esc_html($r['username']); ?></td>
+                        <td><?php echo date('Y-m-d', intval($r['checkin_date'])); ?></td>
+                        <td>
+                        <?php
+                            $mood_map = array(
+                                'happy' => '😊',
+                                'calm' => '😌',
+                                'tired' => '😴',
+                                'sad' => '😢',
+                                'excited' => '🤩',
+                            );
+                            $mood = isset($r['mood']) ? $r['mood'] : '';
+                            echo isset($mood_map[$mood]) ? $mood_map[$mood] : esc_html($mood);
+                        ?>
+                        </td>
+                        <td><?php echo intval($r['reward_amount']); ?></td>
+                        <td><?php echo intval($r['continuous_days']); ?></td>
+                        <td>
+                        <?php if (intval($r['is_top3']) && intval($r['top3_rank']) > 0) { ?>
+                            <span class="badge bg-warning text-dark">Top<?php echo intval($r['top3_rank']); ?></span>
+                        <?php } else { ?>
+                            <span class="text-muted">-</span>
+                        <?php } ?>
+                        </td>
+                    </tr>
+                    <?php } ?>
+                <?php } else { ?>
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-3">暂无签到记录</td>
+                    </tr>
+                <?php } ?>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 分页 -->
+        <?php if ($checkin_records_total > $checkin_records_pagesize) { ?>
+        <nav class="m-2" aria-label="<?php echo lang('page_navigation');?>">
+            <ul class="pagination pagination-boxed justify-content-end flex-wrap">
+                <?php echo $checkin_records_pagination; ?>
+            </ul>
+        </nav>
+        <?php } ?>
+
+    </div>
+</div>
+
+<script>
+// 签到记录搜索：委托 submit（只绑一次，局部刷新后仍有效）
+if (!window.__xnxCheckinRecordsBound) {
+    window.__xnxCheckinRecordsBound = true;
+    document.addEventListener('submit', function(e) {
+        var form = e.target;
+        if (!form || form.id !== 'cr-search-form') return;
+        e.preventDefault();
+        var base = form.getAttribute('action');
+        var fd = new FormData(form);
+        var parts = [];
+        fd.forEach(function(val, key) {
+            if (val !== '') parts.push(key + '=' + encodeURIComponent(val));
+        });
+        var sep = base.indexOf('?') !== -1 ? '&' : '?';
+        window.location.href = base + sep + parts.join('&');
+    });
+}
+</script>

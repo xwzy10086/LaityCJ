@@ -1,0 +1,14 @@
+.clogin-admin{max-width:860px;margin:0 auto}
+.clogin-head{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e9ecef;border-radius:14px;padding:16px;margin-bottom:14px}
+.clogin-title-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#e7f5ff;color:#1971c2;font-size:24px;flex:none}
+.clogin-head-title{font-size:18px;font-weight:700}
+.clogin-head-hint{color:#868e96;font-size:13px;margin-top:2px}
+.clogin-admin .card{border:1px solid #e9ecef;border-radius:14px;background:#fff}
+.clogin-switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.clogin-type-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:768px){.clogin-type-grid{grid-template-columns:repeat(4,1fr)}}
+.clogin-type-item{display:flex;align-items:center;gap:8px;border:1px solid #e9ecef;border-radius:12px;padding:12px;cursor:pointer;background:#fff}
+.clogin-type-item .ti{font-size:22px}
+.clogin-btn-primary{background:#1971c2;color:#fff;border:0;border-radius:10px;padding:10px;font-weight:600}
+.clogin-btn-primary:hover{background:#1864ab;color:#fff}
+[data-bs-theme="dark"] .clogin-head,[data-bs-theme="dark"] .clogin-admin .card,[data-bs-theme="dark"] .clogin-type-item{background:#1f242b;border-color:#343a40}

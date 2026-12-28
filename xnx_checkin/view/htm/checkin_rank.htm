@@ -1,0 +1,131 @@
+<?php
+!defined('DEBUG') AND exit('Forbidden');
+
+// 获取排行榜数据
+$rankType = param('type', 'total');
+$page = intval(param('page', 1));
+$pagesize = 20;
+
+$checkinService = new CheckinService();
+$rankData = $checkinService->getRankList($rankType, $page, $pagesize);
+$rankList = $rankData['list'] ?? array();
+$totalCount = $rankData['count'] ?? 0;
+
+// 分页：URL 需含 {page} 占位符供 pagination() 替换；type 一定存在，用 & 拼接安全
+$pagination = pagination(url('xnx_checkin_rank', array('type' => $rankType)) . '&page={page}', $totalCount, $page, $pagesize);
+
+// 引入 header
+include _include(APP_PATH . 'view/htm/header.inc.htm');
+?>
+
+<div class="row g-4">
+    <div class="d-none d-xl-block col-xl-2">
+        <?php include _include(APP_PATH . 'view/htm/sidebar_left.inc.htm'); ?>
+    </div>
+
+    <div class="col-xl-7" style="min-width:0">
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item">
+                <a class="nav-link rounded-pill <?php echo $rankType === 'total' ? 'active fw-semibold' : ''; ?>"
+                   href="<?php echo url('xnx_checkin_rank', array('type' => 'total')); ?>"
+                   hx-boost="false"
+                >
+                    <i class="ti ti-list-check me-1"></i><?php echo lang('xnx_checkin_rank_total'); ?>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill <?php echo $rankType === 'continuous' ? 'active fw-semibold' : ''; ?>"
+                   href="<?php echo url('xnx_checkin_rank', array('type' => 'continuous')); ?>"
+                   hx-boost="false"
+                >
+                    <i class="ti ti-flame me-1"></i><?php echo lang('xnx_checkin_rank_continuous'); ?>
+                </a>
+            </li>
+        </ul>
+
+        <div class="x-card card">
+            <div class="card-body">
+                <?php if (empty($rankList)): ?>
+                    <div class="text-center py-5">
+                        <i class="ti ti-chart-bar display-4 text-body-tertiary"></i>
+                        <p class="mt-2 text-body-secondary">暂无数据</p>
+                    </div>
+                <?php else: ?>
+                    <div class="d-none d-md-block">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="small text-body-secondary">
+                                    <th style="width:60px">排名</th>
+                                    <th style="width:60px">头像</th>
+                                    <th>用户名</th>
+                                    <th style="width:100px"><?php echo $rankType === 'total' ? '累计签到' : '连续签到'; ?></th>
+                                    <th style="width:80px">积分</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php $_rank = 0; foreach ($rankList as $_u): $_rank++; ?>
+                                <tr>
+                                    <td>
+                                        <?php if ($_rank == 1): ?>
+                                            <i class="ti ti-medal fs-4 text-warning"></i>
+                                        <?php elseif ($_rank == 2): ?>
+                                            <i class="ti ti-medal fs-4 text-secondary"></i>
+                                        <?php elseif ($_rank == 3): ?>
+                                            <i class="ti ti-medal fs-4" style="color:#cd7f32;"></i>
+                                        <?php else: ?>
+                                            <span class="badge bg-secondary"><?php echo $_rank; ?></span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td>
+                                        <?php echo avatar_component_from_data($_u['avatar_url'], 'sm', '', '', 0, array('show_group_icon' => false, '_uid' => isset($_u['uid']) ? $_u['uid'] : 0)); ?>
+                                    </td>
+                                    <td><a href="<?php echo user_url($_u['uid']); ?>" class="text-decoration-none text-body fw-medium"><?php echo esc_html($_u['username']); ?></a></td>
+                                    <td><span class="small"><i class="ti ti-calendar-check me-1"></i><?php echo $_u['days']; ?></span></td>
+                                    <td><span class="small"><i class="ti ti-star me-1"></i><?php echo $_u['credits']; ?></span></td>
+                                </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-md-none">
+                        <?php $_rank = 0; foreach ($rankList as $_u): $_rank++; ?>
+                        <div class="border-bottom py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <?php if ($_rank == 1): ?>
+                                    <i class="ti ti-medal fs-4 text-warning"></i>
+                                <?php elseif ($_rank == 2): ?>
+                                    <i class="ti ti-medal fs-4 text-secondary"></i>
+                                <?php elseif ($_rank == 3): ?>
+                                    <i class="ti ti-medal fs-4" style="color:#cd7f32;"></i>
+                                <?php else: ?>
+                                    <span class="badge bg-secondary mt-1"><?php echo $_rank; ?></span>
+                                <?php endif; ?>
+                                <?php echo avatar_component_from_data($_u['avatar_url'], 'sm', '', '', 0, array('show_group_icon' => false, '_uid' => isset($_u['uid']) ? $_u['uid'] : 0)); ?>
+                                <div class="flex-fill min-w-0">
+                                    <a href="<?php echo user_url($_u['uid']); ?>" class="text-decoration-none text-body fw-medium"><?php echo esc_html($_u['username']); ?></a>
+                                    <div class="mt-1 d-flex align-items-center gap-2 small text-body-secondary">
+                                        <span><i class="ti ti-calendar-check me-1"></i><?php echo $_u['days']; ?></span>
+                                        <span><i class="ti ti-star me-1"></i><?php echo $_u['credits']; ?></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <?php if (!empty($pagination)): ?>
+            <nav class="m-2" aria-label="<?php echo lang('page_navigation');?>">
+                <ul class="pagination pagination-boxed justify-content-end flex-wrap"><?php echo $pagination; ?></ul>
+            </nav>
+        <?php endif; ?>
+    </div>
+
+    <div class="d-none d-xl-block col-xl-3">
+        <?php include _include(APP_PATH . 'view/htm/sidebar_right.inc.htm'); ?>
+    </div>
+</div>
+
+<?php include _include(APP_PATH . 'view/htm/footer.inc.htm'); ?>

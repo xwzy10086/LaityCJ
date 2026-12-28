@@ -1,0 +1,302 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<?php ob_start();?>
+<div class="x-card card laity-verify-page" data-laity-container>
+	<div class="card-body">
+		<div class="lv-page-head">
+			<div class="lv-page-title">
+				<span class="lv-title-icon"><i class="ti ti-rosette-discount-check"></i></span>
+				<div>
+					<h5 class="fw-bold mb-0">身份认证</h5>
+					<div class="small text-body-secondary">申请认证徽章，彰显你的身份与领域</div>
+				</div>
+			</div>
+			<?php if(!empty($uid)) { ?>
+			<div class="lv-head-stats">
+				<?php if($laity_cert && intval($laity_cert['status']) === 1) { ?>
+				<span class="lv-head-pill lv-head-pill--ok" data-lv-head-pill><i class="ti ti-circle-check"></i>已认证 · <?php echo esc_html($laity_cert['title']);?><?php echo ($laity_cert && (VerifyService::isWearingAvatar($laity_cert) || VerifyService::isWearingName($laity_cert))) ? '' : ' · 未佩戴';?></span>
+				<?php } elseif($laity_pending) { ?>
+				<span class="lv-head-pill lv-head-pill--wait"><i class="ti ti-clock"></i>申请待审核</span>
+				<?php } else { ?>
+				<span class="lv-head-pill"><i class="ti ti-rosette-discount-check"></i>尚未认证</span>
+				<?php } ?>
+			</div>
+			<?php } else { ?>
+			<div class="lv-head-stats">
+				<a class="btn btn-sm btn-outline-primary" href="<?php echo user_login_url();?>"><i class="ti ti-user me-1"></i>登录后申请认证</a>
+			</div>
+			<?php } ?>
+		</div>
+		<ul class="nav nav-pills flex-wrap gap-1 mb-3 lv-tabs">
+			<li class="nav-item"><a class="nav-link<?php echo $laity_tab === 'mine' ? ' active' : '';?>" href="<?php echo url('laity_verify', array('tab' => 'mine'));?>"><i class="ti ti-user-check me-1"></i>我的认证</a></li>
+			<li class="nav-item"><a class="nav-link<?php echo $laity_tab === 'apply' ? ' active' : '';?>" href="<?php echo url('laity_verify', array('tab' => 'apply'));?>"><i class="ti ti-edit me-1"></i>申请认证</a></li>
+			<?php if(!empty($laity_settings['directory_enabled'])) { ?>
+			<li class="nav-item"><a class="nav-link<?php echo $laity_tab === 'directory' ? ' active' : '';?>" href="<?php echo url('laity_verify', array('tab' => 'directory'));?>"><i class="ti ti-users me-1"></i><?php echo lang('laity_verify_directory');?></a></li>
+			<?php } ?>
+		</ul>
+
+		<?php if($laity_tab === 'mine') { ?>
+			<?php if(empty($uid)) { ?>
+			<div class="lv-empty">
+				<i class="ti ti-rosette-discount-check"></i>
+				<p>登录后查看你的认证状态并提交申请</p>
+				<a class="btn btn-primary" href="<?php echo user_login_url();?>">去登录</a>
+			</div>
+			<?php } else { ?>
+			<?php $laity_cert_type = $laity_cert ? VerifyService::typeById($laity_cert['type_id']) : null;?>
+			<?php $laity_wear_avatar = VerifyService::isWearingAvatar($laity_cert); $laity_wear_name = VerifyService::isWearingName($laity_cert);?>
+			<div class="card mb-3 lv-status-card<?php echo $laity_cert && intval($laity_cert['status']) === 1 ? ' lv-status-card--active' : '';?>"<?php echo $laity_cert_type ? ' style="--lv-color:' . esc_attr(VerifyService::normalizeColor($laity_cert_type['color'])) . '"' : '';?>><div class="card-body">
+				<div class="d-flex align-items-start gap-3 flex-wrap">
+					<span class="lv-status-avatar"><?php echo avatar_component(intval($uid), 'lg');?></span>
+					<div class="flex-fill" style="min-width:200px">
+						<?php if($laity_cert && intval($laity_cert['status']) === 1) { ?>
+						<h6 class="fw-bold mb-1">
+							<span class="lv-badge-chip" style="--lv-color:<?php echo esc_attr($laity_cert_type ? VerifyService::normalizeColor($laity_cert_type['color']) : '#1d9bf0');?>"><i class="ti <?php echo esc_attr($laity_cert_type ? VerifyService::normalizeIcon($laity_cert_type['icon']) : 'ti-rosette-discount-check');?>"></i><?php echo esc_html($laity_cert_type ? $laity_cert_type['name'] : '身份认证');?></span>
+							<?php echo esc_html($laity_cert['title']);?>
+						</h6>
+						<?php if($laity_cert['intro'] !== '') { ?><div class="text-body-secondary small mb-1"><?php echo esc_html($laity_cert['intro']);?></div><?php } ?>
+						<div class="small text-body-secondary">
+							认证于 <?php echo date('Y-m-d', intval($laity_cert['granted_date']));?>
+							· <?php echo intval($laity_cert['expire_date']) > 0 ? '到期 ' . date('Y-m-d', intval($laity_cert['expire_date'])) : '永久有效';?>
+							· <span data-lv-wear-state><?php echo $laity_wear_avatar && $laity_wear_name ? '头像角标与主页/帖子标识均已显示' : ($laity_wear_avatar ? '仅头像角标显示' : ($laity_wear_name ? '仅主页/帖子标识显示' : '已取消佩戴，头像/帖子/主页不展示标识'));?></span>
+						</div>
+						<form method="post" action="<?php echo url('laity_verify', array('tab' => 'mine'));?>" class="lv-wear-form" data-lv-wear-form data-lv-uid="<?php echo intval($uid);?>" data-lv-color="<?php echo esc_attr($laity_cert_type ? VerifyService::normalizeColor($laity_cert_type['color']) : '#1d9bf0'); ?>" data-lv-icon="<?php echo esc_attr($laity_cert_type ? VerifyService::normalizeIcon($laity_cert_type['icon']) : 'ti-rosette-discount-check'); ?>" data-lv-tip="<?php echo esc_attr(($laity_cert_type ? $laity_cert_type['name'] : '身份认证') . '：' . $laity_cert['title']); ?>">
+							<?php echo CsrfService::input();?><input type="hidden" name="op" value="set_wear">
+							<div class="lv-wear-row" data-lv-wear-row="avatar" data-lv-hint-on="<?php echo esc_attr(lang('laity_verify_wear_avatar_on_hint')); ?>" data-lv-hint-off="<?php echo esc_attr(lang('laity_verify_wear_avatar_off_hint')); ?>">
+								<span class="lv-wear-preview<?php echo $laity_wear_avatar ? '' : ' lv-wear-preview--off';?>" data-lv-wear-preview><span class="lv-wear-avatar-preview"><i class="ti <?php echo esc_attr($laity_cert_type ? VerifyService::normalizeIcon($laity_cert_type['icon']) : 'ti-rosette-discount-check');?>" style="color:<?php echo esc_attr($laity_cert_type ? VerifyService::normalizeColor($laity_cert_type['color']) : '#1d9bf0');?>"></i></span></span>
+								<span class="lv-wear-text">
+									<strong><?php echo lang('laity_verify_wear_avatar'); ?></strong>
+									<small data-lv-wear-hint><?php echo $laity_wear_avatar ? lang('laity_verify_wear_avatar_on_hint') : lang('laity_verify_wear_avatar_off_hint'); ?></small>
+								</span>
+								<span class="form-check form-switch lv-wear-switch mb-0">
+									<input class="form-check-input" type="checkbox" value="1" data-lv-wear-switch="avatar"<?php echo $laity_wear_avatar ? ' checked' : '';?> aria-label="<?php echo esc_attr(lang('laity_verify_wear_avatar')); ?>">
+								</span>
+							</div>
+							<div class="lv-wear-row" data-lv-wear-row="name" data-lv-hint-on="<?php echo esc_attr(lang('laity_verify_wear_name_on_hint')); ?>" data-lv-hint-off="<?php echo esc_attr(lang('laity_verify_wear_name_off_hint')); ?>">
+								<span class="lv-wear-preview<?php echo $laity_wear_name ? '' : ' lv-wear-preview--off';?>" data-lv-wear-preview><span class="lv-badge-chip" style="--lv-color:<?php echo esc_attr($laity_cert_type ? VerifyService::normalizeColor($laity_cert_type['color']) : '#1d9bf0');?>"><i class="ti <?php echo esc_attr($laity_cert_type ? VerifyService::normalizeIcon($laity_cert_type['icon']) : 'ti-rosette-discount-check');?>"></i><?php echo esc_html($laity_cert['title']);?></span></span>
+								<span class="lv-wear-text">
+									<strong><?php echo lang('laity_verify_wear_name'); ?></strong>
+									<small data-lv-wear-hint><?php echo $laity_wear_name ? lang('laity_verify_wear_name_on_hint') : lang('laity_verify_wear_name_off_hint'); ?></small>
+								</span>
+								<span class="form-check form-switch lv-wear-switch mb-0">
+									<input class="form-check-input" type="checkbox" value="1" data-lv-wear-switch="name"<?php echo $laity_wear_name ? ' checked' : '';?> aria-label="<?php echo esc_attr(lang('laity_verify_wear_name')); ?>">
+								</span>
+							</div>
+						</form>
+						<?php } elseif($laity_pending) { ?>
+						<h6 class="fw-bold mb-1"><span class="lv-status-pill lv-status-pill--wait"><i class="ti ti-clock"></i>待审核</span> <?php echo esc_html($laity_pending['title']);?></h6>
+						<div class="small text-body-secondary"><?php echo VerifyService::kindLabel($laity_pending['kind']);?>已于 <?php echo date('Y-m-d H:i', intval($laity_pending['create_date']));?> 提交，等待管理员审核，审核结果会站内通知你。</div>
+						<?php } elseif($laity_cert) { ?>
+						<h6 class="fw-bold mb-1"><span class="lv-status-pill lv-status-pill--muted"><?php echo VerifyService::certLabel($laity_cert['status']);?></span> <?php echo esc_html($laity_cert['title']);?></h6>
+						<div class="small text-body-secondary">
+							<?php if(intval($laity_cert['status']) === 3) { ?>认证已到期失效，可申请续期恢复徽章。<?php } elseif(intval($laity_cert['status']) === 2) { ?>认证已被管理员撤销，如有疑问请联系管理员。<?php } else { ?>你已注销认证，可重新提交申请。<?php } ?>
+						</div>
+						<?php } else { ?>
+						<h6 class="fw-bold mb-1">尚未认证</h6>
+						<div class="small text-body-secondary">通过身份认证后，头像右下角与用户名旁将显示认证徽章和称号。</div>
+						<?php } ?>
+					</div>
+					<div class="d-flex gap-2 flex-wrap">
+						<?php if($laity_pending) { ?>
+						<form method="post" action="<?php echo url('laity_verify', array('tab' => 'mine'));?>" data-laity-confirm="确认撤回这份待审核申请？<?php echo intval($laity_pending['fee']) > 0 ? '申请费用将退回。' : '';?>">
+							<?php echo CsrfService::input();?><input type="hidden" name="op" value="withdraw">
+							<button type="submit" class="btn btn-outline-secondary btn-sm"><i class="ti ti-x me-1"></i>撤回申请</button>
+						</form>
+						<?php } elseif($laity_cert && intval($laity_cert['status']) === 1) { ?>
+						<a class="btn btn-outline-primary btn-sm" href="<?php echo url('laity_verify', array('tab' => 'apply', 'kind' => 'modify'));?>"><i class="ti ti-edit me-1"></i>修改称号</a>
+						<?php if(intval($laity_cert['expire_date']) > 0) { ?>
+						<a class="btn btn-outline-primary btn-sm" href="<?php echo url('laity_verify', array('tab' => 'apply', 'kind' => 'renew'));?>"><i class="ti ti-refresh me-1"></i>申请续期</a>
+						<?php } ?>
+						<form method="post" action="<?php echo url('laity_verify', array('tab' => 'mine'));?>" data-laity-confirm="确认注销身份认证？注销后徽章将不再显示。">
+							<?php echo CsrfService::input();?><input type="hidden" name="op" value="cancel_cert">
+							<button type="submit" class="btn btn-outline-danger btn-sm">注销认证</button>
+						</form>
+						<?php } elseif($laity_cert && intval($laity_cert['status']) === 3) { ?>
+						<a class="btn btn-primary btn-sm" href="<?php echo url('laity_verify', array('tab' => 'apply', 'kind' => 'renew'));?>"><i class="ti ti-refresh me-1"></i>申请续期</a>
+						<?php } else { ?>
+						<a class="btn btn-primary btn-sm" href="<?php echo url('laity_verify', array('tab' => 'apply'));?>"><i class="ti ti-rosette-discount-check me-1"></i>立即申请</a>
+						<?php } ?>
+					</div>
+				</div>
+			</div></div>
+
+			<h6 class="fw-bold lv-section-title"><i class="ti ti-list-details me-1"></i>申请记录</h6>
+			<?php if(empty($laity_my_apps)) { ?>
+			<div class="lv-empty lv-empty--small"><p class="mb-0">暂无申请记录</p></div>
+			<?php } else { ?>
+			<div class="table-responsive lv-table-wrap"><table class="table table-hover align-middle mb-0">
+				<thead><tr><th>类型</th><th>称号</th><th>状态</th><th class="d-none d-md-table-cell">费用</th><th class="d-none d-md-table-cell">提交时间</th><th class="d-none d-md-table-cell">审核说明</th></tr></thead>
+				<tbody>
+				<?php foreach($laity_my_apps as $laity_app) { $laity_app_type = VerifyService::typeById($laity_app['type_id']);?>
+				<tr>
+					<td><?php echo esc_html($laity_app_type ? $laity_app_type['name'] : '—');?><div class="small text-body-secondary"><?php echo VerifyService::kindLabel($laity_app['kind']);?></div></td>
+					<td class="fw-bold"><?php echo esc_html($laity_app['title']);?></td>
+					<td><?php if(intval($laity_app['status']) === 0) { ?><span class="lv-status-pill lv-status-pill--wait"><i class="ti ti-clock"></i>待审核</span><?php } elseif(intval($laity_app['status']) === 1) { ?><span class="lv-status-pill lv-status-pill--ok"><i class="ti ti-check"></i>已通过</span><?php } elseif(intval($laity_app['status']) === 2) { ?><span class="lv-status-pill lv-status-pill--bad"><i class="ti ti-x"></i>已驳回</span><?php } else { ?><span class="lv-status-pill lv-status-pill--muted">已撤回</span><?php } ?></td>
+					<td class="d-none d-md-table-cell"><?php echo intval($laity_app['fee']) > 0 ? intval($laity_app['fee']) . ' ' . esc_html($laity_fee_label) . (intval($laity_app['fee_status']) === 2 ? '（已退）' : '') : '免费';?></td>
+					<td class="d-none d-md-table-cell small text-body-secondary"><?php echo date('Y-m-d H:i', intval($laity_app['create_date']));?></td>
+					<td class="small d-none d-md-table-cell"><?php echo $laity_app['reject_reason'] !== '' ? esc_html($laity_app['reject_reason']) : '—';?></td>
+				</tr>
+				<?php } ?>
+				</tbody>
+			</table></div>
+			<?php } ?>
+			<?php } ?>
+
+		<?php } elseif($laity_tab === 'apply') { ?>
+			<?php
+			$laity_kind_titles = array('apply' => '申请身份认证', 'modify' => '修改认证称号', 'renew' => '认证续期');
+			$laity_prefill_type = $laity_cert ? intval($laity_cert['type_id']) : 0;
+			$laity_prefill_title = ($laity_apply_kind !== 'apply' && $laity_cert) ? $laity_cert['title'] : '';
+			$laity_prefill_intro = ($laity_apply_kind !== 'apply' && $laity_cert) ? $laity_cert['intro'] : '';
+			?>
+			<?php if($laity_pending) { ?>
+			<div class="alert alert-warning"><i class="ti ti-clock me-1"></i>你已有一份申请待审核（<?php echo esc_html($laity_pending['title']);?>），审核完成前不能重复提交。可在「我的认证」撤回。</div>
+			<?php } elseif(empty($laity_elig['ok'])) { ?>
+			<div class="alert alert-warning"><i class="ti ti-alert-triangle me-1"></i><?php echo esc_html($laity_elig['message']);?></div>
+			<?php } ?>
+			<div class="row g-2 align-items-start">
+				<div class="col-lg-7">
+					<div class="card"><div class="card-body">
+						<h6 class="fw-bold lv-section-title"><i class="ti ti-edit me-1"></i><?php echo $laity_kind_titles[$laity_apply_kind];?></h6>
+						<form method="post" enctype="multipart/form-data" action="<?php echo url('laity_verify', array('tab' => 'apply'));?>">
+							<?php echo CsrfService::input();?>
+							<input type="hidden" name="op" value="apply">
+							<input type="hidden" name="kind" value="<?php echo esc_attr($laity_apply_kind);?>">
+							<label class="form-label small fw-bold text-body-secondary">认证类型</label>
+							<div class="lv-type-grid" role="radiogroup" aria-label="认证类型">
+								<?php $laity_first_open = 0; foreach($laity_types as $laity_t) { if(!empty($laity_t['open_apply']) && !$laity_first_open) $laity_first_open = intval($laity_t['id']); }?>
+								<?php foreach($laity_types as $laity_t) {
+									$laity_t_disabled = $laity_apply_kind === 'apply' && empty($laity_t['open_apply']);
+									$laity_t_checked = $laity_prefill_type ? intval($laity_t['id']) === $laity_prefill_type : intval($laity_t['id']) === $laity_first_open;
+								?>
+								<label class="lv-type-card<?php echo $laity_t_disabled ? ' lv-type-card--disabled' : '';?>" style="--lv-color:<?php echo esc_attr(VerifyService::normalizeColor($laity_t['color']));?>" data-lv-type-card data-lv-type-name="<?php echo esc_attr($laity_t['name']);?>" data-lv-type-icon="<?php echo esc_attr(VerifyService::normalizeIcon($laity_t['icon']));?>" data-lv-type-color="<?php echo esc_attr(VerifyService::normalizeColor($laity_t['color']));?>">
+									<input type="radio" name="type_id" value="<?php echo intval($laity_t['id']);?>"<?php echo $laity_t_checked ? ' checked' : '';?><?php echo $laity_t_disabled ? ' disabled' : '';?>>
+									<span class="lv-type-check"><i class="ti ti-check"></i></span>
+									<span class="lv-type-icon"><i class="ti <?php echo esc_attr(VerifyService::normalizeIcon($laity_t['icon']));?>"></i></span>
+									<span class="lv-type-name"><?php echo esc_html($laity_t['name']);?></span>
+									<span class="lv-type-sub"><?php echo $laity_t_disabled ? '暂不开放申请' : '开放申请';?></span>
+								</label>
+								<?php } ?>
+							</div>
+							<label class="form-label small fw-bold text-body-secondary mt-3" for="lv-title">认证称号</label>
+							<input class="form-control" id="lv-title" name="title" maxlength="30" required
+								placeholder="如：知名美食博主 / XX 公司创始人" value="<?php echo esc_attr($laity_prefill_title);?>">
+							<label class="form-label small fw-bold text-body-secondary mt-3" for="lv-intro">认证简介</label>
+							<textarea class="form-control" id="lv-intro" name="intro" rows="2" maxlength="200"
+								placeholder="一句话介绍你的身份或领域，展示在已认证用户列表"><?php echo esc_html($laity_prefill_intro);?></textarea>
+							<label class="form-label small fw-bold text-body-secondary mt-3" for="lv-proof-note">证明说明</label>
+							<textarea class="form-control" id="lv-proof-note" name="proof_note" rows="3" maxlength="1000"
+								placeholder="说明你的身份依据，如任职单位、作品链接、账号主页等（仅管理员可见）"></textarea>
+							<label class="form-label small fw-bold text-body-secondary mt-3" for="lv-proof-link">证明链接（可选）</label>
+							<input class="form-control" id="lv-proof-link" name="proof_link" maxlength="500"
+								placeholder="https:// 你的主页 / 作品 / 官方页面">
+							<label class="form-label small fw-bold text-body-secondary mt-3" for="lv-proof">证明图片<?php echo !empty($laity_settings['proof_required']) && $laity_apply_kind !== 'renew' ? '（与证明链接至少填一项）' : '（可选）';?></label>
+							<input class="form-control" id="lv-proof" type="file" name="proof[]" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
+							<div class="form-text">最多 3 张，单张不超过 <?php echo intval($laity_settings['proof_max_mb']);?>MB，仅管理员与你本人可见，不会公开。</div>
+							<div class="lv-fee-bar mt-3">
+								<?php if(intval($laity_settings['fee']) > 0) { ?>
+								<span><i class="ti ti-coins me-1"></i>申请费用 <strong><?php echo intval($laity_settings['fee']);?> <?php echo esc_html($laity_fee_label);?></strong> · 当前余额 <?php echo intval($laity_balance);?> <?php echo esc_html($laity_fee_label);?><?php echo !empty($laity_settings['refund_on_reject']) ? ' · 驳回退费' : ' · 驳回不退费';?></span>
+								<?php } else { ?>
+								<span><i class="ti ti-circle-check me-1"></i>免费申请</span>
+								<?php } ?>
+								<?php if(intval($laity_settings['valid_days']) > 0) { ?><span>认证有效期 <?php echo intval($laity_settings['valid_days']);?> 天</span><?php } else { ?><span>认证永久有效</span><?php } ?>
+							</div>
+							<button type="submit" class="btn btn-primary w-100 mt-3 lv-submit-btn"<?php echo $laity_pending || empty($laity_elig['ok']) ? ' disabled' : '';?>>
+								<i class="ti ti-send me-1"></i>提交申请
+							</button>
+						</form>
+					</div></div>
+				</div>
+				<div class="col-lg-5">
+					<div class="card mb-3"><div class="card-body">
+						<h6 class="fw-bold lv-section-title"><i class="ti ti-list-details me-1"></i>申请须知</h6>
+						<ul class="lv-tips">
+							<li>称号须真实反映你的身份或领域，不得冒用他人/机构名义。</li>
+							<li>证明材料仅管理员审核可见，不会公开展示。</li>
+							<?php if(intval($laity_settings['min_register_days']) > 0) { ?><li>注册满 <?php echo intval($laity_settings['min_register_days']);?> 天可申请。</li><?php } ?>
+							<?php if(intval($laity_settings['min_posts']) > 0) { ?><li>发帖+回帖达到 <?php echo intval($laity_settings['min_posts']);?> 可申请。</li><?php } ?>
+							<?php if(intval($laity_settings['min_credits']) > 0) { ?><li>积分达到 <?php echo intval($laity_settings['min_credits']);?> 可申请。</li><?php } ?>
+							<?php if(intval($laity_settings['reject_cooldown_days']) > 0) { ?><li>被驳回后冷却 <?php echo intval($laity_settings['reject_cooldown_days']);?> 天可再次申请。</li><?php } ?>
+							<li>审核结果会通过站内通知告知你。</li>
+							<li>认证后可在「我的认证」修改称号（重新审核）或注销认证。</li>
+						</ul>
+					</div></div>
+					<div class="card"><div class="card-body">
+						<h6 class="fw-bold lv-section-title"><i class="ti ti-rosette-discount-check me-1"></i>徽章预览</h6>
+						<div class="lv-preview">
+							<span class="lv-preview-avatar"><?php echo avatar_component(intval($uid), 'md');?></span>
+							<span class="fw-bold"><?php echo esc_html(isset($user['display_name']) && $user['display_name'] !== '' ? $user['display_name'] : $user['username']);?></span>
+							<span class="lv-badge-chip" id="lv-preview-chip" style="--lv-color:#1d9bf0"><i class="ti ti-rosette-discount-check" id="lv-preview-icon"></i><span id="lv-preview-title">你的称号</span></span>
+						</div>
+						<div class="small text-body-secondary mt-2">通过后头像右下角与用户名旁将显示认证徽章（帖子页、帖子列表与个人主页名字后展示）；认证后可在「我的认证」自主佩戴或取消佩戴。</div>
+					</div></div>
+				</div>
+			</div>
+
+		<?php } elseif($laity_tab === 'directory') { ?>
+			<form method="get" action="<?php echo url('laity_verify', array('tab' => 'directory'));?>" class="lv-filter-bar">
+				<input type="hidden" name="tab" value="directory">
+				<div class="input-group lv-filter-search">
+					<span class="input-group-text"><i class="ti ti-search"></i></span>
+					<input class="form-control" name="keyword" placeholder="搜索用户名 / 称号 / 简介" value="<?php echo esc_attr($laity_dir_keyword);?>">
+				</div>
+				<select class="form-select lv-filter-type" name="type_id" aria-label="认证类型">
+					<option value="0">全部类型</option>
+					<?php foreach($laity_types as $laity_t) { ?>
+					<option value="<?php echo intval($laity_t['id']);?>"<?php echo intval($laity_dir_type) === intval($laity_t['id']) ? ' selected' : '';?>><?php echo esc_html($laity_t['name']);?></option>
+					<?php } ?>
+				</select>
+				<button type="submit" class="btn btn-primary"><i class="ti ti-filter me-1"></i>筛选</button>
+			</form>
+			<?php if(empty($laity_directory['list'])) { ?>
+			<div class="lv-empty">
+				<i class="ti ti-users"></i>
+				<p>暂无符合条件的已认证用户</p>
+				<a class="btn btn-primary" href="<?php echo url('laity_verify', array('tab' => 'apply'));?>">成为第一个已认证用户</a>
+			</div>
+			<?php } else { ?>
+			<div class="row g-2" data-lv-dir-labels
+				data-lv-label-detail="<?php echo esc_attr(lang('laity_verify_detail'));?>"
+				data-lv-label-type="<?php echo esc_attr(lang('laity_verify_detail_type'));?>"
+				data-lv-label-title="<?php echo esc_attr(lang('laity_verify_detail_title'));?>"
+				data-lv-label-intro="<?php echo esc_attr(lang('laity_verify_detail_intro'));?>"
+				data-lv-label-intro-empty="<?php echo esc_attr(lang('laity_verify_detail_intro_empty'));?>"
+				data-lv-label-granted="<?php echo esc_attr(lang('laity_verify_detail_granted'));?>"
+				data-lv-label-expire="<?php echo esc_attr(lang('laity_verify_detail_expire'));?>"
+				data-lv-label-permanent="<?php echo esc_attr(lang('laity_verify_detail_permanent'));?>"
+				data-lv-label-profile="<?php echo esc_attr(lang('laity_verify_detail_profile'));?>"
+				data-lv-label-close="<?php echo esc_attr(lang('laity_verify_detail_close'));?>">
+				<?php foreach($laity_directory['list'] as $laity_row) { ?>
+				<div class="col-6 col-md-4 col-xl-3">
+					<div class="card h-100 lv-dir-card" data-lv-dir-card tabindex="0" role="button"
+						aria-label="<?php echo esc_attr(lang('laity_verify_detail_view') . '：' . $laity_row['display_name']);?>"
+						data-lv-name="<?php echo esc_attr($laity_row['display_name']);?>"
+						data-lv-type-name="<?php echo esc_attr($laity_row['type_name']);?>"
+						data-lv-type-icon="<?php echo esc_attr($laity_row['type_icon']);?>"
+						data-lv-type-color="<?php echo esc_attr($laity_row['type_color']);?>"
+						data-lv-title="<?php echo esc_attr($laity_row['title']);?>"
+						data-lv-intro="<?php echo esc_attr($laity_row['intro']);?>"
+						data-lv-granted="<?php echo intval($laity_row['granted_date']) > 0 ? date('Y-m-d', intval($laity_row['granted_date'])) : '';?>"
+						data-lv-expire="<?php echo intval($laity_row['expire_date']) > 0 ? date('Y-m-d', intval($laity_row['expire_date'])) : '';?>"
+						data-lv-profile="<?php echo esc_attr(url('user-' . intval($laity_row['uid'])));?>"><div class="card-body text-center">
+						<a href="<?php echo url('user-' . intval($laity_row['uid']));?>" class="lv-dir-avatar"><?php echo avatar_component(intval($laity_row['uid']), 'lg');?></a>
+						<div class="fw-bold mt-2 text-truncate">
+							<a class="text-body text-decoration-none" href="<?php echo url('user-' . intval($laity_row['uid']));?>"><?php echo esc_html($laity_row['display_name']);?></a>
+						</div>
+						<div class="mt-1">
+							<span class="lv-badge-chip" style="--lv-color:<?php echo esc_attr($laity_row['type_color']);?>"><i class="ti <?php echo esc_attr($laity_row['type_icon']);?>"></i><?php echo esc_html($laity_row['type_name']);?></span>
+						</div>
+						<div class="fw-bold small mt-1"><?php echo esc_html($laity_row['title']);?></div>
+						<?php if($laity_row['intro'] !== '') { ?><div class="small text-body-secondary lv-dir-intro"><?php echo esc_html($laity_row['intro']);?></div><?php } ?>
+						<div class="lv-dir-more"><i class="ti ti-id"></i><?php echo lang('laity_verify_detail_view');?><i class="ti ti-chevron-right"></i></div>
+					</div></div>
+				</div>
+				<?php } ?>
+			</div>
+			<?php $laity_pagination = pagination(url('laity_verify', array('tab' => 'directory', 'keyword' => $laity_dir_keyword, 'type_id' => intval($laity_dir_type))) . '&page={page}', $laity_directory['total'], $laity_page, 24);?>
+			<?php if($laity_pagination) { ?><nav class="m-2" aria-label="<?php echo esc_attr(lang('page_navigation'));?>"><ul class="pagination pagination-boxed justify-content-end flex-wrap"><?php echo $laity_pagination;?></ul></nav><?php } ?>
+			<?php } ?>
+		<?php } ?>
+	</div>
+</div>
+<?php $main_content = ob_get_clean(); include _include(APP_PATH.'view/htm/layout_three_column.inc.htm');?>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

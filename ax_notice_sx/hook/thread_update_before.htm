@@ -1,0 +1,3 @@
+<?php if (!empty($uid) && !empty($thread['uid']) && intval($thread['uid']) !== intval($uid)) { ?>
+<a class="text-body-secondary text-decoration-none small d-inline-flex align-items-center gap-1" href="<?php echo url('user-pm-'.intval($thread['uid']));?>"><i class="ti ti-mail"></i><?php echo lang('ax_notice_sx_pm');?></a>
+<?php } ?>

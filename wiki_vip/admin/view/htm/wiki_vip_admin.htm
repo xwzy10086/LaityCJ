@@ -1,0 +1,246 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<div class="wv-admin" data-wv-admin>
+<div class="x-card card"><div class="card-body">
+<h5 class="fw-bold mb-3"><i class="ti ti-crown me-1"></i><?php echo lang('wiki_vip_admin_title');?></h5>
+<ul class="nav nav-pills wv-tabs">
+<?php foreach (array('settings','users','logs') as $wv_t) { ?>
+<li class="nav-item"><a class="nav-link<?php echo $wv_tab === $wv_t ? ' active' : '';?>"
+href="<?php echo $wv_admin_url($wv_t);?>" data-wv-nav><?php echo lang('wiki_vip_tab_'.$wv_t);?></a></li>
+<?php } ?>
+</ul>
+
+<?php if ($wv_tab === 'settings') { ?>
+<form method="post" action="<?php echo $wv_admin_url('settings');?>" data-wv-form class="mt-3">
+<?php echo CsrfService::input();?>
+<input type="hidden" name="op" value="save_settings">
+<ul class="nav nav-pills wv-subtabs" role="tablist">
+<?php foreach (array('basic','packages','growth','only','notify') as $wv_si => $wv_sk) { ?>
+<li class="nav-item"><button type="button" role="tab" class="nav-link<?php echo $wv_si === 0 ? ' active' : '';?>"
+data-wv-subtab="<?php echo $wv_sk;?>" aria-selected="<?php echo $wv_si === 0 ? 'true' : 'false';?>"><?php echo lang('wiki_vip_set_tab_'.$wv_sk);?></button></li>
+<?php } ?>
+</ul>
+<div class="wv-set-pane" data-wv-set-pane="basic">
+<div class="wv-switch-row">
+<label class="form-check form-switch"><input class="form-check-input" type="checkbox" name="enabled" value="1"<?php echo !empty($wv_set['enabled']) ? ' checked' : '';?>>
+<span class="form-check-label"><?php echo lang('wiki_vip_set_enabled');?></span></label>
+<label class="form-check form-switch"><input class="form-check-input" type="checkbox" name="badge_enabled" value="1"<?php echo !empty($wv_set['badge_enabled']) ? ' checked' : '';?>>
+<span class="form-check-label"><?php echo lang('wiki_vip_set_badge');?></span></label>
+<label class="wv-field"><?php echo lang('wiki_vip_set_fee_type');?>
+<select name="fee_type" class="form-select">
+<?php foreach (array(1=>'credits',2=>'golds',3=>'rmbs') as $wv_v => $wv_n) { ?>
+<option value="<?php echo $wv_v;?>"<?php echo intval($wv_set['fee_type']) === $wv_v ? ' selected' : '';?>><?php echo lang('wiki_vip_cur_'.$wv_n);?></option>
+<?php } ?>
+</select></label>
+</div>
+<p class="small text-secondary mt-2"><?php echo lang('wiki_vip_note_priv');?></p>
+</div>
+<div class="wv-set-pane" data-wv-set-pane="packages" hidden>
+<div class="wv-grid">
+<?php $wv_pkgs = WikiVipService::packages();
+foreach (array('month','season','half_year','year') as $wv_k) {
+$wv_gift = WikiVipService::packageGift($wv_k, $wv_set); ?>
+<div class="wv-box"><div class="wv-box-head"><strong><?php echo lang('wiki_vip_pkg_'.$wv_k);?></strong>
+<span class="wv-chip"><?php echo str_replace('{n}', $wv_pkgs[$wv_k], lang('wiki_vip_pkg_days'));?></span></div>
+<label class="wv-field"><?php echo lang('wiki_vip_set_fee');?>
+<input type="number" min="0" name="<?php echo $wv_k;?>_fee" value="<?php echo intval($wv_set[$wv_k.'_fee']);?>" class="form-control"></label>
+<label class="wv-field"><?php echo lang('wiki_vip_set_grow');?>
+<input type="number" min="0" name="<?php echo $wv_k;?>_grow" value="<?php echo intval($wv_set[$wv_k.'_grow']);?>" class="form-control"></label>
+<label class="wv-field"><?php echo lang('wiki_vip_set_gift_days');?>
+<input type="number" min="0" max="3650" name="<?php echo $wv_k;?>_gift" value="<?php echo $wv_gift;?>" class="form-control"></label>
+<p class="wv-box-total"><?php echo str_replace('{n}', $wv_pkgs[$wv_k] + $wv_gift, lang('wiki_vip_pkg_total'));?><?php if ($wv_gift > 0) { ?>（<?php echo $wv_pkgs[$wv_k];?>+<?php echo $wv_gift;?>）<?php } ?></p>
+</div>
+<?php } ?>
+</div>
+<p class="small text-secondary mt-2"><?php echo lang('wiki_vip_set_gift_hint');?></p>
+</div>
+<div class="wv-set-pane" data-wv-set-pane="growth" hidden>
+<div class="wv-grid">
+<div class="wv-box"><strong><?php echo lang('wiki_vip_grow');?></strong>
+<label class="wv-field"><?php echo lang('wiki_vip_set_grow_day');?>
+<input type="number" min="0" name="grow_per_day" value="<?php echo intval($wv_set['grow_per_day']);?>" class="form-control"></label>
+<label class="wv-field"><?php echo lang('wiki_vip_set_decrease_day');?>
+<input type="number" min="0" name="decrease_per_day" value="<?php echo intval($wv_set['decrease_per_day']);?>" class="form-control"></label>
+</div>
+<div class="wv-box"><strong><?php echo lang('wiki_vip_level');?></strong>
+<?php for ($wv_i = 2; $wv_i <= 6; $wv_i++) { ?>
+<label class="wv-field"><?php echo str_replace('{n}', $wv_i, lang('wiki_vip_set_level'));?>
+<input type="number" min="0" name="level<?php echo $wv_i;?>" value="<?php echo intval($wv_set['level'.$wv_i]);?>" class="form-control"></label>
+<?php } ?>
+</div>
+</div>
+</div>
+<div class="wv-set-pane" data-wv-set-pane="only" hidden>
+<div class="wv-box wv-only-box"><strong><i class="ti ti-crown me-1"></i><?php echo lang('wiki_vip_only_title');?></strong>
+<?php if (!empty($wv_only_plugin_on)) { ?>
+<p class="wv-only-warn"><?php echo lang('wiki_vip_only_plugin_on');?></p>
+<?php } ?>
+<label class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" name="viponly_enabled" value="1"<?php echo !empty($wv_set['viponly_enabled']) ? ' checked' : '';?>>
+<span class="form-check-label"><?php echo lang('wiki_vip_only_enable');?></span></label>
+<div class="fw-bold mt-3 mb-1"><?php echo lang('wiki_vip_only_allow_groups');?></div>
+<p class="small text-secondary mb-2"><?php echo lang('wiki_vip_only_allow_hint');?></p>
+<div class="wv-only-groups">
+<?php foreach ((array)(isset($grouplist) ? $grouplist : array()) as $wv_only_g) { if (empty($wv_only_g['gid'])) continue; ?>
+<label class="wv-only-group-item">
+<input class="form-check-input" type="checkbox" name="viponly_allow_gids[]" value="<?php echo intval($wv_only_g['gid']);?>"<?php echo in_array(intval($wv_only_g['gid']), (array)$wv_set['viponly_allow_gids'], true) ? ' checked' : '';?>>
+<span><?php echo esc_html($wv_only_g['name']);?></span>
+</label>
+<?php } ?>
+</div>
+<p class="small text-secondary mt-2 mb-0"><?php echo lang('wiki_vip_only_flagged', array('attach'=>intval($wv_only_flagged['attach']), 'thread'=>intval($wv_only_flagged['thread'])));?></p>
+</div>
+</div>
+<div class="wv-set-pane" data-wv-set-pane="notify" hidden>
+<div class="wv-switch-row">
+<label class="form-check form-switch"><input class="form-check-input" type="checkbox" name="remind_enabled" value="1"<?php echo !empty($wv_set['remind_enabled']) ? ' checked' : '';?>>
+<span class="form-check-label"><?php echo lang('wiki_vip_set_remind');?></span></label>
+<label class="form-check form-switch"><input class="form-check-input" type="checkbox" name="grant_notify" value="1"<?php echo !empty($wv_set['grant_notify']) ? ' checked' : '';?>>
+<span class="form-check-label"><?php echo lang('wiki_vip_set_grant_notify');?></span></label>
+<label class="wv-field wv-field-inline"><?php echo lang('wiki_vip_set_remind_days');?>
+<input type="number" min="0" max="90" name="remind_days" value="<?php echo intval(isset($wv_set['remind_days']) ? $wv_set['remind_days'] : 3);?>" class="form-control"></label>
+</div>
+</div>
+<div class="wv-msg" data-wv-msg hidden></div>
+<button type="submit" class="btn btn-primary w-100 mt-3"><?php echo lang('wiki_vip_save');?></button>
+</form>
+
+<?php } elseif ($wv_tab === 'users') { ?>
+<div class="wv-stats wv-admin-stats">
+<div class="wv-stat"><span><?php echo lang('wiki_vip_stat_total');?></span><strong><?php echo intval($wv_stats['total']);?></strong></div>
+<div class="wv-stat"><span><?php echo lang('wiki_vip_stat_active');?></span><strong><?php echo intval($wv_stats['active']);?></strong></div>
+<div class="wv-stat"><span><?php echo lang('wiki_vip_stat_soon');?></span><strong><?php echo intval($wv_stats['soon']);?></strong></div>
+</div>
+<form method="post" action="<?php echo $wv_admin_url('users');?>" class="wv-search mt-3" data-wv-search>
+<?php echo CsrfService::input();?>
+<input type="hidden" name="op" value="search">
+<span class="wv-search-wrap"><input type="text" name="keyword" value="<?php echo esc_html($wv_keyword);?>"
+placeholder="<?php echo lang('wiki_vip_search_user');?>" class="form-control wv-search-input" autocomplete="off"
+data-wv-suggest-input aria-expanded="false" aria-haspopup="listbox"><span class="wv-suggest" data-wv-suggest hidden role="listbox"></span></span>
+<select name="status" class="form-select wv-search-status" aria-label="<?php echo lang('wiki_vip_col_status');?>">
+<?php foreach (array('all','on','off','soon') as $wv_st) { ?>
+<option value="<?php echo $wv_st;?>"<?php echo $wv_status === $wv_st ? ' selected' : '';?>><?php echo lang('wiki_vip_filter_'.$wv_st);?></option>
+<?php } ?>
+</select>
+<button type="submit" class="btn btn-primary wv-search-btn"><i class="ti ti-search me-1"></i><?php echo lang('wiki_vip_search');?></button>
+<div class="wv-msg" data-wv-msg hidden></div>
+</form>
+<p class="small text-secondary mt-2"><?php echo str_replace('{n}', $wv_total, lang('wiki_vip_total'));?></p>
+<?php if (!$wv_rows) { ?><p class="text-secondary"><?php echo lang('wiki_vip_no_records');?></p><?php } ?>
+<?php foreach ($wv_rows as $wv_r) { $wv_on = intval($wv_r['end']) > time();
+$wv_remain = $wv_on ? (int)ceil((intval($wv_r['end']) - time()) / 86400) : 0;
+$wv_end_date = $wv_r['end'] ? date('Y-m-d', $wv_r['end']) : ''; ?>
+<div class="wv-user-row">
+<div class="wv-user-main">
+<span class="wv-user-avatar"><?php echo function_exists('avatar_component') ? avatar_component(intval($wv_r['uid']), 'sm', isset($wv_r['gid']) ? intval($wv_r['gid']) : 0) : '';?></span>
+<span class="wv-user-id">
+<span class="wv-user-name"><strong><?php echo esc_html($wv_r['username']);?></strong><?php if ($wv_on) echo WikiVipService::badgeIcon(intval($wv_r['level'])); ?></span>
+<span class="small text-secondary">UID <?php echo intval($wv_r['uid']);?></span>
+</span>
+<span class="badge <?php echo $wv_on ? 'text-bg-success' : 'text-bg-secondary';?>"><?php echo lang($wv_on ? 'wiki_vip_status_on' : 'wiki_vip_status_off');?></span>
+<button type="button" class="btn btn-sm btn-outline-primary ms-auto" data-wv-edit><?php echo lang('wiki_vip_edit');?></button>
+</div>
+<div class="wv-user-meta">
+<span class="wv-meta-chip"><em>VIP<?php echo intval($wv_r['level']);?></em><?php echo lang('wiki_vip_level');?></span>
+<span class="wv-meta-chip"><em><?php echo intval($wv_r['grow']);?></em><?php echo lang('wiki_vip_col_grow');?></span>
+<span class="wv-meta-chip"><em><?php echo $wv_end_date ? $wv_end_date : '-';?></em><?php echo lang('wiki_vip_col_end');?></span>
+<span class="wv-meta-chip"><em><?php echo $wv_on ? $wv_remain : 0;?></em><?php echo lang('wiki_vip_remain_days');?></span>
+</div>
+<form method="post" action="<?php echo $wv_admin_url('users');?>" data-wv-form class="wv-edit-form" hidden>
+<?php echo CsrfService::input();?>
+<input type="hidden" name="op" value="admin_set">
+<input type="hidden" name="uid" value="<?php echo intval($wv_r['uid']);?>">
+<input type="hidden" name="orig_end_date" value="<?php echo $wv_end_date;?>">
+<input type="hidden" name="orig_grow" value="<?php echo intval($wv_r['grow']);?>">
+<label class="wv-field"><?php echo lang('wiki_vip_col_grow');?>
+<input type="number" min="0" name="grow" value="<?php echo intval($wv_r['grow']);?>" class="form-control"></label>
+<label class="wv-field"><?php echo lang('wiki_vip_level');?>
+<select name="level" class="form-select">
+<option value="0"><?php echo str_replace('{n}', intval($wv_r['level']), lang('wiki_vip_level_auto'));?></option>
+<?php for ($wv_lv = 1; $wv_lv <= 6; $wv_lv++) { ?>
+<option value="<?php echo $wv_lv;?>">VIP<?php echo $wv_lv;?></option>
+<?php } ?>
+</select></label>
+<label class="wv-field"><?php echo lang('wiki_vip_grant_days');?>
+<input type="number" name="grant_days" value="0" class="form-control" data-wv-grant></label>
+<span class="wv-quick">
+<button type="button" class="btn btn-sm btn-outline-secondary" data-wv-quick="7">+7<?php echo lang('wiki_vip_days');?></button>
+<button type="button" class="btn btn-sm btn-outline-secondary" data-wv-quick="30">+30<?php echo lang('wiki_vip_days');?></button>
+<button type="button" class="btn btn-sm btn-outline-secondary" data-wv-quick="365">+365<?php echo lang('wiki_vip_days');?></button>
+</span>
+<label class="wv-field"><?php echo lang('wiki_vip_col_end');?>
+<input type="date" name="end_date" value="<?php echo $wv_end_date;?>" class="form-control"></label>
+<span class="wv-edit-actions">
+<button type="button" class="btn btn-outline-secondary btn-sm" data-wv-edit-cancel><?php echo lang('wiki_vip_cancel');?></button>
+<button type="submit" class="btn btn-primary btn-sm"><?php echo lang('wiki_vip_apply');?></button>
+</span>
+<div class="wv-msg" data-wv-msg hidden></div>
+</form>
+<?php if ($wv_on) { ?>
+<form method="post" action="<?php echo $wv_admin_url('users');?>" data-wv-form data-wv-confirm-cancel class="wv-cancel-form" hidden>
+<?php echo CsrfService::input();?>
+<input type="hidden" name="op" value="cancel_vip">
+<input type="hidden" name="uid" value="<?php echo intval($wv_r['uid']);?>">
+<button type="submit" class="btn btn-outline-danger btn-sm"><?php echo lang('wiki_vip_cancel_vip');?></button>
+<span class="small text-secondary"><?php echo lang('wiki_vip_cancel_hint');?></span>
+<div class="wv-msg" data-wv-msg hidden></div>
+</form>
+<?php } ?>
+</div>
+<?php } ?>
+<?php if ($wv_pagination) { ?><nav data-wv-pager><ul class="pagination pagination-boxed"><?php echo $wv_pagination;?></ul></nav><?php } ?>
+
+<?php } else { ?>
+<div class="wv-rec-filter">
+<?php foreach (array('all','buy','admin') as $wv_rt) { ?>
+<a class="wv-rec-pill<?php echo (isset($wv_rtype) ? $wv_rtype : 'all') === $wv_rt ? ' active' : '';?>"
+href="<?php echo $wv_admin_url('logs', $wv_rt === 'all' ? array() : array('rtype'=>$wv_rt));?>"
+data-wv-nav><?php echo lang('wiki_vip_rec_'.$wv_rt);?></a>
+<?php } ?>
+<span class="small text-secondary ms-auto"><?php echo str_replace('{n}', $wv_total, lang('wiki_vip_total'));?></span>
+</div>
+<?php if (!$wv_rows) { ?><div class="wv-empty"><?php echo lang('wiki_vip_no_records');?></div><?php } ?>
+<?php foreach ($wv_rows as $wv_r) { $wv_is_buy = ($wv_r['kind'] === 'buy');
+$wv_st = intval($wv_r['status']);
+$wv_st_cls = array(0=>'text-bg-warning',1=>'text-bg-success',2=>'text-bg-primary',3=>'text-bg-danger'); ?>
+<div class="wv-log-row">
+<span class="wv-log-icon<?php echo $wv_is_buy ? ' is-buy' : '';?>"><i class="ti <?php echo $wv_is_buy ? 'ti-crown' : 'ti-settings';?>"></i></span>
+<div class="wv-log-main">
+<div class="wv-log-top">
+<?php if (!empty($wv_r['username'])) { ?><strong><?php echo esc_html($wv_r['username']);?></strong>
+<span class="small text-secondary">UID <?php echo intval($wv_r['uid']);?></span><?php } ?>
+<?php if ($wv_is_buy) { ?>
+<span class="badge <?php echo isset($wv_st_cls[$wv_st]) ? $wv_st_cls[$wv_st] : 'text-bg-secondary';?>"><?php echo lang('wiki_vip_rec_status_'.$wv_st);?></span>
+<?php } else { ?>
+<span class="badge text-bg-secondary"><?php echo lang('wiki_vip_rec_admin');?></span>
+<?php } ?>
+<span class="small text-secondary ms-auto wv-log-time"><?php echo date('Y-m-d H:i', $wv_r['create_date']);?></span>
+</div>
+<?php if ($wv_is_buy) { $wv_gift_r = intval($wv_r['gift_days']); ?>
+<div class="wv-log-detail"><?php echo lang('wiki_vip_pkg_'.$wv_r['pkg']);?> × <?php echo intval($wv_r['num']);?></div>
+<div class="wv-user-meta wv-log-meta">
+<span class="wv-meta-chip"><em><?php echo intval($wv_r['fee']);?> <?php echo esc_html(lang('wiki_vip_cur_'.WikiVipService::feeTypeName($wv_r['fee_type'])));?></em><?php echo lang('wiki_vip_rec_amount');?></span>
+<span class="wv-meta-chip"><em><?php echo $wv_gift_r > 0 ? (intval($wv_r['days']) - $wv_gift_r).'+'.$wv_gift_r : intval($wv_r['days']);?> <?php echo lang('wiki_vip_days');?></em><?php echo lang('wiki_vip_rec_days');?></span>
+<span class="wv-meta-chip"><em>+<?php echo intval($wv_r['grow']);?></em><?php echo lang('wiki_vip_col_grow');?></span>
+<span class="wv-meta-chip"><em><?php echo $wv_r['end_after'] ? date('Y-m-d', $wv_r['end_after']) : '-';?></em><?php echo lang('wiki_vip_rec_end_after');?></span>
+</div>
+<?php if (in_array($wv_st, array(0,2,3), true) && !empty($wv_r['idem'])) { ?>
+<form method="post" action="<?php echo $wv_admin_url('logs');?>" data-wv-form class="wv-order-fix">
+<?php echo CsrfService::input();?>
+<input type="hidden" name="op" value="order_fix">
+<input type="hidden" name="idem" value="<?php echo esc_html($wv_r['idem']);?>">
+<button type="submit" name="fix_action" value="grant" class="btn btn-sm btn-outline-primary"><?php echo lang('wiki_vip_order_grant');?></button>
+<button type="submit" name="fix_action" value="refund" class="btn btn-sm btn-outline-danger"><?php echo lang('wiki_vip_order_refund');?></button>
+<span class="small text-secondary"><?php echo lang('wiki_vip_order_fix_hint');?></span>
+<div class="wv-msg" data-wv-msg hidden></div>
+</form>
+<?php } ?>
+<?php } else { ?>
+<div class="wv-log-detail"><?php echo esc_html($wv_r['detail']);?></div>
+<?php } ?>
+</div>
+</div>
+<?php } ?>
+<?php if ($wv_pagination) { ?><nav data-wv-pager><ul class="pagination pagination-boxed"><?php echo $wv_pagination;?></ul></nav><?php } ?>
+<?php } ?>
+</div></div>
+</div>
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>

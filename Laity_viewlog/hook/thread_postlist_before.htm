@@ -1,0 +1,38 @@
+<?php if (!empty($logs)): ?>
+<style>
+/* 访客头像与核心帖子内头像同规格：avatar-md = 40x40（核心 bootstrap-bbs.css）。
+   作用域限定本插件列表，并用 !important 压过主题常见的 img{width:100%}，
+   避免头像被撑成原图大小。 */
+.laity-viewlog-list{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:8px 0 4px;list-style:none}
+.laity-viewlog-list>li{width:48px;flex:0 0 48px;text-align:center;list-style:none;box-sizing:border-box}
+.laity-viewlog-list .laity-viewlog-avatar{display:block;width:40px;height:40px;margin:0 auto;line-height:0}
+.laity-viewlog-list .laity-viewlog-avatar img{width:40px!important;height:40px!important;max-width:40px!important;max-height:40px!important;object-fit:cover}
+.laity-viewlog-list .laity-viewlog-name{font-size:12px;line-height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+<div class="card mt-2">
+    <div class="card-body pb-2">
+        <div class="card-title mb-0">
+            <b><?php echo esc_html($viewlog['title']);?></b>
+            (<span class="posts"><?php echo intval($logs_count);?></span>)
+            <ul class="laity-viewlog-list">
+                <?php foreach($logs as $log):
+                    $_user = user_read_cache($log['uid']);
+                    if (empty($_user) || empty($_user['uid'])) continue;
+                ?>
+                <li title="<?php echo esc_attr(humandate($log['dateline']));?>">
+                    <a href="<?php echo url("user-$_user[uid]");?>" class="laity-viewlog-avatar" title="<?php echo esc_attr($_user['username']);?>">
+                        <?php if (function_exists('avatar_component_from_data')):
+                            // 与核心帖子楼层头像同一组件、同一尺寸档位 md（40px）
+                            echo avatar_component_from_data($_user['avatar_url'], 'md', isset($_user['group_icon_class']) ? $_user['group_icon_class'] : '', isset($_user['group_color']) ? $_user['group_color'] : '', isset($_user['gid']) ? $_user['gid'] : 0, array('_uid' => intval($_user['uid'])));
+                        else: ?>
+                        <img class="avatar-md" src="<?php echo esc_attr($_user['avatar_url']);?>" width="40" height="40" alt="<?php echo esc_attr($_user['username']);?>">
+                        <?php endif; ?>
+                    </a>
+                    <div class="laity-viewlog-name text-muted fw-bold"><?php echo esc_html($_user['username']);?></div>
+                </li>
+                <?php endforeach;?>
+            </ul>
+        </div>
+    </div>
+</div>
+<?php endif;?>
