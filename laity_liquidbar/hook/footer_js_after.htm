@@ -10,9 +10,9 @@ if(!empty($llb_s['enabled']) && class_exists('LiquidBarService',false)) {
  if(!empty($llb_items)) {
 ?>
 <?php echo LiquidBarService::renderNav($llb_items,array('scope'=>$llb_s['scope'],'unread'=>$llb_unread));?>
-<script src="<?php echo isset($conf['view_url'])?$conf['view_url']:'';?>../plugin/laity_liquidbar/static/js/liquidbar.js?v=1.1.4"></script>
+<script src="<?php echo isset($conf['base_path'])?$conf['base_path']:'';?>/plugin/laity_liquidbar/static/js/liquidbar.js?v=1.1.5"></script>
 <?php } else { ?>
-<style>@media (max-width:991.98px){#mobileTabbar{display:flex!important}}</style>
+<style>@media (max-width:767.98px){#mobileTabbar{display:flex!important}}</style>
 <?php } }
 unset($llb_s,$llb_items,$llb_unread,$llb_uid,$llb_e,$llb_e2,$llb_e3,$llb_e4);
 ?>

@@ -76,6 +76,8 @@ class LiquidBarService {
  private static function href($url){
   $url=trim(strval($url));
   if($url===''||$url==='/') return function_exists('index_url')?index_url():'/';
+  // mailto/tel/sms 原样保留：NavService::href 只认带 :// 的协议，会把它们转成站内路由跳到不存在的页面
+  if(preg_match('#^(?:mailto|tel|sms):#i',$url)) return $url;
   // NavService::href 兼容外链/锚点/各种伪静态存量格式
   try{
    if(!class_exists('NavService',false) && defined('APP_PATH') && is_file(APP_PATH.'lib/NavService.php')) include_once APP_PATH.'lib/NavService.php';

@@ -105,6 +105,8 @@ body:has(.llb-nav:not([data-llb-preview])) #message-editor-wrap{scroll-margin-bo
 .llb-item.llb-active .llb-icon-img,.llb-item.llb-active .llb-icon-emoji{transform:translateY(-1px) scale(1.08)}
 /* 后台预览：不受仅手机范围隐藏，样式与前台同一套 */
 .llb-preview-stage .llb-nav{display:flex!important}
+/* 预览按手机前台尺寸：桌面后台的 66px 项宽规则不能漏进预览，否则预览比前台宽一截 */
+.llb-preview-stage .llb-item{min-width:58px}
 
 /* 无刷新切换在途：滑块呼吸提示，底栏不消失不跳动 */
 .llb-nav.llb-loading .llb-pill{animation:llb-pulse .9s ease-in-out infinite}

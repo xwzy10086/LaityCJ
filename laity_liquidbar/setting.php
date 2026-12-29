@@ -24,5 +24,7 @@ $llb_s=class_exists('LiquidBarService',false)?LiquidBarService::settings():array
 // 预览与前台同源：同一 items() 数据（后台手机底部导航）+ 同一 renderNav() 标记
 $llb_items=array();
 try{ if(class_exists('LiquidBarService',false)) $llb_items=LiquidBarService::items(isset($conf)?$conf:array(),isset($uid)?$uid:0,isset($gid)?$gid:0,isset($fid)?$fid:0); }catch(Throwable $llb_e){}
+$llb_unread=0;
+try{ if(class_exists('LiquidBarService',false)) $llb_unread=LiquidBarService::unread(isset($uid)?$uid:0); }catch(Throwable $llb_e2){}
 $llb_csrf=class_exists('CsrfService')?CsrfService::getToken():'';
 include _include(APP_PATH.'plugin/laity_liquidbar/setting.htm');

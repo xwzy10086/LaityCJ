@@ -517,7 +517,7 @@ class LaityTipService
         //    金额文案也不展示。改系统通知后显示铃铛图标+「系统」+完整文案，归系统 tab。
         //    写清谁打赏了哪个帖子、多少货币（货币名按后台设置动态显示），有留言附留言。
         //    点击跳转由核心 notify_format 按 tid/pid 生成帖子链接并定位楼层（pid 为首楼）。
-        //    文案存纯文本（去标签/控制字符、标题截断），核心通知页输出时 htmlspecialchars 转义。
+        //    文案存纯文本（去标签/控制字符、标题截断），核心通知页输出时自动转义。
         try {
             $from = user_read($fromUid);
             $fromName = $from ? (!empty($from['display_name']) ? $from['display_name'] : (!empty($from['username']) ? $from['username'] : ('UID ' . intval($fromUid)))) : ('UID ' . intval($fromUid));

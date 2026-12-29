@@ -49,6 +49,16 @@ function aliasKeys(cur){
 function isBoostItem(it){
  return it.getAttribute('hx-boost')==='true';
 }
+// 是否站内页面项：外链/锚点/mailto/tel 等不是当前页，选中判定与滑块落点都不能算到它们头上
+// （外链 routeKey 会截出末段与当前路由撞名、锚点截出空串与首页撞名，排在前面就会误选中）
+function isPageItem(it){
+ var href=it.getAttribute('href')||'';
+ if(href.charAt(0)==='#')return false;
+ try{
+  var u=new URL(href,location.href);
+  return (u.protocol==='http:'||u.protocol==='https:')&&u.origin===location.origin;
+ }catch(e){return false;}
+}
 // 键盘避让（自有判定，不依赖核心 body.keyboard-active——该类在部分安卓浏览器会卡住不移除，
 // v1.0.2 照搬核心 display:none 后点发帖底栏就一直消失）：
 // 仅「可编辑元素聚焦 + 视觉视口比无键盘基线缩小 >150px」才滑出避让；
@@ -276,7 +286,16 @@ function initGlass(bar,preview){
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   bar.classList.add('llb-gl-on');
  }
+ // 高光画布与 shine 是滚动容器里的绝对定位层，横滚后会留在内容起点、右侧露出无高光区，跟随 scrollLeft 平移
+ var shineEl=bar.querySelector('.llb-shine');
+ function syncLayers(){
+  var x=bar.scrollLeft||0,t=x?'translateX('+x+'px)':'';
+  if(glCanvas)glCanvas.style.transform=t;
+  if(shineEl)shineEl.style.transform=t;
+ }
+ bar.addEventListener('scroll',syncLayers,{passive:true});
  function draw(){
+  syncLayers();
   if(dead||!gl||!prog)return;
   var s=barSize();
   var dpr=Math.min(window.devicePixelRatio||1,(navigator.connection&&navigator.connection.saveData)?1:1.5);
@@ -431,6 +450,7 @@ function initBar(bar){
   var keys=aliasKeys(cur);
   var best=null,bestScore=-1;
   items.forEach(function(it){
+   if(!isPageItem(it))return;
    var route=(it.getAttribute('data-llb-route')||'').replace(/^\/+|\/+$/g,'');
    var cand=routeKey(route)||routeKey(it.getAttribute('href')||'');
    if(route===''||route==='/')cand='';
@@ -469,6 +489,8 @@ function initBar(bar){
  bar.addEventListener('keydown',function(){suppressClickUntil=0;},true);
  items.forEach(function(it){
   it.addEventListener('click',function(e){
+   // 拖动中第二指/键盘的真点击不能与拖动打架抢先跳转（松手合成 click 不受影响）
+   if(e.isTrusted&&bar.classList.contains('llb-dragging')){e.preventDefault();e.stopImmediatePropagation();return;}
    // 横滑松手后浏览器补发的真点击要吞掉，跳转已由松手逻辑触发，避免点到按下处那项
    if(e.isTrusted&&Date.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();return;}
    if(preview){e.preventDefault();activate(it,true,true);return;}
@@ -485,8 +507,11 @@ function initBar(bar){
     window.scrollTo({top:0,behavior:'smooth'});
     return;
    }
+   // 外链/锚点/mailto/tel：照常打开，但滑块不落到它上面（它不是当前页，回来后选中态还是错的）
+   if(!isPageItem(it))return;
    activate(it,true,true);
    if(isBoostItem(it)&&typeof window.htmx!=='undefined'){
+    fellBack=false;
     pendingHref=href;
     bar.classList.add('llb-loading');
     // 超时未完成回退整页跳转，绝不卡死在半切换状态
@@ -585,6 +610,8 @@ function initBar(bar){
    // 滑回拖动前选中项且就在该页：只吸附不跳转（不回顶部，保留阅读位置）；
    // 但选中项只是别名归属（如帖子页选中版块）时，滑回它应和轻点一样跳到该项页面
    if(target===startActive&&isCurrentItem(target)){activate(target,true,true);return;}
+   // 滑到外链/锚点/mailto/tel 项：照常打开，滑块滑回当前页项，不停在非页面项上
+   if(!isPageItem(target)){target.click();matchActive();return;}
    // 先吸附动画再触发该项 click：无刷新/整页/pending 锁/当前页判定全走既有口径
    activate(target,true,true);
    target.click();
@@ -646,7 +673,9 @@ function initBar(bar){
    if(!url)return;
    fetch(url,{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}})
    .then(function(r){return r.json();}).then(function(j){
-    var n=parseInt(j&&(j.unread_count!==undefined?j.unread_count:(j.data&&j.data.unread_count)),10);
+    // 核心未读数接口返回 {code:0,data:{total:N}}，只认 unread_count 会恒为 NaN、角标永远不更新
+    var raw=j&&(j.unread_count!==undefined?j.unread_count:(j.data&&(j.data.unread_count!==undefined?j.data.unread_count:j.data.total)));
+    var n=parseInt(raw,10);
     if(isNaN(n))return;
     badges.forEach(function(badge){
      badge.textContent=n>99?'99+':String(n);
@@ -670,6 +699,7 @@ function initBar(bar){
   document.addEventListener('htmx:after:swap',function(e){
    var mine=fromBar(e);
    if(mine){
+    fellBack=false;
     clearPending();
     window.scrollTo(0,0);
    }else if(pendingHref){

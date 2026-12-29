@@ -10,7 +10,7 @@
 if (!empty($tid) && !empty($uid) && LotteryService::isThreadLotteryEnabled()) {
 
     // 读取表单隐藏字段 lottery_data（JSON 字符串）
-    // 注意：param() 默认会 htmlspecialchars 转义，会破坏 JSON 中的双引号导致 json_decode 失败
+    // 注意：param() 默认会自动转义，会破坏 JSON 中的双引号导致 json_decode 失败
     // 必须传第 3 参数 FALSE 关闭转义（与密码等敏感字段处理一致）
     $lottery_data_raw = param('lottery_data', '', FALSE);
     if ($lottery_data_raw === '') {

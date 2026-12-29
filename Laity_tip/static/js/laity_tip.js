@@ -226,7 +226,7 @@
 // 注意：footer 脚本在 #body 之外，boost 换页不重跑本脚本；监听一律挂 document，
 // 换页后依然有效。守卫带版本号：旧版脚本先加载时，新版仍能接管渲染函数。
 (function(){
-    var VER = '1.0.30';
+    var VER = '1.0.31';
     function clearMount(){ var m=document.getElementById('laity-tip-modal-mount'); if(m){ while(m.firstChild) m.removeChild(m.firstChild); m.removeAttribute('data-laity-tip-loading'); } document.body.classList.remove('modal-open'); }
     if (window.__laityTipBoostVer !== VER) {
         window.__laityTipBoostVer = VER;

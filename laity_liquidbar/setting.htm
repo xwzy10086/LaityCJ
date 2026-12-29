@@ -37,7 +37,7 @@
     <div class="col-12">
      <label class="form-label fw-bold"><?php echo esc_html(lang('laity_liquidbar_preview'));?></label>
      <div class="llb-preview-stage">
-      <?php echo LiquidBarService::renderNav($llb_items,array('preview'=>1,'scope'=>$llb_s['scope'],'unread'=>0,'style'=>'--llb-alpha:'.number_format(max(20,min(80,intval($llb_s['opacity'])))*0.0075,3,'.','').';--llb-blur:'.intval($llb_s['blur']).'px'));?>
+      <?php echo LiquidBarService::renderNav($llb_items,array('preview'=>1,'scope'=>$llb_s['scope'],'unread'=>isset($llb_unread)?$llb_unread:0,'style'=>'--llb-alpha:'.number_format(max(20,min(80,intval($llb_s['opacity'])))*0.0075,3,'.','').';--llb-blur:'.intval($llb_s['blur']).'px'));?>
      </div>
      <div class="small text-body-secondary mt-2"><?php echo esc_html(lang('laity_liquidbar_preview_hint'));?></div>
     </div>

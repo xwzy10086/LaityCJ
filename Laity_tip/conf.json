@@ -1,7 +1,7 @@
 {
     "name": "打赏插件",
     "brief": "在帖子页内打赏帖子，支持自定义金额、留言、打赏榜、防刷与后台撤销。",
-    "version": "1.0.30",
+    "version": "1.0.31",
     "bbs_version": "1.1",
     "hooks_rank": {
         "model_inc_file.php": 10,

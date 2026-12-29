@@ -1,7 +1,7 @@
 {
     "name": "抽奖插件",
     "brief": "帖子回复抽奖",
-    "version": "1.3.23",
+    "version": "1.3.24",
     "bbs_version": "1.1",
     "hooks_rank": {
         "model_inc_file.php": 10,
